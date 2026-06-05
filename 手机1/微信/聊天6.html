@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>微信运动</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .phone-mock {
+      width: 375px;
+      height: 700px;
+      background: #fadadd;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 8px #f8c8d0;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 40px;
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 24px 6px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: #3a3a3a;
+      background: #f5f5f5;
+      z-index: 10;
+    }
+
+    .wechat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #f5f5f5;
+      position: relative;
+    }
+
+    /* 微信头部（保留原样式） */
+    .chat-header {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e5e5;
+      z-index: 20;
+    }
+    .chat-header .back {
+      width: 30px;
+      font-size: 20px;
+      color: #8a8a8a;
+      cursor: pointer;
+    }
+    .chat-header .title {
+      flex: 1;
+      text-align: center;
+      font-weight: 600;
+      font-size: 17px;
+      color: #1a1a1a;
+    }
+    .chat-header .menu {
+      width: 30px;
+      font-size: 20px;
+      color: #8a8a8a;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    /* 微信运动主体内容 */
+    .sport-container {
+      flex: 1;
+      background: #ffffff;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .sport-title {
+      font-size: 22px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    .sport-subtitle {
+      font-size: 16px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 15px;
+      padding-left: 5px;
+    }
+    .step-list {
+      list-style: none;
+    }
+    .step-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 8px;
+      border-bottom: 1px solid #f0f0f0;
+      font-size: 15px;
+    }
+    .step-date {
+      color: #555;
+    }
+    .step-count {
+      color: #07c160;
+      font-weight: 500;
+    }
+
+    /* 底部导航（保留原样式） */
+    .system-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      background: #fff;
+      padding: 0 40px;
+      border-top: 1px solid #ffd9e2;
+      z-index: 10;
+    }
+    .system-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a65e6f;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .system-nav-btn:hover {
+      background: #ffeef2;
+    }
+    .system-nav-btn:active {
+      background: #ffe2ea;
+    }
+  </style>
+</head>
+<body>
+<div class="phone-mock">
+  <div class="screen">
+    <!-- 状态栏（不变） -->
+    <div class="status-bar">
+      <span class="status-left"><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i></span>
+      <span class="status-time" id="liveTime">9:41</span>
+      <span class="status-right"><i class="fas fa-battery-full"></i></span>
+    </div>
+
+    <div class="wechat-container">
+      <!-- 头部：微信运动 -->
+      <div class="chat-header">
+        <div class="back" onclick="window.location.href='../1微信.html'">
+          <i class="fas fa-chevron-left"></i>
+        </div>
+        <div class="title">微信运动</div>
+        <div class="menu"><i class="fas fa-ellipsis-v"></i></div>
+      </div>
+
+      <!-- 微信运动步数内容 -->
+      <div class="sport-container">
+        <div class="sport-title">微信运动</div>
+        <div class="sport-subtitle">最近7天步数</div>
+        <ul class="step-list">
+          <li class="step-item">
+            <span class="step-date">12月12日</span>
+            <span class="step-count">8,532步</span>
+          </li>
+          <li class="step-item">
+            <span class="step-date">12月11日</span>
+            <span class="step-count">2,134步</span>
+          </li>
+          <li class="step-item">
+            <span class="step-date">12月10日</span>
+            <span class="step-count">1,876步</span>
+          </li>
+          <li class="step-item">
+            <span class="step-date">12月9日</span>
+            <span class="step-count">3,421步</span>
+          </li>
+          <li class="step-item">
+            <span class="step-date">12月8日</span>
+            <span class="step-count">4,235步</span>
+          </li>
+          <li class="step-item">
+            <span class="step-date">12月7日</span>
+            <span class="step-count">2,001步</span>
+          </li>
+          <li class="step-item">
+            <span class="step-date">12月6日</span>
+            <span class="step-count">1,567步</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 底部系统导航（不变） -->
+    <div class="system-nav">
+      <div class="system-nav-btn" onclick="window.location.href='../1微信.html'">
+        <i class="fas fa-arrow-left"></i>
+      </div>
+      <div class="system-nav-btn" onclick="window.location.href='../../1号手机.html'">
+        <i class="fas fa-home"></i>
+      </div>
+      <div class="system-nav-btn" onclick="return false">
+        <i class="fas fa-th"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // 仅保留实时时间更新功能
+  (function() {
+    function updateTime() {
+      const now = new Date();
+      let hours = now.getHours();
+      let minutes = now.getMinutes();
+      hours = hours < 10 ? '0' + hours : hours;
+      minutes = minutes < 10 ? '0' + minutes : minutes;
+      document.getElementById('liveTime').innerText = `${hours}:${minutes}`;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+  })();
+</script>
+</body>
+</html>

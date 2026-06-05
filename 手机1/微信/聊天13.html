@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>顺丰速运 · 微信公众号</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .phone-mock {
+      width: 375px;
+      height: 700px;
+      background: #fadadd;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 8px #f8c8d0;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 40px;
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 24px 6px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: #3a3a3a;
+      background: #f5f5f5;
+      z-index: 10;
+    }
+
+    .wechat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #f5f5f5;
+      position: relative;
+    }
+
+    /* 公众号头部样式 - 区别于普通聊天 */
+    .chat-header {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e5e5;
+      z-index: 20;
+    }
+    .chat-header .back {
+      width: 30px;
+      font-size: 20px;
+      color: #8a8a8a;
+      cursor: pointer;
+    }
+    .chat-header .title-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .chat-header .title {
+      font-weight: 600;
+      font-size: 17px;
+      color: #1a1a1a;
+    }
+    .chat-header .subtitle {
+      font-size: 12px;
+      color: #8a8a8a;
+      margin-top: 2px;
+    }
+    .chat-header .menu {
+      width: 30px;
+      font-size: 20px;
+      color: #8a8a8a;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    /* 公众号资料卡片 - 顶部展示区 */
+    .official-card {
+      background: #fff;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 8px solid #f5f5f5;
+    }
+    .official-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 8px;
+      background-color: #ff8c00; /* 顺丰橙 */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      color: white;
+      flex-shrink: 0;
+    }
+    .official-info {
+      flex: 1;
+    }
+    .official-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 4px;
+    }
+    .official-desc {
+      font-size: 13px;
+      color: #8a8a8a;
+      margin-bottom: 8px;
+    }
+    .official-btn {
+      display: inline-block;
+      padding: 4px 12px;
+      background: #f5f5f5;
+      border-radius: 4px;
+      font-size: 13px;
+      color: #1a1a1a;
+      margin-right: 8px;
+    }
+    .official-btn.follow {
+      background: #ff8c00;
+      color: #fff;
+    }
+
+    /* 公众号菜单导航 */
+    .official-menu {
+      display: flex;
+      background: #fff;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    .menu-item {
+      flex: 1;
+      text-align: center;
+      padding: 12px 0;
+      font-size: 15px;
+      color: #1a1a1a;
+      font-weight: 500;
+      cursor: pointer;
+      position: relative;
+    }
+    .menu-item.active {
+      color: #ff8c00;
+    }
+    .menu-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 20px;
+      height: 3px;
+      background: #ff8c00;
+      border-radius: 3px;
+    }
+
+    /* 物流记录容器 */
+    .logistics-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      background: #f5f5f5;
+    }
+
+    /* 物流卡片样式 */
+    .logistics-card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .logistics-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .logistics-no {
+      font-size: 15px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+    .logistics-status {
+      font-size: 14px;
+      color: #ff8c00;
+      font-weight: 500;
+    }
+    .logistics-info {
+      font-size: 13px;
+      color: #8a8a8a;
+      margin-bottom: 10px;
+      line-height: 1.5;
+    }
+
+    /* 物流时间轴 */
+    .timeline {
+      position: relative;
+      padding-left: 24px;
+    }
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: #e5e5e5;
+    }
+    .timeline-item {
+      position: relative;
+      margin-bottom: 16px;
+      padding-bottom: 4px;
+    }
+    .timeline-item:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+    .timeline-item.active::before {
+      background: #ff8c00;
+    }
+    .timeline-dot {
+      position: absolute;
+      left: -20px;
+      top: 4px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #e5e5e5;
+      z-index: 1;
+    }
+    .timeline-item.active .timeline-dot {
+      background: #ff8c00;
+    }
+    .timeline-content {
+      font-size: 14px;
+      color: #1a1a1a;
+      line-height: 1.4;
+    }
+    .timeline-time {
+      font-size: 12px;
+      color: #8a8a8a;
+      margin-top: 4px;
+    }
+
+    /* 底部输入区 - 公众号样式 */
+    .chat-footer {
+      background: #ffffff;
+      border-top: 1px solid #e0e0e0;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 30;
+    }
+    .chat-footer .voice, .chat-footer .emoji-btn, .chat-footer .plus-btn {
+      font-size: 24px;
+      color: #8a8a8a;
+      cursor: pointer;
+      width: 36px;
+      text-align: center;
+    }
+    .input-wrapper {
+      flex: 1;
+      background: #f5f5f5;
+      border-radius: 24px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+    }
+    .input-wrapper .text-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 15px;
+      color: #1a1a1a;
+    }
+    .input-wrapper .text-input::placeholder {
+      color: #b5b5b5;
+    }
+
+    .system-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      background: #fff;
+      padding: 0 40px;
+      border-top: 1px solid #ffd9e2;
+      z-index: 10;
+    }
+    .system-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a65e6f;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .system-nav-btn:hover {
+      background: #ffeef2;
+    }
+    .system-nav-btn:active {
+      background: #ffe2ea;
+    }
+  </style>
+</head>
+<body>
+<div class="phone-mock">
+  <div class="screen">
+    <div class="status-bar">
+      <span class="status-left"><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i></span>
+      <span class="status-time" id="liveTime">9:41</span>
+      <span class="status-right"><i class="fas fa-battery-full"></i></span>
+    </div>
+
+    <div class="wechat-container">
+      <!-- 公众号头部 -->
+      <div class="chat-header">
+        <div class="back" onclick="window.location.href='../1微信.html'">
+          <i class="fas fa-chevron-left"></i>
+        </div>
+        <div class="title-container">
+          <div class="title">顺丰速运</div>
+          <div class="subtitle">服务号</div>
+        </div>
+        <div class="menu"><i class="fas fa-ellipsis-v"></i></div>
+      </div>
+
+      <!-- 公众号资料卡片 -->
+      <div class="official-card">
+        <div class="official-avatar">
+          <i class="fas fa-truck"></i>
+        </div>
+        <div class="official-info">
+          <div class="official-name">顺丰速运</div>
+          <div class="official-desc">顺丰速运官方公众号，查快递、寄快递、查运费</div>
+          <div>
+            <span class="official-btn follow">已关注</span>
+            <span class="official-btn">发消息</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 公众号菜单 -->
+      <div class="official-menu">
+        <div class="menu-item active">我的快递</div>
+        <div class="menu-item">寄快递</div>
+        <div class="menu-item">更多服务</div>
+      </div>
+
+      <!-- 物流记录容器 -->
+      <div class="logistics-container" id="logisticsContainer">
+        <!-- 物流卡片1 - 已签收 -->
+        <div class="logistics-card">
+          <div class="logistics-header">
+            <div class="logistics-no">SF1234567890123</div>
+            <div class="logistics-status">已签收</div>
+          </div>
+          <div class="logistics-info">
+            寄件地：A市 | 收件地：R市<br>
+            物品：文件 | 重量：0.5kg
+          </div>
+          <div class="timeline">
+            <div class="timeline-item active">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">您的快递已签收，签收人：快递柜</div>
+              <div class="timeline-time">11月22日 18:35</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">快递已送达至【锦绣小区丰巢快递柜】，请及时取件</div>
+              <div class="timeline-time">11月22日 17:42</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">快递员正在派送中，联系电话：13888888888</div>
+              <div class="timeline-time">11月22日 14:20</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">快件已到达【R市集散中心】</div>
+              <div class="timeline-time">11月22日 10:15</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">快件已从【A市集散中心】发出</div>
+              <div class="timeline-time">11月21日 22:05</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">快件已揽收，揽收员：王师傅</div>
+              <div class="timeline-time">11月21日 18:40</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 物流卡片2 - 运输中 -->
+        <div class="logistics-card">
+          <div class="logistics-header">
+            <div class="logistics-no">SF9876543210987</div>
+            <div class="logistics-status" style="color: #0088ff">运输中</div>
+          </div>
+          <div class="logistics-info">
+            寄件地：B市 | 收件地：R市<br>
+            物品：电子产品 | 重量：1.2kg
+          </div>
+          <div class="timeline">
+            <div class="timeline-item active">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">快件已到达【B市集散中心】，准备发往R市</div>
+              <div class="timeline-time">11月21日 20:18</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot"></div>
+              <div class="timeline-content">快件已揽收，揽收员：李师傅</div>
+              <div class="timeline-time">11月21日 16:30</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 底部输入区 -->
+      <div class="chat-footer">
+        <div class="voice"><i class="fas fa-microphone"></i></div>
+        <div class="input-wrapper">
+          <input type="text" class="text-input" placeholder="输入消息...">
+        </div>
+        <div class="emoji-btn"><i class="far fa-smile"></i></div>
+        <div class="plus-btn"><i class="fas fa-plus-circle"></i></div>
+      </div>
+    </div>
+
+    <div class="system-nav">
+      <div class="system-nav-btn" onclick="window.location.href='../1微信.html'">
+        <i class="fas fa-arrow-left"></i>
+      </div>
+      <div class="system-nav-btn" onclick="window.location.href='../../1号手机.html'">
+        <i class="fas fa-home"></i>
+      </div>
+      <div class="system-nav-btn" onclick="return false">
+        <i class="fas fa-th"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // 更新实时时间
+    function updateTime() {
+      const now = new Date();
+      let hours = now.getHours();
+      let minutes = now.getMinutes();
+      hours = hours < 10 ? '0' + hours : hours;
+      minutes = minutes < 10 ? '0' + minutes : minutes;
+      document.getElementById('liveTime').innerText = `${hours}:${minutes}`;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // 菜单切换效果
+    const menuItems = document.querySelectorAll('.menu-item');
+    menuItems.forEach(item => {
+      item.addEventListener('click', () => {
+        menuItems.forEach(mi => mi.classList.remove('active'));
+        item.classList.add('active');
+        
+        // 模拟菜单切换内容（实际项目中可替换为对应内容）
+        if (item.textContent === '我的快递') {
+          document.querySelector('.logistics-container').style.display = 'block';
+        } else if (item.textContent === '寄快递') {
+          alert('进入寄快递页面（模拟）');
+        } else if (item.textContent === '更多服务') {
+          alert('展示更多服务：查运费、网点查询、客服等（模拟）');
+        }
+      });
+    });
+
+    // 滚动到底部
+    const logisticsContainer = document.getElementById('logisticsContainer');
+    logisticsContainer.scrollTop = 0; // 物流记录默认从顶部开始展示
+
+    // 输入框回车发送消息（模拟）
+    const messageInput = document.querySelector('.text-input');
+    messageInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        const text = messageInput.value.trim();
+        if (text) {
+          alert(`向顺丰速运发送消息：${text}（模拟公众号自动回复）`);
+          messageInput.value = '';
+        }
+      }
+    });
+  })();
+</script>
+</body>
+</html>

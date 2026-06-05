@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>妈妈 · 微信聊天</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .phone-mock {
+      width: 375px;
+      height: 700px;
+      background: #fadadd;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 8px #f8c8d0;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 40px;
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 24px 6px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: #3a3a3a;
+      background: #f5f5f5;
+      z-index: 10;
+    }
+
+    .wechat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #f5f5f5;
+      position: relative;
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e5e5;
+      z-index: 20;
+    }
+    .chat-header .back {
+      width: 30px;
+      font-size: 20px;
+      color: #8a8a8a;
+      cursor: pointer;
+    }
+    .chat-header .title {
+      flex: 1;
+      text-align: center;
+      font-weight: 600;
+      font-size: 17px;
+      color: #1a1a1a;
+    }
+    .chat-header .menu {
+      width: 30px;
+      font-size: 20px;
+      color: #8a8a8a;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f5f5f5;
+    }
+
+    .date-divider {
+      text-align: center;
+      font-size: 12px;
+      color: #8a8a8a;
+      margin: 6px 0;
+      position: relative;
+    }
+    .date-divider span {
+      background: #e0e0e0;
+      padding: 4px 14px;
+      border-radius: 100px;
+      display: inline-block;
+      color: #5e5e5e;
+      font-weight: 400;
+    }
+
+    /* 系统消息（如未接来电） */
+    .system-row {
+      display: flex;
+      justify-content: center;
+      margin: 8px 0;
+    }
+    .system-bubble {
+      background: #e4e4e4;
+      border-radius: 30px;
+      padding: 6px 16px;
+      font-size: 13px;
+      color: #3d3d3d;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 80%;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+    .system-bubble i {
+      font-size: 14px;
+      color: #f05d5d;
+    }
+    .system-time {
+      font-size: 11px;
+      color: #8a8a8a;
+      margin-left: 6px;
+    }
+
+    /* 左侧消息（对方：妈妈） */
+    .msg-row-left {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 8px;
+      max-width: 100%;
+    }
+    /* 右侧消息（本机：Maggie苏） */
+    .msg-row-right {
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: flex-start;
+      gap: 8px;
+      max-width: 100%;
+      align-self: flex-end;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      background-color: #ffb6c1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: white;
+      flex-shrink: 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .msg-content {
+      display: flex;
+      flex-direction: column;
+      max-width: 70%;
+    }
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 20px;
+      font-size: 15px;
+      line-height: 1.4;
+      word-wrap: break-word;
+      background-color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      position: relative;
+      color: #1a1a1a;
+    }
+    .msg-row-left .bubble {
+      background-color: #ffffff;
+      border-top-left-radius: 4px;
+    }
+    .msg-row-right .bubble {
+      background-color: #95ec69;
+      border-top-right-radius: 4px;
+    }
+
+    .msg-time {
+      font-size: 11px;
+      color: #b0b0b0;
+      margin-top: 4px;
+      margin-left: 8px;
+      margin-right: 8px;
+      text-align: right;
+    }
+    .msg-row-left .msg-time {
+      text-align: left;
+      margin-left: 8px;
+    }
+    .msg-row-right .msg-time {
+      text-align: right;
+      margin-right: 4px;
+    }
+
+    /* 本地图片样式 */
+    .local-img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-top: 6px;
+      display: block;
+    }
+    /* 图片占位（备用） */
+    .image-mock {
+      background: #e1e1e1;
+      border-radius: 12px;
+      padding: 20px 12px;
+      text-align: center;
+      color: #5e5e5e;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+    .image-mock i {
+      font-size: 28px;
+      color: #8e8e8e;
+    }
+
+    .chat-footer {
+      background: #ffffff;
+      border-top: 1px solid #e0e0e0;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 30;
+    }
+    .chat-footer .voice, .chat-footer .emoji-btn, .chat-footer .plus-btn {
+      font-size: 24px;
+      color: #8a8a8a;
+      cursor: pointer;
+      width: 36px;
+      text-align: center;
+    }
+    .input-wrapper {
+      flex: 1;
+      background: #f5f5f5;
+      border-radius: 24px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+    }
+    .input-wrapper .text-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 15px;
+      color: #1a1a1a;
+    }
+    .input-wrapper .text-input::placeholder {
+      color: #b5b5b5;
+    }
+    .voice-hold-btn {
+      flex: 1;
+      background: #f5f5f5;
+      border-radius: 24px;
+      padding: 8px 0;
+      text-align: center;
+      font-size: 15px;
+      color: #4a4a4a;
+      cursor: pointer;
+      border: 1px solid #e0e0e0;
+      display: none;
+    }
+
+    .emoji-panel, .more-panel {
+      position: absolute;
+      bottom: 60px;
+      left: 0;
+      width: 100%;
+      background: #f9f9f9;
+      border-top: 1px solid #e0e0e0;
+      border-radius: 16px 16px 0 0;
+      padding: 16px 12px;
+      display: none;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 12px 8px;
+      z-index: 40;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .more-panel {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      padding: 20px 12px;
+    }
+    .emoji-panel span {
+      font-size: 28px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .emoji-panel span:active {
+      transform: scale(1.2);
+    }
+    .more-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .more-item i {
+      font-size: 32px;
+      color: #5a5a5a;
+      background: #ffffff;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .more-item span {
+      font-size: 12px;
+      color: #7a7a7a;
+    }
+
+    .system-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      background: #fff;
+      padding: 0 40px;
+      border-top: 1px solid #ffd9e2;
+      z-index: 10;
+    }
+    .system-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a65e6f;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .system-nav-btn:hover {
+      background: #ffeef2;
+    }
+    .system-nav-btn:active {
+      background: #ffe2ea;
+    }
+  </style>
+</head>
+<body>
+<div class="phone-mock">
+  <div class="screen">
+    <div class="status-bar">
+      <span class="status-left"><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i></span>
+      <span class="status-time" id="liveTime">9:41</span>
+      <span class="status-right"><i class="fas fa-battery-full"></i></span>
+    </div>
+
+    <div class="wechat-container">
+      <!-- 聊天头部 对方名字：妈妈 -->
+      <div class="chat-header">
+        <div class="back" onclick="window.location.href='../1微信.html'">
+          <i class="fas fa-chevron-left"></i>
+        </div>
+        <div class="title">妈妈</div>
+        <div class="menu"><i class="fas fa-ellipsis-v"></i></div>
+      </div>
+
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <div class="chat-footer">
+        <div class="voice" id="voiceBtn"><i class="fas fa-microphone"></i></div>
+        <div class="input-wrapper" id="inputWrapper">
+          <input type="text" class="text-input" id="messageInput" placeholder="输入...">
+        </div>
+        <div class="voice-hold-btn" id="voiceHoldBtn">按住 说话</div>
+        <div class="emoji-btn" id="emojiBtn"><i class="far fa-smile"></i></div>
+        <div class="plus-btn" id="plusBtn"><i class="fas fa-plus-circle"></i></div>
+      </div>
+
+      <div class="emoji-panel" id="emojiPanel">
+        <span>😊</span><span>😂</span><span>😍</span><span>🥰</span><span>😭</span><span>😡</span><span>👍</span><span>👎</span>
+        <span>🎉</span><span>🔥</span><span>✨</span><span>⭐</span><span>🍉</span><span>🚗</span><span>👻</span><span>💀</span>
+        <span>🙏</span><span>💪</span><span>🤔</span><span>😴</span><span>😱</span><span>🤮</span><span>👀</span><span>💩</span>
+        <span>❤️</span><span>🧡</span><span>💛</span><span>💚</span><span>💙</span><span>💜</span><span>🖤</span><span>🤍</span>
+      </div>
+
+      <div class="more-panel" id="morePanel">
+        <div class="more-item" data-action="album"><i class="fas fa-image"></i><span>相册</span></div>
+        <div class="more-item" data-action="camera"><i class="fas fa-camera"></i><span>拍摄</span></div>
+        <div class="more-item" data-action="location"><i class="fas fa-map-marker-alt"></i><span>位置</span></div>
+        <div class="more-item" data-action="redpack"><i class="fas fa-gift"></i><span>红包</span></div>
+        <div class="more-item" data-action="transfer"><i class="fas fa-exchange-alt"></i><span>转账</span></div>
+        <div class="more-item" data-action="voice"><i class="fas fa-microphone-alt"></i><span>语音输入</span></div>
+        <div class="more-item" data-action="favorite"><i class="fas fa-star"></i><span>收藏</span></div>
+        <div class="more-item" data-action="contact"><i class="fas fa-user-plus"></i><span>联系人</span></div>
+      </div>
+    </div>
+
+    <div class="system-nav">
+      <div class="system-nav-btn" onclick="window.location.href='../1微信.html'">
+        <i class="fas fa-arrow-left"></i>
+      </div>
+      <div class="system-nav-btn" onclick="window.location.href='../../1号手机.html'">
+        <i class="fas fa-home"></i>
+      </div>
+      <div class="system-nav-btn" onclick="return false">
+        <i class="fas fa-th"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    function updateTime() {
+      const now = new Date();
+      let hours = now.getHours();
+      let minutes = now.getMinutes();
+      hours = hours < 10 ? '0' + hours : hours;
+      minutes = minutes < 10 ? '0' + minutes : minutes;
+      document.getElementById('liveTime').innerText = `${hours}:${minutes}`;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // 头像颜色
+    const nameColorMap = {
+      '妈妈': 'hsl(340, 70%, 70%)',
+      'Maggie苏': 'hsl(210, 65%, 70%)'
+    };
+
+    // 妈妈的完整聊天记录
+    const messages = [
+      // 11月18日
+      { date: '11月18日', time: '19:30', sender: '妈妈', type: 'text', content: '琪琪，你爸说想你了，周末有空回家吃饭吗？' },
+      { date: '11月18日', time: '19:32', sender: 'Maggie苏', type: 'text', content: '妈，这周末可能不行，下周要出差。' },
+      { date: '11月18日', time: '19:32', sender: '妈妈', type: 'text', content: '又出差？你上个月刚出过差。' },
+      { date: '11月18日', time: '19:33', sender: 'Maggie苏', type: 'text', content: '工作需要嘛。' },
+      { date: '11月18日', time: '19:33', sender: '妈妈', type: 'text', content: '工作工作，就知道工作。你也老大不小了，该考虑考虑个人问题了。' },
+      { date: '11月18日', time: '19:34', sender: 'Maggie苏', type: 'text', content: '妈，你又来了。' },
+      { date: '11月18日', time: '19:34', sender: '妈妈', type: 'text', content: '好好好，我不说。那你出差注意安全，多穿点。' },
+      { date: '11月18日', time: '19:35', sender: 'Maggie苏', type: 'text', content: '知道了。' },
+
+      // 11月20日
+      { date: '11月20日', time: '20:15', sender: '妈妈', type: 'text', content: '琪琪，你上次说那个林晓宇的事，警察那边有消息了吗？' },
+      { date: '11月20日', time: '20:16', sender: 'Maggie苏', type: 'text', content: '没有，妈你别提他了。' },
+      { date: '11月20日', time: '20:16', sender: '妈妈', type: 'text', content: '我不是担心你嘛。那孩子挺好的，突然失踪了，你肯定心里不好受。' },
+      { date: '11月20日', time: '20:17', sender: 'Maggie苏', type: 'text', content: '……嗯。' },
+      { date: '11月20日', time: '20:17', sender: '妈妈', type: 'text', content: '你要是有心事就跟妈说，别一个人憋着。' },
+      { date: '11月20日', time: '20:17', sender: 'Maggie苏', type: 'text', content: '我知道。妈，我下月还得出差，去ROOM酒店。' },
+      { date: '11月20日', time: '20:17', sender: '妈妈', type: 'text', content: 'ROOM酒店？没听说过，在哪？' },
+      { date: '11月20日', time: '20:17', sender: 'Maggie苏', type: 'text', content: '在R市郊区，靠海。' },
+      { date: '11月20日', time: '20:18', sender: '妈妈', type: 'text', content: '靠海？那冬天风大，你多带件厚衣服。' },
+      { date: '11月20日', time: '20:19', sender: 'Maggie苏', type: 'text', content: '好。' },
+
+      // 12月12日
+      { date: '12月12日', time: '15:30', sender: 'Maggie苏', type: 'image', content: '妈，我到了。', imageFile: '聊天2图2.jpg' },
+      { date: '12月12日', time: '15:30', sender: '妈妈', type: 'text', content: '环境不错，挺高级的。晚上早点睡，别熬夜。' },
+      { date: '12月12日', time: '15:32', sender: 'Maggie苏', type: 'text', content: '知道了。' },
+
+      // 12月13日
+      { date: '12月13日', time: '19:30', sender: '妈妈', type: 'text', content: '琪琪，你爸说想你了，有空给家里打个电话' },
+      { date: '12月13日', time: '19:31', sender: 'Maggie苏', type: 'text', content: '妈，这边信号不好，过几天忙完了给你打。' },
+      { date: '12月13日', time: '19:31', sender: '妈妈', type: 'text', content: '好好，注意安全。' }
+    ];
+
+    const chatContainer = document.getElementById('chatMessages');
+    let lastDate = '';
+
+    messages.forEach((msg) => {
+      // 日期分割线
+      if (msg.date !== lastDate) {
+        const dateDiv = document.createElement('div');
+        dateDiv.className = 'date-divider';
+        dateDiv.innerHTML = `<span>${msg.date}</span>`;
+        chatContainer.appendChild(dateDiv);
+        lastDate = msg.date;
+      }
+
+      // 系统消息（未接来电）
+      if (msg.sender === 'system' || msg.type === 'call') {
+        const sysRow = document.createElement('div');
+        sysRow.className = 'system-row';
+        sysRow.innerHTML = `
+          <div class="system-bubble">
+            <i class="fas fa-phone-slash"></i> ${msg.content}
+            <span class="system-time">${msg.time}</span>
+          </div>`;
+        chatContainer.appendChild(sysRow);
+        return;
+      }
+
+      // 确定左右：左侧是妈妈（对方），右侧是Maggie苏（本机）
+      const isMe = (msg.sender === 'Maggie苏');
+      const row = document.createElement('div');
+      row.className = isMe ? 'msg-row-right' : 'msg-row-left';
+
+      const avatarDiv = document.createElement('div');
+      avatarDiv.className = 'avatar';
+      avatarDiv.style.backgroundColor = nameColorMap[msg.sender] || '#ffb6c1';
+      avatarDiv.innerHTML = '<i class="fas fa-user"></i>';
+
+      const contentDiv = document.createElement('div');
+      contentDiv.className = 'msg-content';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+
+      // 图片消息处理
+      if (msg.type === 'image') {
+        if (msg.imageFile) {
+          bubble.innerHTML = `<div>${msg.content}</div><img src="${msg.imageFile}" alt="图片" class="local-img" onerror="this.style.display='none'">`;
+        } else {
+          bubble.innerHTML = `<div>${msg.content}</div><div class="image-mock"><i class="fas fa-image"></i> 图片预览</div>`;
+        }
+      } else {
+        bubble.textContent = msg.content;
+      }
+
+      contentDiv.appendChild(bubble);
+
+      const timeSpan = document.createElement('div');
+      timeSpan.className = 'msg-time';
+      timeSpan.textContent = msg.time;
+      contentDiv.appendChild(timeSpan);
+
+      row.appendChild(avatarDiv);
+      row.appendChild(contentDiv);
+      chatContainer.appendChild(row);
+    });
+
+    // 滚动到底部
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+
+    // 底部交互（模拟）
+    const voiceBtn = document.getElementById('voiceBtn');
+    const emojiBtn = document.getElementById('emojiBtn');
+    const plusBtn = document.getElementById('plusBtn');
+    const inputWrapper = document.getElementById('inputWrapper');
+    const voiceHoldBtn = document.getElementById('voiceHoldBtn');
+    const emojiPanel = document.getElementById('emojiPanel');
+    const morePanel = document.getElementById('morePanel');
+    const messageInput = document.getElementById('messageInput');
+
+    let isVoiceMode = false;
+    voiceBtn.addEventListener('click', () => {
+      isVoiceMode = !isVoiceMode;
+      if (isVoiceMode) {
+        inputWrapper.style.display = 'none';
+        voiceHoldBtn.style.display = 'block';
+        voiceBtn.innerHTML = '<i class="fas fa-keyboard"></i>';
+        emojiPanel.style.display = 'none';
+        morePanel.style.display = 'none';
+      } else {
+        inputWrapper.style.display = 'flex';
+        voiceHoldBtn.style.display = 'none';
+        voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+      }
+    });
+
+    voiceHoldBtn.addEventListener('click', () => {
+      alert('发送一段语音消息 (模拟)');
+      isVoiceMode = false;
+      inputWrapper.style.display = 'flex';
+      voiceHoldBtn.style.display = 'none';
+      voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+    });
+
+    emojiBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isEmojiVisible = emojiPanel.style.display === 'grid';
+      if (isVoiceMode) {
+        isVoiceMode = false;
+        inputWrapper.style.display = 'flex';
+        voiceHoldBtn.style.display = 'none';
+        voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+      }
+      emojiPanel.style.display = isEmojiVisible ? 'none' : 'grid';
+      morePanel.style.display = 'none';
+    });
+
+    plusBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isMoreVisible = morePanel.style.display === 'grid';
+      if (isVoiceMode) {
+        isVoiceMode = false;
+        inputWrapper.style.display = 'flex';
+        voiceHoldBtn.style.display = 'none';
+        voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+      }
+      morePanel.style.display = isMoreVisible ? 'none' : 'grid';
+      emojiPanel.style.display = 'none';
+    });
+
+    emojiPanel.querySelectorAll('span').forEach(emojiSpan => {
+      emojiSpan.addEventListener('click', () => {
+        messageInput.value += emojiSpan.textContent;
+        messageInput.focus();
+      });
+    });
+
+    morePanel.querySelectorAll('.more-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        const action = item.dataset.action;
+        const names = { album:'相册', camera:'拍摄', location:'位置', redpack:'红包', transfer:'转账', voice:'语音输入', favorite:'收藏', contact:'联系人' };
+        alert(`点击了「${names[action] || action}」功能 (模拟)`);
+        morePanel.style.display = 'none';
+      });
+    });
+
+    chatContainer.addEventListener('click', () => {
+      emojiPanel.style.display = 'none';
+      morePanel.style.display = 'none';
+    });
+
+    emojiPanel.addEventListener('click', (e) => e.stopPropagation());
+    morePanel.addEventListener('click', (e) => e.stopPropagation());
+
+    // 回车发送新消息（作为 Maggie苏 发送）
+    messageInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        const text = messageInput.value.trim();
+        if (text === '') return;
+
+        const now = new Date();
+        const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+        const newMsg = {
+          date: '12月13日',
+          time: timeStr,
+          sender: 'Maggie苏',
+          type: 'text',
+          content: text
+        };
+
+        const lastMsg = messages[messages.length - 1];
+        if (lastMsg.date !== newMsg.date) {
+          const dateDiv = document.createElement('div');
+          dateDiv.className = 'date-divider';
+          dateDiv.innerHTML = `<span>${newMsg.date}</span>`;
+          chatContainer.appendChild(dateDiv);
+        }
+
+        const row = document.createElement('div');
+        row.className = 'msg-row-right';
+
+        const avatarDiv = document.createElement('div');
+        avatarDiv.className = 'avatar';
+        avatarDiv.style.backgroundColor = nameColorMap['Maggie苏'] || '#ffb6c1';
+        avatarDiv.innerHTML = '<i class="fas fa-user"></i>';
+
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'msg-content';
+
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.textContent = text;
+        contentDiv.appendChild(bubble);
+
+        const timeSpan = document.createElement('div');
+        timeSpan.className = 'msg-time';
+        timeSpan.textContent = timeStr;
+        contentDiv.appendChild(timeSpan);
+
+        row.appendChild(avatarDiv);
+        row.appendChild(contentDiv);
+        chatContainer.appendChild(row);
+
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+        messageInput.value = '';
+        messages.push(newMsg);
+      }
+    });
+  })();
+</script>
+</body>
+</html>

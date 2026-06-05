@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>微信 · 灵异论坛小群</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* 手机框架 */
+    .phone-mock {
+      width: 375px;
+      height: 700px;
+      background: #fadadd;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 8px #f8c8d0;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 40px;
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 状态栏 */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 24px 6px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: #3a3a3a;
+      background: #f5f5f5;
+      z-index: 10;
+    }
+
+    /* 微信聊天主界面 */
+    .wechat-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #f5f5f5;
+      position: relative;
+    }
+
+    /* 聊天头部 */
+    .chat-header {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e5e5;
+      z-index: 20;
+    }
+    .chat-header .back {
+      width: 30px;
+      font-size: 20px;
+      color: #8a8a8a;
+      cursor: pointer;
+    }
+    .chat-header .title {
+      flex: 1;
+      text-align: center;
+      font-weight: 600;
+      font-size: 17px;
+      color: #1a1a1a;
+    }
+    .chat-header .menu {
+      width: 30px;
+      font-size: 20px;
+      color: #8a8a8a;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    /* 聊天消息列表 */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 10px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #f5f5f5;
+    }
+
+    /* 日期分割线 */
+    .date-divider {
+      text-align: center;
+      font-size: 12px;
+      color: #8a8a8a;
+      margin: 6px 0;
+      position: relative;
+    }
+    .date-divider span {
+      background: #e0e0e0;
+      padding: 4px 14px;
+      border-radius: 100px;
+      display: inline-block;
+      color: #5e5e5e;
+      font-weight: 400;
+    }
+
+    /* 消息行 — 左侧（他人） */
+    .msg-row-left {
+      display: flex;
+      flex-direction: row;
+      align-items: flex-start;
+      gap: 8px;
+      max-width: 100%;
+    }
+    /* 右侧（机主本人） */
+    .msg-row-right {
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: flex-start;
+      gap: 8px;
+      max-width: 100%;
+      align-self: flex-end;
+    }
+
+    /* 头像 —— 方形，图标占位，已删除背景色 */
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      /* 已删除：background-color: #ffb6c1; */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: white;
+      flex-shrink: 0;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    /* 消息内容区块 */
+    .msg-content {
+      display: flex;
+      flex-direction: column;
+      max-width: 70%;
+    }
+    .msg-sender-name {
+      font-size: 13px;
+      color: #8a8a8a;
+      margin-bottom: 3px;
+      font-weight: 500;
+      padding-left: 4px;
+    }
+    /* 气泡 */
+    .bubble {
+      padding: 10px 14px;
+      border-radius: 20px;
+      font-size: 15px;
+      line-height: 1.4;
+      word-wrap: break-word;
+      background-color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+      position: relative;
+      color: #1a1a1a;
+    }
+    .msg-row-left .bubble {
+      background-color: #ffffff;
+      border-top-left-radius: 4px;
+    }
+    .msg-row-right .bubble {
+      background-color: #95ec69;
+      border-top-right-radius: 4px;
+    }
+
+    /* 消息时间 */
+    .msg-time {
+      font-size: 11px;
+      color: #b0b0b0;
+      margin-top: 4px;
+      margin-left: 8px;
+      margin-right: 8px;
+      text-align: right;
+    }
+    .msg-row-left .msg-time {
+      text-align: left;
+      margin-left: 8px;
+    }
+    .msg-row-right .msg-time {
+      text-align: right;
+      margin-right: 4px;
+    }
+
+    /* 特殊消息：链接 / 图片 / 表情包 */
+    .link-preview {
+      background: #f0f0f0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-top: 6px;
+      border-left: 3px solid #b0b0b0;
+      font-size: 14px;
+      word-break: break-all;
+    }
+    .link-preview a {
+      text-decoration: none;
+      color: #007aff;
+      display: block;
+    }
+    .image-mock {
+      background: #e1e1e1;
+      border-radius: 12px;
+      padding: 20px 12px;
+      text-align: center;
+      color: #5e5e5e;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .image-mock i {
+      font-size: 24px;
+      color: #8e8e8e;
+    }
+    .emoji-text {
+      font-size: 16px;
+    }
+    /* 本地图片样式 */
+    .local-img {
+      max-width: 100%;
+      border-radius: 10px;
+      margin-top: 6px;
+      display: block;
+    }
+    .emoji-img {
+      max-width: 120px;
+      border-radius: 8px;
+    }
+
+    /* 底部输入栏 — 基础 */
+    .chat-footer {
+      background: #ffffff;
+      border-top: 1px solid #e0e0e0;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      z-index: 30;
+    }
+    .chat-footer .voice, .chat-footer .emoji-btn, .chat-footer .plus-btn {
+      font-size: 24px;
+      color: #8a8a8a;
+      cursor: pointer;
+      width: 36px;
+      text-align: center;
+    }
+    .input-wrapper {
+      flex: 1;
+      background: #f5f5f5;
+      border-radius: 24px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+    }
+    .input-wrapper .text-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 15px;
+      color: #1a1a1a;
+    }
+    .input-wrapper .text-input::placeholder {
+      color: #b5b5b5;
+    }
+    /* 语音输入模式下的“按住说话”按钮 */
+    .voice-hold-btn {
+      flex: 1;
+      background: #f5f5f5;
+      border-radius: 24px;
+      padding: 8px 0;
+      text-align: center;
+      font-size: 15px;
+      color: #4a4a4a;
+      cursor: pointer;
+      border: 1px solid #e0e0e0;
+      display: none; /* 默认隐藏 */
+    }
+
+    /* 表情面板 & 更多面板 — 浮层 */
+    .emoji-panel, .more-panel {
+      position: absolute;
+      bottom: 60px;  /* 刚好在输入栏上方 */
+      left: 0;
+      width: 100%;
+      background: #f9f9f9;
+      border-top: 1px solid #e0e0e0;
+      border-radius: 16px 16px 0 0;
+      padding: 16px 12px;
+      display: none;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 12px 8px;
+      z-index: 40;
+      box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+      max-height: 220px;
+      overflow-y: auto;
+    }
+    .more-panel {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      padding: 20px 12px;
+    }
+    .emoji-panel span {
+      font-size: 28px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .emoji-panel span:active {
+      transform: scale(1.2);
+    }
+    .more-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .more-item i {
+      font-size: 32px;
+      color: #5a5a5a;
+      background: #ffffff;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .more-item span {
+      font-size: 12px;
+      color: #7a7a7a;
+    }
+
+    /* 系统底部导航 (完全保留) */
+    .system-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      background: #fff;
+      padding: 0 40px;
+      border-top: 1px solid #ffd9e2;
+      z-index: 10;
+    }
+    .system-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a65e6f;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .system-nav-btn:hover {
+      background: #ffeef2;
+    }
+    .system-nav-btn:active {
+      background: #ffe2ea;
+    }
+  </style>
+</head>
+<body>
+<div class="phone-mock">
+  <div class="screen">
+    <!-- 状态栏 -->
+    <div class="status-bar">
+      <span class="status-left"><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i></span>
+      <span class="status-time" id="liveTime">9:41</span>
+      <span class="status-right"><i class="fas fa-battery-full"></i></span>
+    </div>
+
+    <!-- 微信聊天主区域 -->
+    <div class="wechat-container">
+      <!-- 群聊头部 -->
+      <div class="chat-header">
+        <div class="back" onclick="window.location.href='../1微信.html'">
+          <i class="fas fa-chevron-left"></i>
+        </div>
+        <div class="title">灵异小论坛 (8人)</div>
+        <div class="menu"><i class="fas fa-ellipsis-v"></i></div>
+      </div>
+
+      <!-- 消息列表（动态渲染） -->
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <!-- 底部输入区（含浮层面板） -->
+      <div class="chat-footer">
+        <!-- 语音按钮 / 键盘切换 -->
+        <div class="voice" id="voiceBtn"><i class="fas fa-microphone"></i></div>
+        <!-- 普通输入框 -->
+        <div class="input-wrapper" id="inputWrapper">
+          <input type="text" class="text-input" id="messageInput" placeholder="输入...">
+        </div>
+        <!-- 语音模式下的“按住说话”按钮 -->
+        <div class="voice-hold-btn" id="voiceHoldBtn">按住 说话</div>
+        <!-- 表情按钮 -->
+        <div class="emoji-btn" id="emojiBtn"><i class="far fa-smile"></i></div>
+        <!-- 加号（更多）按钮 -->
+        <div class="plus-btn" id="plusBtn"><i class="fas fa-plus-circle"></i></div>
+      </div>
+
+      <!-- 表情面板 -->
+      <div class="emoji-panel" id="emojiPanel">
+        <!-- 插入常用 emoji -->
+        <span>😊</span><span>😂</span><span>😍</span><span>🥰</span><span>😭</span><span>😡</span><span>👍</span><span>👎</span>
+        <span>🎉</span><span>🔥</span><span>✨</span><span>⭐</span><span>🍉</span><span>🚗</span><span>👻</span><span>💀</span>
+        <span>🙏</span><span>💪</span><span>🤔</span><span>😴</span><span>😱</span><span>🤮</span><span>👀</span><span>💩</span>
+        <span>❤️</span><span>🧡</span><span>💛</span><span>💚</span><span>💙</span><span>💜</span><span>🖤</span><span>🤍</span>
+      </div>
+
+      <!-- 更多面板 -->
+      <div class="more-panel" id="morePanel">
+        <div class="more-item" data-action="album"><i class="fas fa-image"></i><span>相册</span></div>
+        <div class="more-item" data-action="camera"><i class="fas fa-camera"></i><span>拍摄</span></div>
+        <div class="more-item" data-action="location"><i class="fas fa-map-marker-alt"></i><span>位置</span></div>
+        <div class="more-item" data-action="redpack"><i class="fas fa-gift"></i><span>红包</span></div>
+        <div class="more-item" data-action="transfer"><i class="fas fa-exchange-alt"></i><span>转账</span></div>
+        <div class="more-item" data-action="voice"><i class="fas fa-microphone-alt"></i><span>语音输入</span></div>
+        <div class="more-item" data-action="favorite"><i class="fas fa-star"></i><span>收藏</span></div>
+        <div class="more-item" data-action="contact"><i class="fas fa-user-plus"></i><span>联系人</span></div>
+      </div>
+    </div>
+
+    <!-- 系统级底部导航 -->
+    <div class="system-nav">
+      <div class="system-nav-btn" onclick="window.location.href='../1微信.html'">
+        <i class="fas fa-arrow-left"></i>
+      </div>
+      <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+        <i class="fas fa-home"></i>
+      </div>
+      <div class="system-nav-btn" onclick="return false">
+        <i class="fas fa-th"></i>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // 实时时间更新
+    function updateTime() {
+      const now = new Date();
+      let hours = now.getHours();
+      let minutes = now.getMinutes();
+      hours = hours < 10 ? '0' + hours : hours;
+      minutes = minutes < 10 ? '0' + minutes : minutes;
+      document.getElementById('liveTime').innerText = `${hours}:${minutes}`;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // 群成员列表 (用于头像背景色，已废弃)
+    const members = [
+      '深海恐惧症', '午夜屠夫', '量子力学博士', '柠檬不萌', 
+      '莲蓬老居士', '路过打酱油', '夜半听雨声', 'TALKIN\'BOUT'
+    ];
+    // 颜色映射已保留但不再使用
+    const nameColorMap = {};
+    members.forEach((name, index) => {
+      let hue = (index * 55 + 200) % 360;
+      nameColorMap[name] = `hsl(${hue}, 65%, 70%)`;
+    });
+
+    // 完整消息列表
+    const messages = [
+      // 10月5日
+      { date: '10月5日', time: '22:30', sender: '深海恐惧症', type: 'text', content: '有没有人在啊？我刚刷到一个视频，吓得睡不着了' },
+      { date: '10月5日', time: '22:31', sender: '午夜屠夫', type: 'text', content: '什么视频？发来看看' },
+      { date: '10月5日', time: '22:32', sender: '深海恐惧症', type: 'link', content: '惊！某小区电梯监控拍下诡异一幕', link: '聊天视频1.MP4' },
+      { date: '10月5日', time: '22:33', sender: '深海恐惧症', type: 'text', content: '就是这个，电梯门开了没人进来，但监控里有个影子在动' },
+      { date: '10月5日', time: '22:34', sender: '量子力学博士', type: 'text', content: '监控设备老化或光线折射造成的视觉误差，很常见的' },
+      { date: '10月5日', time: '22:35', sender: '午夜屠夫', type: 'text', content: '博士你又来了，能不能有点氛围感' },
+      { date: '10月5日', time: '22:36', sender: '柠檬不萌', type: 'emoji', content: '哈哈哈哈哈博士的理性每次都让我瞬间出戏 😁' },
+      { date: '10月5日', time: '22:37', sender: '莲蓬老居士', type: 'text', content: '电梯属阴，空间封闭，容易聚集一些东西。不过这种视频十有八九是后期做的，现在技术太发达了。' },
+      { date: '10月5日', time: '22:38', sender: '深海恐惧症', type: 'text', content: '真的吗？那我放心了……' },
+      { date: '10月5日', time: '22:39', sender: '路过打酱油', type: 'text', content: '你们天天看这些，不害怕吗？' },
+      { date: '10月5日', time: '22:40', sender: '午夜屠夫', type: 'text', content: '怕什么，我从小看恐怖片长大的' },
+      { date: '10月5日', time: '22:45', sender: '柠檬不萌', type: 'text', content: '@TALKIN\'BOUT 你最近怎么都不说话？' },
+      { date: '10月5日', time: '22:46', sender: 'TALKIN\'BOUT', type: 'text', content: '在呢，最近工作忙，潜水看看。' },
+      { date: '10月5日', time: '22:46', sender: '柠檬不萌', type: 'text', content: '忙啥呢？好久没见你冒泡了' },
+      { date: '10月5日', time: '22:47', sender: 'TALKIN\'BOUT', type: 'text', content: '就那些事，带新人。' },
+
+      // 10月12日
+      { date: '10月12日', time: '23:15', sender: '夜半听雨声', type: 'text', content: '今晚值夜班，好无聊，有没有人讲故事' },
+      { date: '10月12日', time: '23:16', sender: '午夜屠夫', type: 'text', content: '我来讲一个！我朋友的朋友的经历，说是去外地出差住酒店……' },
+      { date: '10月12日', time: '23:17', sender: '量子力学博士', type: 'text', content: '温馨提示，这种“朋友的朋友”类故事，信源可靠性趋近于零' },
+      { date: '10月12日', time: '23:18', sender: '午夜屠夫', type: 'text', content: '博士你闭嘴！让我讲完！' },
+      { date: '10月12日', time: '23:19', sender: '柠檬不萌', type: 'emoji', content: '[捂嘴笑表情包] 😂' },
+      { date: '10月12日', time: '23:20', sender: '午夜屠夫', type: 'text', content: '他住的那个酒店，半夜听到走廊里有人走来走去，还有小孩在哭。他以为是隔壁带孩子，就没在意。结果第二天退房，前台说那层楼就他一个人住。' },
+      { date: '10月12日', time: '23:21', sender: '深海恐惧症', type: 'text', content: '啊啊啊我上次住酒店也遇到过！凌晨三点走廊里有脚步声，我一直以为是外卖小哥走错了' },
+      { date: '10月12日', time: '23:22', sender: '量子力学博士', type: 'text', content: '酒店隔音差，楼上楼下声音传导，很常见。还有管道共振也会产生类似婴儿哭的声音。' },
+      { date: '10月12日', time: '23:23', sender: '午夜屠夫', type: 'text', content: '博士，你能不能让我们好好害怕一会儿？' },
+      { date: '10月12日', time: '23:24', sender: '莲蓬老居士', type: 'text', content: '说起酒店，R市海边有个ROOM酒店你们听说过吗？' },
+      { date: '10月12日', time: '23:25', sender: '柠檬不萌', type: 'text', content: '没听说过，什么来头？' },
+      { date: '10月12日', time: '23:26', sender: '莲蓬老居士', type: 'text', content: '建在悬崖上的，设计挺特别。据说那地方风水有点特殊，早年是渔民祭祀的地方。' },
+      { date: '10月12日', time: '23:27', sender: '路过打酱油', type: 'text', content: '我好像在网上见过，挺高级的酒店' },
+      { date: '10月12日', time: '23:28', sender: '莲蓬老居士', type: 'text', content: '有朋友去住过，说晚上总觉得有人盯着自己。不过也可能是心理作用，毕竟那种地方，氛围感太强了。' },
+      { date: '10月12日', time: '23:29', sender: '深海恐惧症', type: 'text', content: '我记下来了，以后避开这家' },
+      { date: '10月12日', time: '23:35', sender: 'TALKIN\'BOUT', type: 'text', content: '@莲蓬老居士 那个酒店有什么传说吗？' },
+      { date: '10月12日', time: '23:36', sender: '莲蓬老居士', type: 'text', content: '传说倒是有一些，说那里镇着一个东西，叫“情饕”，专门吃人的执念和故事。不过这些都是老一辈传下来的，真假难辨。' },
+      { date: '10月12日', time: '23:37', sender: '量子力学博士', type: 'text', content: '饕？那个上古凶兽？有点意思，民俗学角度来说，这属于山海经体系的现代变体。' },
+      { date: '10月12日', time: '23:38', sender: '午夜屠夫', type: 'text', content: '“吃人的执念和故事”？这个设定有点酷啊' },
+      { date: '10月12日', time: '23:39', sender: '莲蓬老居士', type: 'text', content: '嗯，传说那东西会吸引有强烈执念的人，然后把他们的故事“吃掉”，人就会变成空壳。当然，只是传说而已。' },
+      { date: '10月12日', time: '23:40', sender: '柠檬不萌', type: 'text', content: '好家伙，这要是真的，那酒店老板心得多大啊' },
+      { date: '10月12日', time: '23:41', sender: '路过打酱油', type: 'text', content: '管他真假，反正我住不起' },
+
+      // 10月20日
+      { date: '10月20日', time: '21:00', sender: '柠檬不萌', type: 'text', content: '@所有人 有没有人看过最近那个热搜，说某地废弃医院半夜有哭声' },
+      { date: '10月20日', time: '21:01', sender: '深海恐惧症', type: 'text', content: '我看了！还有人说那是拍灵异视频的博主去探险，结果拍到真的了！' },
+      { date: '10月20日', time: '21:02', sender: '午夜屠夫', type: 'text', content: '那个我追了，结果博主第二天澄清说是隔壁工地施工的声音' },
+      { date: '10月20日', time: '21:03', sender: '量子力学博士', type: 'text', content: '你看，真相永远比灵异更无聊' },
+      { date: '10月20日', time: '21:04', sender: '莲蓬老居士', type: 'text', content: '废弃医院确实是容易有东西的地方。我以前采访过一个老大夫，说医院这种地方，生死一线，最容易留下“念”。' },
+      { date: '10月20日', time: '21:05', sender: '路过打酱油', type: 'text', content: '念？什么东西？' },
+      { date: '10月20日', time: '21:06', sender: '莲蓬老居士', type: 'text', content: '就是执念。人死前如果有什么放不下的，可能会留下一丝意识，在特定的地方循环。' },
+      { date: '10月20日', time: '21:07', sender: '夜半听雨声', type: 'text', content: '我值夜班的时候就经常觉得某些病房阴森森的，尤其是那些刚送走过病人的房间' },
+      { date: '10月20日', time: '21:08', sender: '深海恐惧症', type: 'text', content: '别说了别说了，我今晚不敢睡觉了' },
+      { date: '10月20日', time: '21:09', sender: '柠檬不萌', type: 'emoji', content: '[摸摸头表情包] 🫂' },
+      { date: '10月20日', time: '21:10', sender: '午夜屠夫', type: 'text', content: '话说回来，你们有没有遇到过那种“时间裂缝”之类的？' },
+      { date: '10月20日', time: '21:11', sender: '量子力学博士', type: 'text', content: '你是说时间错乱？目前没有任何科学证据支持……' },
+      { date: '10月20日', time: '21:12', sender: '午夜屠夫', type: 'text', content: '我就知道你要这么说！但我真听人说过，有个人开车去外地，明明开了两小时，结果到地方发现才过了半小时' },
+      { date: '10月20日', time: '21:13', sender: '量子力学博士', type: 'text', content: '这种情况要么是路况太好自己没注意时间流逝，要么是记忆偏差' },
+      { date: '10月20日', time: '21:14', sender: '莲蓬老居士', type: 'text', content: '有些地方磁场特殊，确实可能影响人的感知。不过你说的这种，我更倾向于归为“奇遇”类，遇到过的人不多。' },
+      { date: '10月20日', time: '21:15', sender: '路过打酱油', type: 'text', content: '我小时候去乡下姥姥家，有次去河边玩，感觉玩了很久，回家发现才过了十几分钟，算不算？' },
+      { date: '10月20日', time: '21:16', sender: '午夜屠夫', type: 'text', content: '算！这就是！' },
+      { date: '10月20日', time: '21:17', sender: '量子力学博士', type: 'text', content: '这应该是童年记忆的错觉，小朋友对时间感知本来就不准确' },
+      { date: '10月20日', time: '21:18', sender: '柠檬不萌', type: 'text', content: '博士，你今天是来砸场子的吗' },
+
+      // 10月28日
+      { date: '10月28日', time: '23:50', sender: '夜半听雨声', type: 'text', content: '今晚夜班好安静，来个人聊天' },
+      { date: '10月28日', time: '23:51', sender: '深海恐惧症', type: 'text', content: '我在！刚看完一个恐怖小说，不敢睡' },
+      { date: '10月28日', time: '23:52', sender: '午夜屠夫', type: 'text', content: '什么小说？推荐一下' },
+      { date: '10月28日', time: '23:53', sender: '深海恐惧症', type: 'text', content: '就那个《镜中囚徒》，讲一个人被困在镜像世界里的' },
+      { date: '10月28日', time: '23:54', sender: '柠檬不萌', type: 'text', content: '啊我看过！那个结局细思极恐' },
+      { date: '10月28日', time: '23:55', sender: '路过打酱油', type: 'text', content: '什么结局？我没看过' },
+      { date: '10月28日', time: '23:56', sender: '深海恐惧症', type: 'text', content: '就是主角最后回来了，但总觉得身边的人都不对劲，结尾暗示可能回来的不是他本人' },
+      { date: '10月28日', time: '23:57', sender: '午夜屠夫', type: 'text', content: '这种“真假难辨”的设定最吓人了' },
+      { date: '10月28日', time: '23:58', sender: '莲蓬老居士', type: 'text', content: '镜像在民俗学里一直是很重要的符号。很多文化都认为镜子能连接另一个世界。' },
+      { date: '10月28日', time: '23:59', sender: '量子力学博士', type: 'text', content: '从物理角度说，镜子反射的确实是真实世界的光，但左右相反。如果存在镜像宇宙，那物理定律都得重写。' },
+      { date: '10月28日', time: '23:59', sender: '柠檬不萌', type: 'text', content: '博士，你能不能聊点人听得懂的' },
+      { date: '10月28日', time: '00:00', sender: '量子力学博士', type: 'text', content: '我尽量……' },
+      { date: '10月28日', time: '00:01', sender: 'TALKIN\'BOUT', type: 'text', content: '镜像世界……如果真的存在，会有人愿意交换吗？' },
+      { date: '10月28日', time: '00:02', sender: '午夜屠夫', type: 'text', content: '这个问题有意思' },
+      { date: '10月28日', time: '00:03', sender: '莲蓬老居士', type: 'text', content: '如果另一个世界的自己过得更好，肯定有人会想换。但问题是，你怎么知道那边真的更好？' },
+      { date: '10月28日', time: '00:04', sender: '柠檬不萌', type: 'text', content: '我肯定不换，万一那边是地狱呢' },
+      { date: '10月28日', time: '00:05', sender: '深海恐惧症', type: 'text', content: '我也不换，现在这样挺好' },
+      { date: '10月28日', time: '00:06', sender: '路过打酱油', type: 'text', content: '我可能会换，换个环境试试' },
+      { date: '10月28日', time: '00:07', sender: '量子力学博士', type: 'text', content: '这问题跟“平行宇宙”类似，但意识能否跨越，目前没有理论支持' },
+      { date: '10月28日', time: '00:08', sender: '午夜屠夫', type: 'text', content: '博士你真是个无情的科学机器' },
+
+      // 11月3日
+      { date: '11月3日', time: '21:30', sender: '柠檬不萌', type: 'text', content: '@所有人 万圣节都怎么过的？' },
+      { date: '11月3日', time: '21:31', sender: '午夜屠夫', type: 'text', content: '在家看恐怖片马拉松，爽' },
+      { date: '11月3日', time: '21:32', sender: '深海恐惧症', type: 'text', content: '我……我看了一晚上搞笑视频，不敢看恐怖片' },
+      { date: '11月3日', time: '21:33', sender: '莲蓬老居士', type: 'text', content: '去乡下采风了，听了个老故事' },
+      { date: '11月3日', time: '21:34', sender: '路过打酱油', type: 'text', content: '带孩子要糖去了，累死' },
+      { date: '11月3日', time: '21:35', sender: '夜半听雨声', type: 'text', content: '值班，没感觉' },
+      { date: '11月3日', time: '21:36', sender: '量子力学博士', type: 'text', content: '在实验室做实验，万圣节跟我有什么关系' },
+      { date: '11月3日', time: '21:37', sender: '柠檬不萌', type: 'text', content: '博士你真的好无趣啊哈哈哈' },
+      { date: '11月3日', time: '21:35', sender: 'TALKIN\'BOUT', type: 'text', content: '在家加班。' },
+      { date: '11月3日', time: '21:36', sender: '午夜屠夫', type: 'text', content: '你工作也太拼了吧，周末还加班' },
+      { date: '11月3日', time: '21:36', sender: 'TALKIN\'BOUT', type: 'text', content: '没办法，项目赶。' },
+      { date: '11月3日', time: '21:37', sender: '柠檬不萌', type: 'text', content: '辛苦了，抱抱' },
+
+      // 11月8日
+      { date: '11月8日', time: '22:15', sender: '午夜屠夫', type: 'text', content: '分享个刚看到的新闻，某地一栋老宅拆迁，墙里挖出个人形的东西' },
+      { date: '11月8日', time: '22:16', sender: '深海恐惧症', type: 'text', content: '啊？真的假的？' },
+      { date: '11月8日', time: '22:17', sender: '午夜屠夫', type: 'link', content: '老宅惊现神秘人形物体，专家称疑似古代葬俗', link: '聊天视频2.MP4' },
+      { date: '11月8日', time: '22:18', sender: '量子力学博士', type: 'text', content: '点进去看了，就是普通的陶俑，古人陪葬用的' },
+      { date: '11月8日', time: '22:19', sender: '莲蓬老居士', type: 'text', content: '确实是陶俑，不过这种葬俗倒是挺有意思的。古时候有的人家用陶俑代替活人殉葬。' },
+      { date: '11月8日', time: '22:20', sender: '路过打酱油', type: 'text', content: '那也比活人殉葬强' },
+      { date: '11月8日', time: '22:21', sender: '柠檬不萌', type: 'text', content: '这个新闻我刷到了，评论区有人说是真的尸体，吓死' },
+      { date: '11月8日', time: '22:22', sender: '午夜屠夫', type: 'text', content: '评论区那些人什么都能编' },
+      { date: '11月8日', time: '22:23', sender: '夜半听雨声', type: 'text', content: '说起尸体，医院太平间才是最吓人的地方' },
+      { date: '11月8日', time: '22:24', sender: '深海恐惧症', type: 'text', content: '@夜半听雨声 你别说了！！！' },
+      { date: '11月8日', time: '22:25', sender: '夜半听雨声', type: 'text', content: '哈哈哈哈哈好的不说了' },
+
+      // 11月15日
+      { date: '11月15日', time: '23:30', sender: '深海恐惧症', type: 'text', content: '我今晚一个人在家，害怕' },
+      { date: '11月15日', time: '23:31', sender: '柠檬不萌', type: 'text', content: '摸摸头，需要人陪聊吗' },
+      { date: '11月15日', time: '23:32', sender: '深海恐惧症', type: 'text', content: '需要！讲点轻松的吧，别太吓人的' },
+      { date: '11月15日', time: '23:33', sender: '午夜屠夫', type: 'text', content: '那我来个搞笑灵异故事。说有个人半夜上厕所，看到镜子里有个人影，吓得跑回卧室。结果他老婆说：你是不是又没冲水？' },
+      { date: '11月15日', time: '23:34', sender: '柠檬不萌', type: 'text', content: '哈哈哈哈哈哈哈冷死了' },
+      { date: '11月15日', time: '23:35', sender: '深海恐惧症', type: 'text', content: '这算灵异吗这算生活' },
+      { date: '11月15日', time: '23:36', sender: '量子力学博士', type: 'text', content: '厕所镜子前的恐怖更多来自心理暗示。人在半梦半醒时，大脑皮层部分活跃，容易产生幻觉。' },
+      { date: '11月15日', time: '23:37', sender: '莲蓬老居士', type: 'text', content: '镜子确实容易出问题。尤其是深夜，光线不足，镜子里的影像会显得模糊，大脑会不自觉去“补全”，就容易看到奇怪的东西。' },
+      { date: '11月15日', time: '23:38', sender: '路过打酱油', type: 'text', content: '我家镜子对着床，一直想换个位置' },
+      { date: '11月15日', time: '23:39', sender: '柠檬不萌', type: 'text', content: '我家也是！我妈说风水不好' },
+      { date: '11月15日', time: '23:40', sender: '莲蓬老居士', type: 'text', content: '镜子对床确实不太好，容易影响睡眠。半夜醒来看到自己的影子，容易被吓到。' },
+      { date: '11月15日', time: '23:45', sender: 'TALKIN\'BOUT', type: 'text', content: '你们相信镜子里的世界吗？' },
+      { date: '11月15日', time: '23:46', sender: '柠檬不萌', type: 'text', content: '我觉得镜子就是个镜子啊' },
+      { date: '11月15日', time: '23:47', sender: '莲蓬老居士', type: 'text', content: '有些文化认为镜子是通往另一个世界的门。比如古代就有说法，晚上不要照镜子，容易招东西。' },
+      { date: '11月15日', time: '23:48', sender: '量子力学博士', type: 'text', content: '从光学角度说，镜子就是反射面，不存在什么门。但心理学角度说，镜子确实容易引发自我审视的恐惧。' },
+      { date: '11月15日', time: '23:49', sender: '深海恐惧症', type: 'text', content: '我每次半夜上厕所都不敢看镜子' },
+      { date: '11月15日', time: '23:50', sender: '路过打酱油', type: 'text', content: '我也是，必须开灯才敢照' },
+
+      // 11月20日
+      { date: '11月20日', time: '20:30', sender: '柠檬不萌', type: 'text', content: '周末啦！大家有什么安排？' },
+      { date: '11月20日', time: '20:31', sender: '午夜屠夫', type: 'text', content: '准备去看新上的恐怖片' },
+      { date: '11月20日', time: '20:32', sender: '深海恐惧症', type: 'text', content: '我……我还是在家追剧吧' },
+      { date: '11月20日', time: '20:33', sender: '莲蓬老居士', type: 'text', content: '去朋友那喝茶，聊点民俗' },
+      { date: '11月20日', time: '20:34', sender: '量子力学博士', type: 'text', content: '写论文，哪有周末' },
+      { date: '11月20日', time: '20:35', sender: '夜半听雨声', type: 'text', content: '明天还要值班，哭' },
+      { date: '11月20日', time: '20:36', sender: '路过打酱油', type: 'text', content: '带孩子去公园' },
+      { date: '11月20日', time: '20:35', sender: 'TALKIN\'BOUT', type: 'text', content: '下周出差，周末收拾行李。' },
+      { date: '11月20日', time: '20:36', sender: '柠檬不萌', type: 'text', content: '去哪出差？' },
+      { date: '11月20日', time: '20:37', sender: 'TALKIN\'BOUT', type: 'text', content: 'R市郊区一个酒店。' },
+      { date: '11月20日', time: '20:38', sender: '午夜屠夫', type: 'text', content: '不会是ROOM酒店吧？上次居士说的那个？' },
+      { date: '11月20日', time: '20:39', sender: 'TALKIN\'BOUT', type: 'text', content: '……是。' },
+      { date: '11月20日', time: '20:40', sender: '柠檬不萌', type: 'text', content: '卧槽，真有缘！居士刚说过你就去了' },
+      { date: '11月20日', time: '20:41', sender: '莲蓬老居士', type: 'text', content: '那个酒店啊……你去开会还是？' },
+      { date: '11月20日', time: '20:42', sender: 'TALKIN\'BOUT', type: 'text', content: '参加一个培训。' },
+      { date: '11月20日', time: '20:43', sender: '莲蓬老居士', type: 'text', content: '哦。那个地方挺特别的，你去了可以留意一下，但别太好奇。' },
+      { date: '11月20日', time: '20:44', sender: '午夜屠夫', type: 'text', content: '居士这话说得意味深长啊' },
+      { date: '11月20日', time: '20:45', sender: '深海恐惧症', type: 'text', content: '什么意思？那个酒店有问题吗？' },
+      { date: '11月20日', time: '20:46', sender: '莲蓬老居士', type: 'text', content: '没什么大问题，就是有些客人说那里氛围有点特别。可能设计得太前卫了，容易让人产生不适感。' },
+      { date: '11月20日', time: '20:47', sender: '量子力学博士', type: 'text', content: '建筑心理学角度来说，超现实主义建筑设计确实会让人产生不安感，因为不符合人类对常规空间的认知。' },
+      { date: '11月20日', time: '20:48', sender: '柠檬不萌', type: 'text', content: '博士终于说了点有用的' },
+      { date: '11月20日', time: '20:40', sender: 'TALKIN\'BOUT', type: 'text', content: '谢谢提醒，我会注意的。' },
+      { date: '11月20日', time: '20:41', sender: '路过打酱油', type: 'text', content: '祝你出差顺利！' },
+
+      // 11月25日
+      { date: '11月25日', time: '22:00', sender: '午夜屠夫', type: 'text', content: '刚看到一个帖子，说有人去废弃学校探险，拍到了奇怪的光' },
+      { date: '11月25日', time: '22:01', sender: '深海恐惧症', type: 'text', content: '链接发来看看' },
+      { date: '11月25日', time: '22:02', sender: '午夜屠夫', type: 'link', content: '分享链接：废弃学校探险诡异光球', link: '聊天视频3.MP4' },
+      { date: '11月25日', time: '22:03', sender: '量子力学博士', type: 'text', content: '点进去看了，磷火现象，废弃建筑常有' },
+      { date: '11月25日', time: '22:04', sender: '莲蓬老居士', type: 'text', content: '磷火俗称鬼火，其实就是骨头里的磷自燃。科学解释得通，但看到的时候确实吓人。' },
+      { date: '11月25日', time: '22:05', sender: '柠檬不萌', type: 'text', content: '我小时候在农村见过，绿色的光，飘来飘去的，吓得我跑回家' },
+      { date: '11月25日', time: '22:06', sender: '路过打酱油', type: 'text', content: '我也见过，当时以为是鬼，后来知道是磷火就不怕了' },
+      { date: '11月25日', time: '22:07', sender: '夜半听雨声', type: 'text', content: '医院里倒没见过这种，可能是环境不一样' },
+      { date: '11月25日', time: '22:15', sender: 'TALKIN\'BOUT', type: 'text', content: '你们相信有“诅咒”这种东西吗？' },
+      { date: '11月25日', time: '22:16', sender: '莲蓬老居士', type: 'text', content: '诅咒的本质，我觉得是心理暗示。你相信它存在，它就会影响你的行为，最后可能真的应验。' },
+      { date: '11月25日', time: '22:17', sender: '量子力学博士', type: 'text', content: '心理学上有“自我实现预言”的说法，就是一个人相信自己会遭遇某事，行为上就会不自觉往那个方向靠，最终导致预言成真。' },
+      { date: '11月25日', time: '22:18', sender: '柠檬不萌', type: 'text', content: '比如我每次考试前觉得自己会挂，结果真的挂了……' },
+      { date: '11月25日', time: '22:19', sender: '深海恐惧症', type: 'text', content: '我也是！每次面试前觉得自己不行，然后真的不行' },
+      { date: '11月25日', time: '22:20', sender: '路过打酱油', type: 'text', content: '那要是相信自己会中彩票呢' },
+      { date: '11月25日', time: '22:21', sender: '午夜屠夫', type: 'text', content: '那你得先买彩票啊' },
+      { date: '11月25日', time: '22:22', sender: '量子力学博士', type: 'text', content: '相信会中彩票的人确实会买更多彩票，但中奖概率不会变，这是概率问题。' },
+      { date: '11月25日', time: '22:23', sender: '莲蓬老居士', type: 'text', content: '所以说，诅咒也好，祝福也好，很大程度上是人心在起作用。' },
+      { date: '11月25日', time: '22:24', sender: 'TALKIN\'BOUT', type: 'text', content: '……所以如果很多人都相信一件事，那件事就有可能发生？' },
+      { date: '11月25日', time: '22:25', sender: '莲蓬老居士', type: 'text', content: '从社会学角度说，群体信念确实能改变社会现实。但纯粹物理层面，比如让人多长一根手指，那是不可能的。' },
+      { date: '11月25日', time: '22:26', sender: '量子力学博士', type: 'text', content: '物理定律还是起作用的，除非群体信念能改变量子态，但目前没证据。' },
+      { date: '11月25日', time: '22:27', sender: '午夜屠夫', type: 'text', content: '你们俩一唱一和，把灵异话题聊成科普了' },
+
+      // 11月28日
+      { date: '11月28日', time: '23:30', sender: '夜半听雨声', type: 'text', content: '今晚急诊室来了个病人，一直说自己看到鬼，闹得整个科室都不得安宁' },
+      { date: '11月28日', time: '23:31', sender: '柠檬不萌', type: 'text', content: '真的假的？' },
+      { date: '11月28日', time: '23:32', sender: '夜半听雨声', type: 'text', content: '后来检查是药物副作用导致的幻觉' },
+      { date: '11月28日', time: '23:33', sender: '量子力学博士', type: 'text', content: '很多所谓的见鬼，其实都能找到生理或心理原因。比如颞叶癫痫会导致宗教体验和见鬼感。' },
+      { date: '11月28日', time: '23:34', sender: '午夜屠夫', type: 'text', content: '博士，你能不能不要在凌晨科普' },
+      { date: '11月28日', time: '23:35', sender: '量子力学博士', type: 'text', content: '我只是想让大家理性看待' },
+      { date: '11月28日', time: '23:36', sender: '深海恐惧症', type: 'text', content: '但我宁愿相信真的有鬼，这样至少有个解释' },
+      { date: '11月28日', time: '23:37', sender: '莲蓬老居士', type: 'text', content: '信与不信，都是个人选择。重要的是不要被恐惧支配。' },
+      { date: '11月28日', time: '23:38', sender: '路过打酱油', type: 'text', content: '说得对，不管有没有，过好自己的日子最重要' },
+      { date: '11月28日', time: '23:45', sender: 'TALKIN\'BOUT', type: 'text', content: '如果做错了事，会有报应吗？' },
+      { date: '11月28日', time: '23:46', sender: '莲蓬老居士', type: 'text', content: '报应这个概念，也是心理层面的。做错事的人往往会被自己的愧疚折磨，这就是最大的报应。' },
+      { date: '11月28日', time: '23:47', sender: '午夜屠夫', type: 'text', content: '居士这话说得太对了' },
+      { date: '11月28日', time: '23:48', sender: '量子力学博士', type: 'text', content: '心理学上叫“内疚感”，确实会影响人的心理健康，严重的话会导致抑郁焦虑。' },
+      { date: '11月28日', time: '23:49', sender: '深海恐惧症', type: 'text', content: '所以还是要做个好人，不然自己难受' },
+      { date: '11月28日', time: '23:50', sender: '路过打酱油', type: 'text', content: '良心不安最难受' },
+      { date: '11月28日', time: '23:48', sender: 'TALKIN\'BOUT', type: 'text', content: '……谢谢。' },
+
+      // 12月3日
+      { date: '12月3日', time: '21:00', sender: '柠檬不萌', type: 'text', content: '快年底了，大家有什么愿望吗？' },
+      { date: '12月3日', time: '21:01', sender: '午夜屠夫', type: 'text', content: '希望明年能看到更多好看的恐怖片' },
+      { date: '12月3日', time: '21:02', sender: '深海恐惧症', type: 'text', content: '希望我胆子能大一点' },
+      { date: '12月3日', time: '21:03', sender: '莲蓬老居士', type: 'text', content: '希望民俗文化能得到更多关注' },
+      { date: '12月3日', time: '21:04', sender: '量子力学博士', type: 'text', content: '希望论文能顺利发表' },
+      { date: '12月3日', time: '21:05', sender: '夜半听雨声', type: 'text', content: '希望夜班少一点' },
+      { date: '12月3日', time: '21:06', sender: '路过打酱油', type: 'text', content: '希望家人健康平安' },
+      { date: '12月3日', time: '21:05', sender: 'TALKIN\'BOUT', type: 'text', content: '希望……能找到答案。' },
+      { date: '12月3日', time: '21:06', sender: '午夜屠夫', type: 'text', content: '什么答案？' },
+      { date: '12月3日', time: '21:07', sender: 'TALKIN\'BOUT', type: 'text', content: '一些困扰了很久的事。' },
+      { date: '12月3日', time: '21:08', sender: '莲蓬老居士', type: 'text', content: '希望你能找到。有些答案，可能就在你意想不到的地方。' },
+
+      // 12月8日
+      { date: '12月8日', time: '22:30', sender: '深海恐惧症', type: 'text', content: '最近看了一个故事，说有人收到一封邀请函，去一个神秘的地方参加聚会，结果一去不回' },
+      { date: '12月8日', time: '22:31', sender: '柠檬不萌', type: 'text', content: '恐怖片标准开头' },
+      { date: '12月8日', time: '22:32', sender: '午夜屠夫', type: 'text', content: '这种剧情太多了，收到邀请函的没几个好下场' },
+      { date: '12月8日', time: '22:33', sender: '量子力学博士', type: 'text', content: '幸存者偏差，去了没出事的人不会发帖' },
+      { date: '12月8日', time: '22:34', sender: '路过打酱油', type: 'text', content: '如果有人给我发邀请函，我肯定不去，太可疑了' },
+      { date: '12月8日', time: '22:35', sender: '莲蓬老居士', type: 'text', content: '邀请函这种东西，确实要警惕。尤其是指定时间地点的，十有八九有问题。' },
+      { date: '12月8日', time: '22:36', sender: '夜半听雨声', type: 'text', content: '我收到过诈骗短信，说中奖了要去领奖，我直接删了' },
+
+      // 12月12日
+      { date: '12月12日', time: '15:30', sender: 'TALKIN\'BOUT', type: 'image', content: '我到酒店了。', image: true },
+      { date: '12月12日', time: '15:31', sender: '柠檬不萌', type: 'text', content: '哇！就是那个ROOM酒店吗？好高级！' },
+      { date: '12月12日', time: '15:32', sender: '午夜屠夫', type: 'text', content: '居士说的那个？感觉怎么样？' },
+      { date: '12月12日', time: '15:32', sender: 'TALKIN\'BOUT', type: 'text', content: '确实挺特别的，全是镜子，有点晕。' },
+      { date: '12月12日', time: '15:33', sender: '莲蓬老居士', type: 'text', content: '镜面设计太多，确实容易让人产生不适感。建议你晚上少照镜子。' },
+      { date: '12月12日', time: '15:34', sender: '量子力学博士', type: 'text', content: '镜面反射会干扰人的空间认知，容易产生眩晕感。' },
+      { date: '12月12日', time: '15:35', sender: '深海恐惧症', type: 'text', content: '多拍点照片回来！让我们也看看' },
+      { date: '12月12日', time: '15:36', sender: '路过打酱油', type: 'text', content: '环境真好，羡慕' },
+      { date: '12月12日', time: '15:37', sender: '夜半听雨声', type: 'text', content: '住几天啊？' },
+      { date: '12月12日', time: '15:35', sender: 'TALKIN\'BOUT', type: 'text', content: '一周左右，19号结束。' },
+      { date: '12月12日', time: '15:36', sender: '柠檬不萌', type: 'text', content: '好好享受！回来给我们讲故事' },
+
+      // 12月13日
+      { date: '12月13日', time: '09:30', sender: 'TALKIN\'BOUT', type: 'text', content: '外面下暴雨了，信号不好。' },
+      { date: '12月13日', time: '09:31', sender: '柠檬不萌', type: 'text', content: '啊？那你们那边安全吗？' },
+      { date: '12月13日', time: '09:32', sender: '午夜屠夫', type: 'text', content: '山区暴雨容易滑坡，要注意安全' },
+      { date: '12月13日', time: '09:33', sender: '莲蓬老居士', type: 'text', content: 'ROOM酒店在悬崖上，这种天气确实要小心。不过酒店应该有应急预案。' },
+      { date: '12月13日', time: '09:34', sender: '深海恐惧症', type: 'text', content: '你一个人吗？还是有很多人一起？' },
+      { date: '12月13日', time: '09:35', sender: 'TALKIN\'BOUT', type: 'text', content: '十几个人，参加一个活动。' },
+      { date: '12月13日', time: '09:36', sender: '柠檬不萌', type: 'text', content: '什么活动啊？' },
+      { date: '12月13日', time: '09:36', sender: 'TALKIN\'BOUT', type: 'text', content: '行业培训。' },
+      { date: '12月13日', time: '18:30', sender: 'TALKIN\'BOUT', type: 'text', content: '信号越来越差了，可能要失联几天。' },
+      { date: '12月13日', time: '18:31', sender: '柠檬不萌', type: 'text', content: '啊？那你怎么办？' },
+      { date: '12月13日', time: '18:32', sender: '午夜屠夫', type: 'text', content: '酒店有卫星电话吗？' },
+      { date: '12月13日', time: '18:32', sender: 'TALKIN\'BOUT', type: 'text', content: '不知道。' },
+      { date: '12月13日', time: '18:33', sender: '莲蓬老居士', type: 'text', content: '这种情况只能等了。你多注意安全，少出门。' },
+      { date: '12月13日', time: '18:34', sender: '深海恐惧症', type: 'text', content: '好担心你' },
+      { date: '12月13日', time: '18:35', sender: '夜半听雨声', type: 'text', content: '有什么需要帮忙的随时说，虽然我们也帮不上' },
+      { date: '12月13日', time: '18:35', sender: 'TALKIN\'BOUT', type: 'text', content: '谢谢大家。如果几天没消息，别担心。' },
+      { date: '12月13日', time: '18:36', sender: '柠檬不萌', type: 'text', content: '说的什么话！一定要有消息！' },
+      { date: '12月13日', time: '18:37', sender: '午夜屠夫', type: 'text', content: '对，回来了一定要报平安' },
+      { date: '12月13日', time: '18:36', sender: 'TALKIN\'BOUT', type: 'text', content: '好。' },
+
+      // 12月14日
+      { date: '12月14日', time: '10:00', sender: '柠檬不萌', type: 'text', content: '@TALKIN\'BOUT 你那边怎么样了？' },
+      { date: '12月14日', time: '10:01', sender: '午夜屠夫', type: 'text', content: '信号还没恢复吗？' },
+      { date: '12月14日', time: '20:30', sender: '深海恐惧症', type: 'text', content: '一天没消息了，好担心' },
+      { date: '12月14日', time: '20:31', sender: '莲蓬老居士', type: 'text', content: '山区失联很正常，别太担心' },
+
+      // 12月15日
+      { date: '12月15日', time: '09:00', sender: '柠檬不萌', type: 'text', content: '两天了……有没有人有她别的联系方式？' },
+      { date: '12月15日', time: '09:01', sender: '路过打酱油', type: 'text', content: '没有，只有微信' },
+      { date: '12月15日', time: '09:02', sender: '夜半听雨声', type: 'text', content: '希望她平安' },
+
+      // 12月16日
+      { date: '12月16日', time: '12:00', sender: '午夜屠夫', type: 'text', content: '我刚搜了一下新闻，说ROOM酒店那边山体滑坡，救援队已经去了' },
+      { date: '12月16日', time: '12:01', sender: '柠檬不萌', type: 'text', content: '那应该很快会有消息吧' },
+      { date: '12月16日', time: '12:02', sender: '莲蓬老居士', type: 'text', content: '希望所有人平安' }
+    ];
+
+    // 渲染聊天消息
+    const chatContainer = document.getElementById('chatMessages');
+    let lastDate = '';
+
+    messages.forEach((msg) => {
+      if (msg.date !== lastDate) {
+        const dateDiv = document.createElement('div');
+        dateDiv.className = 'date-divider';
+        dateDiv.innerHTML = `<span>${msg.date}</span>`;
+        chatContainer.appendChild(dateDiv);
+        lastDate = msg.date;
+      }
+
+      const isMe = (msg.sender === 'TALKIN\'BOUT');
+      const row = document.createElement('div');
+      row.className = isMe ? 'msg-row-right' : 'msg-row-left';
+
+      const avatarDiv = document.createElement('div');
+      avatarDiv.className = 'avatar';
+      // ✅ 已删除：给头像设置颜色背景的代码
+      // avatarDiv.style.backgroundColor = nameColorMap[msg.sender] || '#ffb6c1';
+      
+      // 替换为指定头像图片
+      let avatarImg = '';
+      switch(msg.sender) {
+        case '深海恐惧症':
+          avatarImg = '头像4.jpg';
+          break;
+        case 'TALKIN\'BOUT':
+          avatarImg = '头像苏.jpg';
+          break;
+        case '午夜屠夫':
+          avatarImg = '头像5.jpg';
+          break;
+        case '量子力学博士':
+          avatarImg = '头像6.jpg';
+          break;
+        case '柠檬不萌':
+          avatarImg = '头像7.jpg';
+          break;
+        case '莲蓬老居士':
+          avatarImg = '头像8.jpg';
+          break;
+        case '路过打酱油':
+          avatarImg = '头像9.jpg';
+          break;
+        case '夜半听雨声':
+          avatarImg = '头像10.jpg';
+          break;
+        default:
+          avatarImg = '';
+      }
+      avatarDiv.innerHTML = `<img src="${avatarImg}" class="local-img" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">`;
+
+      const contentDiv = document.createElement('div');
+      contentDiv.className = 'msg-content';
+
+      if (!isMe) {
+        const nameSpan = document.createElement('div');
+        nameSpan.className = 'msg-sender-name';
+        nameSpan.textContent = msg.sender;
+        contentDiv.appendChild(nameSpan);
+      }
+
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+
+      // 根据消息类型渲染
+      if (msg.type === 'link') {
+        const linkUrl = (msg.link && msg.link !== '#') ? msg.link : 'https://www.baidu.com';
+        bubble.innerHTML = `<div>🔗 ${msg.content}</div><div class="link-preview"><a href="${linkUrl}" target="_blank" rel="noopener noreferrer">链接预览·点击查看</a></div>`;
+      } 
+      else if (msg.type === 'emoji') {
+        if (msg.content.includes('[捂嘴笑表情包]')) {
+          bubble.innerHTML = `<img src="./笑.gif" alt="笑" class="emoji-img">`;
+        } else if (msg.content.includes('[摸摸头表情包]')) {
+          bubble.innerHTML = `<img src="./躲.gif" alt="躲" class="emoji-img">`;
+        } else {
+          bubble.innerHTML = `<span class="emoji-text">${msg.content}</span>`;
+        }
+      }
+      else if (msg.type === 'image') {
+        bubble.innerHTML = `<div>${msg.content}</div><img src="./酒店大厅.jpg" alt="酒店大厅" class="local-img">`;
+      } 
+      else {
+        bubble.textContent = msg.content;
+      }
+
+      contentDiv.appendChild(bubble);
+
+      const timeSpan = document.createElement('div');
+      timeSpan.className = 'msg-time';
+      timeSpan.textContent = msg.time;
+      contentDiv.appendChild(timeSpan);
+
+      row.appendChild(avatarDiv);
+      row.appendChild(contentDiv);
+      chatContainer.appendChild(row);
+    });
+
+    // 滚动到底部
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+
+    // ----- 底部交互：语音、表情、更多 -----
+    const voiceBtn = document.getElementById('voiceBtn');
+    const emojiBtn = document.getElementById('emojiBtn');
+    const plusBtn = document.getElementById('plusBtn');
+    const inputWrapper = document.getElementById('inputWrapper');
+    const voiceHoldBtn = document.getElementById('voiceHoldBtn');
+    const emojiPanel = document.getElementById('emojiPanel');
+    const morePanel = document.getElementById('morePanel');
+    const messageInput = document.getElementById('messageInput');
+
+    // 语音按钮点击：切换输入模式
+    let isVoiceMode = false;
+    voiceBtn.addEventListener('click', () => {
+      isVoiceMode = !isVoiceMode;
+      if (isVoiceMode) {
+        inputWrapper.style.display = 'none';
+        voiceHoldBtn.style.display = 'block';
+        voiceBtn.innerHTML = '<i class="fas fa-keyboard"></i>';
+        emojiPanel.style.display = 'none';
+        morePanel.style.display = 'none';
+      } else {
+        inputWrapper.style.display = 'flex';
+        voiceHoldBtn.style.display = 'none';
+        voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+      }
+    });
+
+    voiceHoldBtn.addEventListener('click', () => {
+      alert('发送一段语音消息 (模拟)');
+      isVoiceMode = false;
+      inputWrapper.style.display = 'flex';
+      voiceHoldBtn.style.display = 'none';
+      voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+    });
+
+    emojiBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isEmojiVisible = emojiPanel.style.display === 'grid';
+      if (isVoiceMode) {
+        isVoiceMode = false;
+        inputWrapper.style.display = 'flex';
+        voiceHoldBtn.style.display = 'none';
+        voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+      }
+      emojiPanel.style.display = isEmojiVisible ? 'none' : 'grid';
+      morePanel.style.display = 'none';
+    });
+
+    plusBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isMoreVisible = morePanel.style.display === 'grid';
+      if (isVoiceMode) {
+        isVoiceMode = false;
+        inputWrapper.style.display = 'flex';
+        voiceHoldBtn.style.display = 'none';
+        voiceBtn.innerHTML = '<i class="fas fa-microphone"></i>';
+      }
+      morePanel.style.display = isMoreVisible ? 'none' : 'grid';
+      emojiPanel.style.display = 'none';
+    });
+
+    emojiPanel.querySelectorAll('span').forEach(emojiSpan => {
+      emojiSpan.addEventListener('click', () => {
+        const emoji = emojiSpan.textContent;
+        messageInput.value += emoji;
+        messageInput.focus();
+      });
+    });
+
+    morePanel.querySelectorAll('.more-item').forEach(item => {
+      item.addEventListener('click', (e) => {
+        const action = item.dataset.action;
+        const names = {
+          album: '相册', camera: '拍摄', location: '位置', redpack: '红包',
+          transfer: '转账', voice: '语音输入', favorite: '收藏', contact: '联系人'
+        };
+        alert(`点击了「${names[action] || action}」功能 (模拟)`);
+        morePanel.style.display = 'none';
+      });
+    });
+
+    chatContainer.addEventListener('click', () => {
+      emojiPanel.style.display = 'none';
+      morePanel.style.display = 'none';
+    });
+
+    emojiPanel.addEventListener('click', (e) => e.stopPropagation());
+    morePanel.addEventListener('click', (e) => e.stopPropagation());
+
+    // 输入框回车发送消息
+    messageInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        const text = messageInput.value.trim();
+        if (text === '') return;
+
+        const now = new Date();
+        const timeStr = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+        const newMsg = {
+          date: '12月16日',
+          time: timeStr,
+          sender: 'TALKIN\'BOUT',
+          type: 'text',
+          content: text
+        };
+
+        const lastMsg = messages[messages.length - 1];
+        if (lastMsg.date !== newMsg.date) {
+          const dateDiv = document.createElement('div');
+          dateDiv.className = 'date-divider';
+          dateDiv.innerHTML = `<span>${newMsg.date}</span>`;
+          chatContainer.appendChild(dateDiv);
+        }
+
+        const row = document.createElement('div');
+        row.className = 'msg-row-right';
+
+        const avatarDiv = document.createElement('div');
+        avatarDiv.className = 'avatar';
+        // ✅ 已删除：发送消息时的头像颜色背景
+        // avatarDiv.style.backgroundColor = nameColorMap['TALKIN\'BOUT'] || '#ffb6c1';
+        avatarDiv.innerHTML = '<img src="头像苏.jpg" class="local-img" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">';
+
+        const contentDiv = document.createElement('div');
+        contentDiv.className = 'msg-content';
+
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.textContent = text;
+        contentDiv.appendChild(bubble);
+
+        const timeSpan = document.createElement('div');
+        timeSpan.className = 'msg-time';
+        timeSpan.textContent = timeStr;
+        contentDiv.appendChild(timeSpan);
+
+        row.appendChild(avatarDiv);
+        row.appendChild(contentDiv);
+        chatContainer.appendChild(row);
+
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+        messageInput.value = '';
+        messages.push(newMsg);
+      }
+    });
+  })();
+</script>
+</body>
+</html>

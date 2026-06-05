@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>微信支付 · 账单</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .phone-mock {
+      width: 375px;
+      height: 700px;
+      background: #fadadd;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 8px #f8c8d0;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 40px;
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 24px 6px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: #3a3a3a;
+      background: #f5f5f5;
+      z-index: 10;
+    }
+
+    /* 微信支付头部样式 - 模拟真实微信支付界面 */
+    .wechat-pay-header {
+      display: flex;
+      align-items: center;
+      padding: 8px 12px;
+      background: #ffffff;
+      border-bottom: 1px solid #e5e5e5;
+      z-index: 20;
+    }
+    .wechat-pay-header .back {
+      width: 30px;
+      font-size: 20px;
+      color: #8a8a8a;
+      cursor: pointer;
+    }
+    .wechat-pay-header .title {
+      flex: 1;
+      text-align: center;
+      font-weight: 600;
+      font-size: 17px;
+      color: #1a1a1a;
+    }
+    .wechat-pay-header .menu {
+      width: 30px;
+      font-size: 20px;
+      color: #8a8a8a;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    /* 支付账单容器 */
+    .pay-bill-container {
+      flex: 1;
+      overflow-y: auto;
+      background: #f5f5f5;
+      padding: 0;
+    }
+
+    /* 微信支付顶部卡片 - 模拟余额/支付分区域 */
+    .pay-top-card {
+      background: linear-gradient(135deg, #4cd964 0%, #34c759 100%);
+      padding: 20px 16px;
+      color: white;
+    }
+    .pay-balance {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+    }
+    .pay-balance small {
+      font-size: 14px;
+      font-weight: 400;
+      margin-left: 8px;
+      opacity: 0.9;
+    }
+    .pay-tip {
+      font-size: 13px;
+      opacity: 0.9;
+    }
+
+    /* 支付功能入口栏 */
+    .pay-func-bar {
+      background: white;
+      display: flex;
+      padding: 12px 0;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    .pay-func-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .pay-func-item i {
+      font-size: 28px;
+      color: #3a3a3a;
+    }
+    .pay-func-item span {
+      font-size: 12px;
+      color: #555;
+    }
+
+    /* 账单标题栏 */
+    .bill-title-bar {
+      background: white;
+      padding: 12px 16px;
+      font-size: 18px;
+      font-weight: 600;
+      color: #1a1a1a;
+      border-bottom: 1px solid #e5e5e5;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .bill-title-bar .filter {
+      font-size: 14px;
+      color: #07c160;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 日期分割线 */
+    .bill-date-divider {
+      padding: 12px 16px 8px;
+      font-size: 14px;
+      color: #8a8a8a;
+      background: #f5f5f5;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    /* 账单条目样式 - 模拟真实微信支付账单 */
+    .bill-item {
+      background: white;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .bill-item-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .bill-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: #f0f0f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: #07c160;
+    }
+    .bill-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .bill-title {
+      font-size: 16px;
+      color: #1a1a1a;
+      font-weight: 500;
+    }
+    .bill-desc {
+      font-size: 12px;
+      color: #8a8a8a;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .bill-item-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+    .bill-amount {
+      font-size: 16px;
+      color: #e64340; /* 支出红色 */
+      font-weight: 500;
+    }
+    .bill-time {
+      font-size: 12px;
+      color: #8a8a8a;
+    }
+
+    /* 系统导航栏 */
+    .system-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      background: #fff;
+      padding: 0 40px;
+      border-top: 1px solid #ffd9e2;
+      z-index: 10;
+    }
+    .system-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a65e6f;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .system-nav-btn:hover {
+      background: #ffeef2;
+    }
+    .system-nav-btn:active {
+      background: #ffe2ea;
+    }
+  </style>
+</head>
+<body>
+<div class="phone-mock">
+  <div class="screen">
+    <!-- 状态栏 -->
+    <div class="status-bar">
+      <span class="status-left"><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i></span>
+      <span class="status-time" id="liveTime">9:41</span>
+      <span class="status-right"><i class="fas fa-battery-full"></i></span>
+    </div>
+
+    <!-- 微信支付主容器 -->
+    <div class="wechat-container">
+      <!-- 支付页面头部 -->
+      <div class="wechat-pay-header">
+        <div class="back" onclick="window.location.href='../1微信.html'">
+          <i class="fas fa-chevron-left"></i>
+        </div>
+        <div class="title">微信支付</div>
+        <div class="menu"><i class="fas fa-ellipsis-v"></i></div>
+      </div>
+
+      <!-- 支付账单容器 -->
+      <div class="pay-bill-container" id="payBillContainer">
+        <!-- 顶部余额卡片 -->
+        <div class="pay-top-card">
+          <div class="pay-balance">¥0.00 <small>可用余额</small></div>
+          <div class="pay-tip">支付分 780 · 有优惠</div>
+        </div>
+
+        <!-- 支付功能入口 -->
+        <div class="pay-func-bar">
+          <div class="pay-func-item">
+            <i class="fas fa-qrcode"></i>
+            <span>收付款</span>
+          </div>
+          <div class="pay-func-item">
+            <i class="fas fa-wallet"></i>
+            <span>钱包</span>
+          </div>
+          <div class="pay-func-item">
+            <i class="fas fa-history"></i>
+            <span>账单</span>
+          </div>
+          <div class="pay-func-item">
+            <i class="fas fa-credit-card"></i>
+            <span>银行卡</span>
+          </div>
+        </div>
+
+        <!-- 账单标题 -->
+        <div class="bill-title-bar">
+          <span>账单</span>
+          <span class="filter"><i class="fas fa-filter"></i> 筛选</span>
+        </div>
+
+        <!-- 账单内容会通过JS动态生成 -->
+      </div>
+
+      <!-- 系统导航栏 -->
+      <div class="system-nav">
+        <div class="system-nav-btn" onclick="window.location.href='../1微信.html'">
+          <i class="fas fa-arrow-left"></i>
+        </div>
+        <div class="system-nav-btn" onclick="window.location.href='../../1号手机.html'">
+          <i class="fas fa-home"></i>
+        </div>
+        <div class="system-nav-btn" onclick="return false">
+          <i class="fas fa-th"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    // 更新状态栏时间
+    function updateTime() {
+      const now = new Date();
+      let hours = now.getHours();
+      let minutes = now.getMinutes();
+      hours = hours < 10 ? '0' + hours : hours;
+      minutes = minutes < 10 ? '0' + minutes : minutes;
+      document.getElementById('liveTime').innerText = `${hours}:${minutes}`;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // 支付账单数据 - 严格按照要求配置
+    const billData = [
+      // 2025年11月
+      { 
+        yearMonth: '2025年11月',
+        records: [
+          { time: '11月18日 14:30', title: '转账给水军工作室', desc: '备注：林晓宇相关，最后一次', amount: '5000.00', type: 'transfer' },
+          { time: '11月5日 10:20', title: '转账给心理医生-张', desc: '心理咨询费用', amount: '800.00', type: 'transfer' },
+          { time: '11月2日 19:15', title: '美团外卖', desc: '餐饮消费', amount: '68.00', type: 'consume' }
+        ]
+      },
+      // 2025年10月
+      { 
+        yearMonth: '2025年10月',
+        records: [
+          { time: '10月20日 16:00', title: '购买灵异论坛VIP会员', desc: '虚拟商品消费', amount: '30.00', type: 'consume' },
+          { time: '10月15日 12:30', title: '转账给闺蜜婷婷', desc: '备注：生日快乐，提前给', amount: '2000.00', type: 'transfer' }
+        ]
+      },
+      // 2024年1月
+      { 
+        yearMonth: '2024年1月',
+        records: [
+          { time: '1月15日 23:50', title: '充值灵异论坛金币', desc: '虚拟货币充值', amount: '50.00', type: 'recharge' }
+        ]
+      }
+    ];
+
+    // 图标映射
+    const iconMap = {
+      transfer: '<i class="fas fa-exchange-alt"></i>', // 转账
+      consume: '<i class="fas fa-shopping-cart"></i>', // 消费
+      recharge: '<i class="fas fa-coins"></i>' // 充值
+    };
+
+    // 渲染账单
+    const billContainer = document.getElementById('payBillContainer');
+    
+    billData.forEach(monthGroup => {
+      // 创建日期分割线
+      const dateDiv = document.createElement('div');
+      dateDiv.className = 'bill-date-divider';
+      dateDiv.textContent = monthGroup.yearMonth;
+      billContainer.appendChild(dateDiv);
+
+      // 渲染当月账单记录
+      monthGroup.records.forEach(record => {
+        const billItem = document.createElement('div');
+        billItem.className = 'bill-item';
+        
+        // 左侧内容（图标+信息）
+        const leftDiv = document.createElement('div');
+        leftDiv.className = 'bill-item-left';
+        
+        const iconDiv = document.createElement('div');
+        iconDiv.className = 'bill-icon';
+        iconDiv.innerHTML = iconMap[record.type] || '<i class="fas fa-credit-card"></i>';
+        
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'bill-info';
+        
+        const titleSpan = document.createElement('div');
+        titleSpan.className = 'bill-title';
+        titleSpan.textContent = record.title;
+        
+        const descSpan = document.createElement('div');
+        descSpan.className = 'bill-desc';
+        descSpan.innerHTML = `<i class="fas fa-info-circle"></i> ${record.desc}`;
+        
+        infoDiv.appendChild(titleSpan);
+        infoDiv.appendChild(descSpan);
+        leftDiv.appendChild(iconDiv);
+        leftDiv.appendChild(infoDiv);
+
+        // 右侧内容（金额+时间）
+        const rightDiv = document.createElement('div');
+        rightDiv.className = 'bill-item-right';
+        
+        const amountSpan = document.createElement('div');
+        amountSpan.className = 'bill-amount';
+        amountSpan.textContent = `-¥${record.amount}`;
+        
+        const timeSpan = document.createElement('div');
+        timeSpan.className = 'bill-time';
+        timeSpan.textContent = record.time;
+        
+        rightDiv.appendChild(amountSpan);
+        rightDiv.appendChild(timeSpan);
+
+        // 组装账单条目
+        billItem.appendChild(leftDiv);
+        billItem.appendChild(rightDiv);
+        billContainer.appendChild(billItem);
+      });
+    });
+
+    // 滚动到账单顶部
+    billContainer.scrollTop = 0;
+  })();
+</script>
+</body>
+</html>

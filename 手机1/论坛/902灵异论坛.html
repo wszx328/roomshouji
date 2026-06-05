@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>灵异事件吧 - [灵异] 我住过那个"吃人"的酒店</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #0d0415;
+            --primary-bg: #130b1f;
+            --header-bg: #1a0f2a;
+            --accent-purple: #c49bff;
+            --accent-dark-purple: #5d3a8a;
+            --text-light: #ece0ff;
+            --text-gray: #bba8dd;
+            --border-color: #4a2a6a;
+            --card-bg: rgba(26, 15, 45, 0.85);
+            --warning-bg: #2f1b2b;
+            --warning-border: #c45aa0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #000;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+        }
+
+        .phone-mock {
+            width: 375px;
+            height: 700px;
+            background: #fadadd;
+            border-radius: 44px;
+            overflow: hidden;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5), 0 0 0 8px #f8c8d0;
+            position: relative;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            border-radius: 40px;
+            background: #130b1f;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+        }
+
+        /* 状态栏 - 深色主题 */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 22px 6px 22px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            color: #c49bff;
+            background: #1a0f2a;
+            z-index: 20;
+            flex-shrink: 0;
+        }
+        .status-bar .status-left i {
+            margin-right: 3px;
+            font-size: 11px;
+        }
+        .status-bar .status-right i {
+            font-size: 13px;
+        }
+
+        /* 论坛可滚动主容器 */
+        .forum-scroll-container {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            background: #130b1f;
+            color: #ece0ff;
+            line-height: 1.6;
+        }
+        .forum-scroll-container::-webkit-scrollbar {
+            width: 3px;
+        }
+        .forum-scroll-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .forum-scroll-container::-webkit-scrollbar-thumb {
+            background: #5d3a8a;
+            border-radius: 10px;
+        }
+
+        /* Header */
+        .forum-header {
+            background: #1a0f2a;
+            padding: 10px 12px;
+            border-bottom: 2px solid #5d3a8a;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .forum-title {
+            font-size: 17px;
+            color: #c49bff;
+            text-shadow: 0 0 10px #d5aaff;
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+        .forum-title::before {
+            content: "👁‍🗨";
+            margin-right: 6px;
+            font-size: 17px;
+            filter: drop-shadow(0 0 4px #c49bff);
+        }
+        .header-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .search-box, .post-btn {
+            display: none;
+        }
+
+        /* 语言切换器 */
+        .language-switcher {
+            position: relative;
+            display: inline-block;
+        }
+        .lang-btn {
+            background-color: #222244;
+            color: #cccccc;
+            border: 1px solid #444466;
+            padding: 6px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+        .lang-btn:hover {
+            background-color: #2a2a55;
+            border-color: #666688;
+        }
+        .lang-options {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 100%;
+            background-color: #222244;
+            border: 1px solid #444466;
+            border-radius: 4px;
+            min-width: 110px;
+            z-index: 100;
+            margin-top: 4px;
+        }
+        .lang-option {
+            padding: 8px 12px;
+            color: #cccccc;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+        }
+        .lang-option:hover {
+            background-color: #2a2a55;
+        }
+        .lang-option.active {
+            background-color: #3a1c5c;
+            color: #9d7ae0;
+        }
+
+        /* 内容区域 */
+        .content-container {
+            padding: 10px 8px 8px;
+        }
+        .post-container {
+            background: #1b112b;
+            border-radius: 20px;
+            padding: 16px;
+            border: 1px solid #8d62cf;
+        }
+        .post-header {
+            border-bottom: 1px solid #6e4a9f;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+        }
+        .post-title {
+            font-size: 18px;
+            color: #f0dbff;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        .post-meta {
+            display: flex;
+            gap: 10px;
+            color: #baa0e8;
+            flex-wrap: wrap;
+            font-size: 10px;
+        }
+        .post-meta span {
+            white-space: nowrap;
+        }
+        .post-content {
+            background: #231a33;
+            border-radius: 16px;
+            padding: 14px;
+            font-size: 12px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            border: 1px solid #7e5bb3;
+            margin-bottom: 16px;
+            color: #ece0ff;
+        }
+        .post-text {
+            line-height: 1.7;
+            font-size: 12px;
+        }
+        .warning-note {
+            background: #2f1b2b;
+            border-left: 4px solid #d47ab0;
+            padding: 10px 12px;
+            border-radius: 12px;
+            margin: 12px 0;
+            font-size: 10px;
+            color: #dbb0c8;
+        }
+        .replies-section h3 {
+            color: #dbbdff;
+            margin-bottom: 12px;
+            font-size: 14px;
+            border-left: 3px solid #c197ff;
+            padding-left: 8px;
+        }
+        .reply {
+            background: #1f1533;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            border-left: 3px solid #c197ff;
+            font-size: 11px;
+        }
+        .reply-header {
+            display: flex;
+            justify-content: space-between;
+            color: #af94dd;
+            font-size: 10px;
+            margin-bottom: 5px;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .reply-user {
+            font-weight: bold;
+        }
+        .reply-content {
+            color: #ece0ff;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+        .reply.deleted {
+            background: #2f1b2b;
+            border-left-color: #c45aa0;
+            color: #888;
+        }
+        .reply.locked {
+            background: #2f2b1b;
+            border-left-color: #d4b07a;
+        }
+
+        /* 返回首页按钮 */
+        .return-home-container {
+            display: flex;
+            justify-content: center;
+            margin: 16px 0 8px;
+        }
+        .return-home-btn {
+            background: #362652;
+            color: white;
+            border-radius: 30px;
+            padding: 10px 24px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            border: 1px solid #bf9cff;
+            transition: 0.3s;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .return-home-btn:hover {
+            background: #563d82;
+            transform: scale(1.02);
+            box-shadow: 0 0 16px #dbb5ff;
+        }
+        .return-home-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 二维码 */
+        .qr-section {
+            text-align: center;
+            margin: 12px 8px 8px;
+            padding: 12px;
+            background: #1f1233;
+            border-radius: 20px;
+            border: 1px solid #7a55b8;
+        }
+        .qr-title {
+            font-size: 12px;
+            color: #dbbdff;
+            margin-bottom: 8px;
+        }
+        .qr-code {
+            max-width: 100px;
+            border-radius: 12px;
+            border: 2px solid #c49bff;
+            background: white;
+            padding: 4px;
+        }
+        .qr-section p {
+            margin-top: 6px;
+            font-size: 9px;
+            color: #bba8dd;
+        }
+
+        /* Footer */
+        .forum-footer {
+            text-align: center;
+            padding: 12px 8px;
+            color: #9b84c0;
+            border-top: 1px solid #4f3b74;
+            font-size: 9px;
+            flex-shrink: 0;
+        }
+        .forum-footer p {
+            margin: 2px 0;
+        }
+
+        /* 无限符号 */
+        .infinity-symbol {
+            color: #eac7ff;
+            font-weight: 900;
+            font-size: 1.2em;
+        }
+        .flicker {
+            animation: flicker 4s infinite;
+        }
+        @keyframes flicker {
+            0% { opacity: 1; }
+            15% { opacity: 0.7; }
+            30% { opacity: 1; }
+            55% { opacity: 0.9; }
+            100% { opacity: 1; }
+        }
+
+        /* 系统导航栏 */
+        .system-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 44px;
+            background: #1a0f2a;
+            padding: 0 35px;
+            border-top: 1px solid #3a2055;
+            z-index: 20;
+            flex-shrink: 0;
+        }
+        .system-nav-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #c49bff;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 14px;
+        }
+        .system-nav-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .system-nav-btn:active {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(0.9);
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-mock">
+        <div class="screen" id="phoneScreen">
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <span class="status-left"><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i></span>
+                <span class="status-time" id="liveTime">9:41</span>
+                <span class="status-right"><i class="fas fa-battery-full"></i></span>
+            </div>
+
+            <!-- 论坛可滚动主容器 -->
+            <div class="forum-scroll-container" id="forumScrollContainer">
+                <!-- Header -->
+                <div class="forum-header">
+                    <h1 class="forum-title flicker" id="forumName">灵异事件吧</h1>
+                    <div class="header-actions">
+                        <div class="language-switcher">
+                            <button class="lang-btn" id="langBtn">
+                                <span>🌐</span>
+                                <span id="currentLang">中文</span>
+                                <span>▼</span>
+                            </button>
+                            <div class="lang-options" id="langOptions">
+                                <div class="lang-option active" data-lang="zh">🇨🇳 中文</div>
+                                <div class="lang-option" data-lang="en">🇺🇸 English</div>
+                                <div class="lang-option" data-lang="ja">🇯🇵 日本語</div>
+                                <div class="lang-option" data-lang="pt">🇵🇹 Português</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 内容区域 -->
+                <div class="content-container">
+                    <div class="post-container">
+                        <div class="post-header">
+                            <h2 class="post-title" id="postTitle">[灵异] 我住过那个"吃人"的酒店</h2>
+                            <div class="post-meta">
+                                <span id="postAuthorLabel">👤 楼主：<strong id="postAuthor">出差销售员</strong></span>
+                                <span id="postTimeLabel">📅 发帖时间：<strong id="postTime">2023/07/12 22:30</strong></span>
+                                <span id="postViewsLabel">👁️ 浏览：<strong id="postViews">87542</strong></span>
+                                <span id="postRepliesLabel">💬 回复：<strong id="postReplies">6</strong></span>
+                            </div>
+                        </div>
+
+                        <div class="post-content">
+                            <div class="post-text" id="postContent">[灵异] 我住过那个"吃人"的酒店  
+
+大家好，我是一个经常出差的销售。这两年住过的酒店没有一百也有八十了。但有一个酒店，我这辈子都不会忘记，也不敢再去。
+
+那个酒店叫R∞M。我不说具体地址，因为我怕你们真的去。
+
+去年夏天，我因为工作需要在那个城市待一个月。朋友给我推荐了这个酒店，说环境好、服务好、价格也不贵。我就订了一个月的房间，314号。
+
+前两周都很正常。房间确实不错，安静、整洁，服务员也很客气。
+
+但从第三周开始，我发现了一些不对劲的地方。
+
+首先是镜子。
+
+314房间有一面很大的落地镜。一开始我没在意，但有一天晚上，我起来上厕所，路过镜子的时候，我发现镜子里的"我"……眨眼的时间和我不一样。
+
+就那么零点几秒的延迟。
+
+我眨眼，然后镜子里的"我"才眨眼。
+
+我以为是我太累了，眼花了。但第二天，我特意对着镜子做了几个动作——举手、转身、点头。
+
+每一个动作，镜子里都有延迟。
+
+我开始害怕了。我用床单把镜子盖上，不敢再看。
+
+然后是声音。
+
+每天晚上，大概凌晨两三点的时候，我会听到一种声音。不是从外面传来的，而是从房间里"长出来"的。
+
+那是一种……怎么说呢……像是有人在很远很远的地方唱歌，但又近得像是在我耳边低语。
+
+那声音很美，美得让人想哭，但又让人浑身发冷。
+
+我睁开眼睛，声音就消失了。我闭上眼睛，它又回来了。
+
+第四周，我实在受不了了，去前台要求换房间。
+
+前台小姐很礼貌地告诉我："先生，我们酒店所有的房间都是一样的配置。您换到哪里都一样。"
+
+我问："那我能退房吗？"
+
+她笑了笑："当然可以。但根据合同，提前退房需要支付违约金。"
+
+违约金是我一个月房费的三倍。
+
+我付不起，所以只能继续住。
+
+最后一周，是我最恐怖的一周。
+
+我开始做梦。梦里，我站在一个黑暗的空间里，四周全是镜子。每一面镜子里都有一个"我",但他们都在做不同的事情。
+
+有的在哭，有的在笑，有的在跳舞,有的在尖叫。
+
+然后，所有的"我"同时转过头来看着我,异口同声地说："Stay。"（留下来）
+
+我在梦里拼命地跑,但无论跑多远，周围都是镜子，都是那些"我"。
+
+我醒来的时候，发现自己站在房间中央，面对着那面被床单盖住的落地镜。
+
+床单已经被拉下来了。
+
+而镜子里的"我"……在笑。
+
+但我没有笑。
+
+第二天一早，我收拾东西逃也似地离开了那个酒店。违约金什么的我不管了，我只想离开那个鬼地方。
+
+离开的时候，前台小姐还很客气地问我："先生，您住得还满意吗？"
+
+我看着她，想说点什么,但最终只是摇了摇头，快步走出了大门。
+
+出门的时候，我回头看了一眼酒店的招牌——R∞M。
+
+那个无穷符号∞，在阳光下反射着诡异的光。
+
+现在已经过去一年了，但我还是会做那个梦。
+
+梦里，所有的"我"还在那些镜子里，等着我回去。
+
+有时候，我甚至怀疑——我真的离开那个酒店了吗？
+
+还是说，我只是换了一面更大的镜子？</div>
+                        </div>
+
+                        <div class="warning-note" id="warningNote">
+                            ⚠️ 温馨提示：本帖内容为网友个人经历分享，请理性看待，勿传播恐慌信息。
+                        </div>
+
+                        <div class="replies-section">
+                            <h3 id="replySection">回复列表</h3>
+
+                            <div class="reply">
+                                <div class="reply-header">
+                                    <span class="reply-user" id="replyUser1">心理医生</span>
+                                    <span class="reply-time" id="replyTime1">回复时间：2023/07/12 22:45</span>
+                                </div>
+                                <div class="reply-content" id="replyContent1">楼主是不是压力太大产生幻觉了？</div>
+                            </div>
+
+                            <div class="reply deleted">
+                                <div class="reply-header">
+                                    <span class="reply-user" id="replyUser2">知情人士</span>
+                                    <span class="reply-time" id="replyTime2">回复时间：2023/07/12 23:10</span>
+                                </div>
+                                <div class="reply-content" id="replyContent2">R∞M酒店我知道，确实挺邪门的，我一个朋友也住过……（评论已被删除）</div>
+                            </div>
+
+                            <div class="reply">
+                                <div class="reply-header">
+                                    <span class="reply-user" id="replyUser3">酒店常客</span>
+                                    <span class="reply-time" id="replyTime3">回复时间：2023/07/12 23:30</span>
+                                </div>
+                                <div class="reply-content" id="replyContent3">别瞎说，就是个普通酒店，我住过好几次都没事</div>
+                            </div>
+
+                            <div class="reply deleted">
+                                <div class="reply-header">
+                                    <span class="reply-user" id="replyUser4">镜子恐惧者</span>
+                                    <span class="reply-time" id="replyTime4">回复时间：2023/07/13 00:15</span>
+                                </div>
+                                <div class="reply-content" id="replyContent4">楼主说的镜子延迟，我也遇到过！我当时住的是902……（评论已被删除）</div>
+                            </div>
+
+                            <div class="reply deleted">
+                                <div class="reply-header">
+                                    <span class="reply-user" id="replyUser5">真相探索者</span>
+                                    <span class="reply-time" id="replyTime5">回复时间：2023/07/13 01:02</span>
+                                </div>
+                                <div class="reply-content" id="replyContent5">这帖子怎么删得这么快？是不是真的捅到什么了？（评论已被删除）</div>
+                            </div>
+
+                            <div class="reply locked">
+                                <div class="reply-header">
+                                    <span class="reply-user" id="replyUser6">系统提示</span>
+                                    <span class="reply-time" id="replyTime6">回复时间：2023/07/13 02:34</span>
+                                </div>
+                                <div class="reply-content" id="replyContent6">帖子于2023/07/13 02:34被删除，理由：传播虚假信息</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 返回首页按钮 -->
+                    <div class="return-home-container">
+                        <a href="../1论坛.html" class="return-home-btn">返回首页</a>
+                    </div>
+
+                    <!-- 二维码 -->
+                    <div class="qr-section">
+                        <h4 class="qr-title">📱 扫描关注公众号</h4>
+                        <img src="灵异论坛二维码.jpg" alt="二维码" class="qr-code" onerror="this.style.display='none';">
+                        <p>获取最新灵异事件分享、社区活动通知和独家内容</p>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="forum-footer">
+                    <p id="footerText">© 2025 灵异事件吧 - 仅供娱乐讨论，请勿轻信未经证实的信息</p>
+                    <p>当前时间：<span id="current-time"></span></p>
+                </div>
+            </div>
+
+            <!-- 系统导航栏 -->
+            <div class="system-nav">
+                <div class="system-nav-btn" onclick="window.location.href='../1论坛.html'" title="返回">
+                    <i class="fas fa-arrow-left"></i>
+                </div>
+                <div class="system-nav-btn" onclick="window.location.href='../../1号手机.html'" title="主页">
+                    <i class="fas fa-home"></i>
+                </div>
+                <div class="system-nav-btn" onclick="return false" title="多任务">
+                    <i class="fas fa-th"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // 实时时间更新（状态栏）
+            function updateStatusTime() {
+                const now = new Date();
+                let hours = now.getHours();
+                let minutes = now.getMinutes();
+                hours = hours < 10 ? '0' + hours : hours;
+                minutes = minutes < 10 ? '0' + minutes : minutes;
+                const timeStr = hours + ':' + minutes;
+                const timeEl = document.getElementById('liveTime');
+                if (timeEl) timeEl.innerText = timeStr;
+            }
+            updateStatusTime();
+            setInterval(updateStatusTime, 1000);
+
+            // 多语言文本数据（与原始页面一致）
+            const translations = {
+                zh: {
+                    forumName: "灵异事件吧",
+                    postTitle: "[灵异] 我住过那个\"吃人\"的酒店",
+                    postAuthorLabel: "👤 楼主：",
+                    postTimeLabel: "📅 发帖时间：",
+                    postViewsLabel: "👁️ 浏览：",
+                    postRepliesLabel: "💬 回复：",
+                    postAuthor: "出差销售员",
+                    postTime: "2023/07/12 22:30",
+                    postViews: "87542",
+                    postReplies: "6",
+                    postContent: "[灵异] 我住过那个\"吃人\"的酒店\n\n大家好，我是一个经常出差的销售。这两年住过的酒店没有一百也有八十了。但有一个酒店，我这辈子都不会忘记，也不敢再去。\n\n那个酒店叫R∞M。我不说具体地址，因为我怕你们真的去。\n\n去年夏天，我因为工作需要在那个城市待一个月。朋友给我推荐了这个酒店，说环境好、服务好、价格也不贵。我就订了一个月的房间，314号。\n\n前两周都很正常。房间确实不错，安静、整洁，服务员也很客气。\n\n但从第三周开始，我发现了一些不对劲的地方。\n\n首先是镜子。\n\n314房间有一面很大的落地镜。一开始我没在意，但有一天晚上，我起来上厕所，路过镜子的时候，我发现镜子里的\"我\"……眨眼的时间和我不一样。\n\n就那么零点几秒的延迟。\n\n我眨眼，然后镜子里的\"我\"才眨眼。\n\n我以为是我太累了，眼花了。但第二天，我特意对着镜子做了几个动作——举手、转身、点头。\n\n每一个动作，镜子里都有延迟。\n\n我开始害怕了。我用床单把镜子盖上，不敢再看。\n\n然后是声音。\n\n每天晚上，大概凌晨两三点的时候，我会听到一种声音。不是从外面传来的，而是从房间里\"长出来\"的。\n\n那是一种……怎么说呢……像是有人在很远很远的地方唱歌，但又近得像是在我耳边低语。\n\n那声音很美，美得让人想哭，但又让人浑身发冷。\n\n我睁开眼睛，声音就消失了。我闭上眼睛，它又回来了。\n\n第四周，我实在受不了了，去前台要求换房间。\n\n前台小姐很礼貌地告诉我：\"先生，我们酒店所有的房间都是一样的配置。您换到哪里都一样。\"\n\n我问：\"那我能退房吗？\"\n\n她笑了笑：\"当然可以。但根据合同，提前退房需要支付违约金。\"\n\n违约金是我一个月房费的三倍。\n\n我付不起，所以只能继续住。\n\n最后一周，是我最恐怖的一周。\n\n我开始做梦。梦里，我站在一个黑暗的空间里，四周全是镜子。每一面镜子里都有一个\"我\",但他们都在做不同的事情。\n\n有的在哭，有的在笑，有的在跳舞,有的在尖叫。\n\n然后，所有的\"我\"同时转过头来看着我,异口同声地说：\"Stay。\"（留下来）\n\n我在梦里拼命地跑,但无论跑多远，周围都是镜子，都是那些\"我\"。\n\n我醒来的时候，发现自己站在房间中央，面对着那面被床单盖住的落地镜。\n\n床单已经被拉下来了。\n\n而镜子里的\"我\"……在笑。\n\n但我没有笑。\n\n第二天一早，我收拾东西逃也似地离开了那个酒店。违约金什么的我不管了，我只想离开那个鬼地方。\n\n离开的时候，前台小姐还很客气地问我：\"先生，您住得还满意吗？\"\n\n我看着她，想说点什么,但最终只是摇了摇头，快步走出了大门。\n\n出门的时候，我回头看了一眼酒店的招牌——R∞M。\n\n那个无穷符号∞，在阳光下反射着诡异的光。\n\n现在已经过去一年了，但我还是会做那个梦。\n\n梦里，所有的\"我\"还在那些镜子里，等着我回去。\n\n有时候，我甚至怀疑——我真的离开那个酒店了吗？\n\n还是说，我只是换了一面更大的镜子？",
+                    warningNote: "⚠️ 温馨提示：本帖内容为网友个人经历分享，请理性看待，勿传播恐慌信息。",
+                    replySection: "回复列表",
+                    replyTime1: "回复时间：2023/07/12 22:45",
+                    replyContent1: "楼主是不是压力太大产生幻觉了？",
+                    replyTime2: "回复时间：2023/07/12 23:10",
+                    replyContent2: "R∞M酒店我知道，确实挺邪门的，我一个朋友也住过……（评论已被删除）",
+                    replyTime3: "回复时间：2023/07/12 23:30",
+                    replyContent3: "别瞎说，就是个普通酒店，我住过好几次都没事",
+                    replyTime4: "回复时间：2023/07/13 00:15",
+                    replyContent4: "楼主说的镜子延迟，我也遇到过！我当时住的是902……（评论已被删除）",
+                    replyTime5: "回复时间：2023/07/13 01:02",
+                    replyContent5: "这帖子怎么删得这么快？是不是真的捅到什么了？（评论已被删除）",
+                    replyTime6: "回复时间：2023/07/13 02:34",
+                    replyContent6: "帖子于2023/07/13 02:34被删除，理由：传播虚假信息",
+                    footerText: "© 2025 灵异事件吧 - 仅供娱乐讨论，请勿轻信未经证实的信息",
+                    replyUser1: "心理医生",
+                    replyUser2: "知情人士",
+                    replyUser3: "酒店常客",
+                    replyUser4: "镜子恐惧者",
+                    replyUser5: "真相探索者",
+                    replyUser6: "系统提示"
+                },
+                en: {
+                    forumName: "Paranormal Events Forum",
+                    postTitle: "[Paranormal] I've Stayed at That 'Man-Eating' Hotel",
+                    postAuthorLabel: "👤 Author: ",
+                    postTimeLabel: "📅 Posted: ",
+                    postViewsLabel: "👁️ Views: ",
+                    postRepliesLabel: "💬 Replies: ",
+                    postAuthor: "Business Traveler",
+                    postTime: "2023/07/12 22:30",
+                    postViews: "87542",
+                    postReplies: "6",
+                    postContent: "[Paranormal] I've Stayed at That 'Man-Eating' Hotel\n\nHello everyone, I'm a salesperson who travels frequently for work. In the past two years, I've stayed in at least eighty if not a hundred hotels. But there's one hotel I'll never forget and never dare to visit again.\n\nThat hotel is called R∞M. I won't specify the exact address because I'm afraid you might actually go there.\n\nLast summer, I needed to stay in that city for a month for work. A friend recommended this hotel to me, saying it had a good environment, good service, and wasn't expensive. So I booked a room for a month—room 314.\n\nThe first two weeks were completely normal. The room was indeed nice—quiet, clean, and the staff were polite.\n\nBut starting from the third week, I began to notice something strange.\n\nFirst was the mirror.\n\nRoom 314 had a large floor-to-ceiling mirror. At first, I didn't pay it much attention, but one night when I got up to use the bathroom and passed by the mirror, I noticed that \"I\" in the mirror... blinked at a different time than I did.\n\nJust a fraction of a second delay.\n\nI would blink, and then the \"I\" in the mirror would blink.\n\nI thought I was just too tired and seeing things. But the next day, I deliberately made several movements in front of the mirror—raising my hand, turning around, nodding.\n\nEvery movement had a delay in the mirror.\n\nI started to get scared. I covered the mirror with a bedsheet and didn't dare look at it again.\n\nThen there were the sounds.\n\nEvery night, around 2 or 3 AM, I would hear a sound. It wasn't coming from outside, but seemed to \"grow\" from within the room itself.\n\nIt was a... how should I describe it... like someone singing from very, very far away, yet so close it felt like a whisper in my ear.\n\nThe sound was beautiful, so beautiful it made me want to cry, but also sent chills down my spine.\n\nWhen I opened my eyes, the sound would disappear. When I closed them, it would return.\n\nDuring the fourth week, I couldn't take it anymore and went to the front desk to request a room change.\n\nThe front desk lady politely told me: \"Sir, all rooms in our hotel have the same configuration. Changing rooms won't make a difference.\"\n\nI asked: \"Then can I check out?\"\n\nShe smiled: \"Of course. But according to the contract, early checkout requires a penalty fee.\"\n\nThe penalty was three times my monthly room rate.\n\nI couldn't afford it, so I had to keep staying.\n\nThe final week was the most terrifying.\n\nI started having dreams. In the dream, I stood in a dark space surrounded entirely by mirrors. Each mirror had a different \"me,\" but they were all doing different things.\n\nSome were crying, some were laughing, some were dancing, some were screaming.\n\nThen, all the \"me\"s turned to look at me simultaneously and said in unison: \"Stay.\"\n\nIn the dream, I ran desperately, but no matter how far I ran, I was surrounded by mirrors, by those \"me\"s.\n\nWhen I woke up, I found myself standing in the center of the room, facing the floor-to-ceiling mirror that had been covered by the bedsheet.\n\nThe bedsheet had been pulled down.\n\nAnd the \"me\" in the mirror... was smiling.\n\nBut I wasn't smiling.\n\nEarly the next morning, I packed my things and fled that hotel like a refugee. I didn't care about the penalty anymore—I just wanted to leave that haunted place.\n\nAs I was leaving, the front desk lady politely asked me: \"Sir, were you satisfied with your stay?\"\n\nI looked at her, wanting to say something, but ultimately just shook my head and quickly walked out the door.\n\nAs I left, I glanced back at the hotel sign—R∞M.\n\nThat infinity symbol ∞ reflected a strange light in the sunlight.\n\nA year has passed now, but I still have that dream.\n\nIn the dream, all the \"me\"s are still in those mirrors, waiting for me to return.\n\nSometimes, I even wonder—did I really leave that hotel?\n\nOr did I just move to a bigger mirror?",
+                    warningNote: "⚠️ Reminder: This post contains personal experiences shared by users. Please view rationally and avoid spreading panic.",
+                    replySection: "Replies",
+                    replyTime1: "Reply time: 2023/07/12 22:45",
+                    replyContent1: "Is the OP under too much stress and having hallucinations?",
+                    replyTime2: "Reply time: 2023/07/12 23:10",
+                    replyContent2: "I know about R∞M Hotel, it's indeed quite eerie. A friend of mine stayed there once... (Comment deleted)",
+                    replyTime3: "Reply time: 2023/07/12 23:30",
+                    replyContent3: "Don't talk nonsense, it's just an ordinary hotel. I've stayed there several times without any issues.",
+                    replyTime4: "Reply time: 2023/07/13 00:15",
+                    replyContent4: "The mirror delay the OP mentioned, I've experienced it too! I was staying in room 902 at the time... (Comment deleted)",
+                    replyTime5: "Reply time: 2023/07/13 01:02",
+                    replyContent5: "Why was this post deleted so quickly? Did it really hit a nerve? (Comment deleted)",
+                    replyTime6: "Reply time: 2023/07/13 02:34",
+                    replyContent6: "Post deleted on 2023/07/13 02:34, reason: Spreading false information",
+                    footerText: "© 2025 Paranormal Events Forum - For entertainment discussion only, do not believe unverified information",
+                    replyUser1: "Psychologist",
+                    replyUser2: "Insider",
+                    replyUser3: "Frequent Hotel Guest",
+                    replyUser4: "Mirror Fear",
+                    replyUser5: "Truth Seeker",
+                    replyUser6: "System Notice"
+                },
+                ja: {
+                    forumName: "心霊事件掲示板",
+                    postTitle: "[心霊] あの「人を喰う」ホテルに泊まったことがある",
+                    postAuthorLabel: "👤 投稿者：",
+                    postTimeLabel: "📅 投稿時間：",
+                    postViewsLabel: "👁️ 閲覧数：",
+                    postRepliesLabel: "💬 返信数：",
+                    postAuthor: "出張営業マン",
+                    postTime: "2023/07/12 22:30",
+                    postViews: "87542",
+                    postReplies: "6",
+                    postContent: "[心霊] あの「人を喰う」ホテルに泊まったことがある\n\n皆さん、こんにちは。私は頻繁に出張する営業マンです。この2年間で泊まったホテルは百軒はないにしても八十軒はあります。しかし、あるホテルだけは一生忘れられないし、二度と行きたくありません。\n\nそのホテルはR∞Mといいます。具体的な住所は言いません。あなた方が実際に行ってしまうかもしれないからです。\n\n去年の夏、仕事でその街に1ヶ月滞在する必要がありました。友人がこのホテルを勧めてくれました。環境が良く、サービスも良く、値段も高くないと言うので、1ヶ月分の部屋、314号室を予約しました。\n\n最初の2週間はとても正常でした。部屋は確かに良く、静かで清潔で、従業員も礼儀正しかったです。\n\nしかし、第3週から、何かおかしなことに気づき始めました。\n\nまずは鏡です。\n\n314号室には大きなフロアミラーがありました。最初は気にしていませんでしたが、ある夜、トイレに行くために起きて、鏡の前を通りかかったとき、鏡の中の「私」が…瞬きのタイミングが私と違うことに気づきました。\n\nほんの0数秒の遅れです。\n\n私が瞬きをすると、その後で鏡の中の「私」が瞬きをする。\n\n疲れすぎて目がかすんでいるのだと思いました。しかし翌日、わざと鏡の前でいくつかの動作をしました——手を挙げる、体を回す、うなずく。\n\nどの動作も、鏡の中には遅れがありました。\n\n怖くなりました。私はシーツで鏡を覆い、もう見ないようにしました。\n\n次に音です。\n\n毎晩、深夜2時か3時頃になると、ある音が聞こえるようになりました。外からではなく、部屋の中から「生えてくる」ような音です。\n\nそれは…どう言えばいいか…とても遠くで誰かが歌っているようで、でも私の耳元で囁いているように近い。\n\nその音は美しく、美しすぎて泣きたくなるが、全身が凍りつくような寒気も覚える。\n\n目を開けると音は消える。目を閉じると、また聞こえる。\n\n第4週、もう耐えられなくなり、フロントに部屋の変更を求めました。\n\nフロントの女性は礼儀正しく言いました。「お客様、当ホテルのすべての部屋は同じ仕様です。どこの部屋に変えても同じです」\n\n私は聞きました。「では、チェックアウトはできますか？」\n\n彼女は微笑みました。「もちろんです。しかし契約により、早期チェックアウトには違約金がかかります」\n\n違約金は1ヶ月分の宿泊料の3倍でした。\n\n払えません。だから泊まり続けるしかありませんでした。\n\n最後の1週間が、最も恐ろしかった。\n\n夢を見始めました。夢の中で、私は暗い空間に立ち、周りは全て鏡でした。どの鏡の中にも「私」がいましたが、それぞれが違うことをしていました。\n\n泣いている「私」、笑っている「私」、踊っている「私」、叫んでいる「私」。\n\nそして、全ての「私」が同時に私の方を見て、声を揃えて言いました。「Stay。」（残れ）\n\n夢の中で必死に走りましたが、どこまで走っても周りは鏡、あの「私」たちばかり。\n\n目が覚めたとき、私は部屋の中央に立ち、シーツで覆われていたフロアミラーと向き合っていました。\n\nシーツは引きずり下ろされていました。\n\nそして鏡の中の「私」は…笑っていました。\n\nでも私は笑っていません。\n\n翌朝、私は荷物をまとめてそのホテルから逃げるように去りました。違約金などどうでもよかった。ただあの呪われた場所から離れたかった。\n\n去るとき、フロントの女性は丁寧に聞きました。「お客様、ご滞在はいかがでしたか？」\n\n彼女を見て、何か言おうとしましたが、結局ただ首を振り、速足でドアを出ました。\n\n外に出るとき、振り返ってホテルの看板を見ました——R∞M。\n\nあの無限記号∞が、陽光に妖しい光を反射していました。\n\nもう1年が経ちましたが、今でもあの夢を見ます。\n\n夢の中で、全ての「私」はまだあの鏡の中にいて、私が戻るのを待っています。\n\nときどき、疑ってしまいます——私は本当にあのホテルを離れたのだろうか？\n\nそれとも、ただより大きな鏡に移っただけなのだろうか？",
+                    warningNote: "⚠️ 注意：この投稿はユーザーの個人的な体験談です。理性的に見て、パニックを広めないでください。",
+                    replySection: "返信リスト",
+                    replyTime1: "返信時間：2023/07/12 22:45",
+                    replyContent1: "OPはストレスで幻覚を見ているのでは？",
+                    replyTime2: "返信時間：2023/07/12 23:10",
+                    replyContent2: "R∞Mホテルは知ってる、確かに怪しい。私の友人が泊まったことがある…（コメント削除済み）",
+                    replyTime3: "返信時間：2023/07/12 23:30",
+                    replyContent3: "でたらめを言うな、ただの普通のホテルだ。何度も泊まったが何もなかった。",
+                    replyTime4: "返信時間：2023/07/13 00:15",
+                    replyContent4: "OPが言う鏡の遅延、私も体験した！あの時は902号室に泊まっていた…（コメント削除済み）",
+                    replyTime5: "返信時間：2023/07/13 01:02",
+                    replyContent5: "このスレ、なぜこんなに早く削除された？本当に何かに触れてしまったのか？（コメント削除済み）",
+                    replyTime6: "返信時間：2023/07/13 02:34",
+                    replyContent6: "スレッドは2023/07/13 02:34に削除されました、理由：虚偽情報の拡散",
+                    footerText: "© 2025 心霊事件掲示板 - 娯楽討論のみを目的とし、未確認情報を軽信しないでください",
+                    replyUser1: "心理医",
+                    replyUser2: "内部関係者",
+                    replyUser3: "ホテル常連客",
+                    replyUser4: "鏡恐怖症",
+                    replyUser5: "真実探求者",
+                    replyUser6: "システム通知"
+                },
+                pt: {
+                    forumName: "Fórum de Eventos Paranormais",
+                    postTitle: "[Paranormal] Eu Fiquei naquele Hotel 'Come-Pessoas'",
+                    postAuthorLabel: "👤 Autor: ",
+                    postTimeLabel: "📅 Postado: ",
+                    postViewsLabel: "👁️ Visualizações: ",
+                    postRepliesLabel: "💬 Respostas: ",
+                    postAuthor: "Vendedor em Viagem",
+                    postTime: "2023/07/12 22:30",
+                    postViews: "87542",
+                    postReplies: "6",
+                    postContent: "[Paranormal] Eu Fiquei naquele Hotel 'Come-Pessoas'\n\nOlá a todos, sou um vendedor que viaja frequentemente a trabalho. Nos últimos dois anos, fiquei em pelo menos oitenta, se não cem hotéis. Mas há um hotel que nunca esquecerei e nunca me atreverei a visitar novamente.\n\nEsse hotel chama-se R∞M. Não vou especificar o endereço exato porque tenho medo de que vocês realmente vão lá.\n\nNo verão passado, precisei ficar naquela cidade por um mês a trabalho. Um amigo recomendou-me este hotel, dizendo que tinha um bom ambiente, bom serviço e não era caro. Então reservei um quarto por um mês—quarto 314.\n\nAs primeiras duas semanas foram completamente normais. O quarto era realmente bom—silencioso, limpo e a equipe era educada.\n\nMas a partir da terceira semana, comecei a notar algo estranho.\n\nPrimeiro foi o espelho.\n\nO quarto 314 tinha um grande espelho de parede a parede. No início, não prestei muita atenção, mas uma noite, quando levantei para ir ao banheiro e passei pelo espelho, notei que o \"eu\" no espelho... piscava em um momento diferente do que eu.\n\nApenas uma fração de segundo de atraso.\n\nEu piscava, e então o \"eu\" no espelho piscava.\n\nPensei que estava apenas muito cansado e vendo coisas. Mas no dia seguinte, fiz deliberadamente vários movimentos na frente do espelho—levantando a mão, virando, acenando.\n\nCada movimento tinha um atraso no espelho.\n\nComecei a ficar com medo. Cobri o espelho com um lençol e não ousei mais olhar para ele.\n\nDepois vieram os sons.\n\nTodas as noites, por volta das 2 ou 3 da manhã, ouvia um som. Não vinha de fora, mas parecia \"crescer\" de dentro do próprio quarto.\n\nEra um... como descrever... como alguém cantando de muito, muito longe, mas tão perto que parecia um sussurro no meu ouvido.\n\nO som era lindo, tão lindo que me fazia querer chorar, mas também dava arrepios.\n\nQuando abria os olhos, o som desaparecia. Quando os fechava, voltava.\n\nDurante a quarta semana, não aguentei mais e fui à recepção pedir para trocar de quarto.\n\nA recepcionista disse-me educadamente: \"Senhor, todos os quartos do nosso hotel têm a mesma configuração. Trocar de quarto não fará diferença.\"\n\nPerguntei: \"Então posso fazer check-out?\"\n\nEla sorriu: \"Claro. Mas de acordo com o contrato, o check-out antecipado requer uma multa.\"\n\nA multa era três vezes o valor da minha estadia mensal.\n\nNão podia pagar, então tive que continuar.\n\nA última semana foi a mais aterrorizante.\n\nComecei a ter sonhos. No sonho, estava em um espaço escuro cercado inteiramente por espelhos. Cada espelho tinha um \"eu\" diferente, mas todos estavam fazendo coisas diferentes.\n\nAlguns chorando, alguns rindo, alguns dançando, alguns gritando.\n\nEntão, todos os \"eus\" viraram-se para me olhar simultaneamente e disseram em uníssono: \"Fique.\"\n\nNo sonho, corri desesperadamente, mas não importa o quão longe eu corresse, estava cercado por espelhos, por aqueles \"eus\".\n\nQuando acordei, me vi de pé no centro do quarto, de frente para o espelho de parede a parede que havia sido coberto pelo lençol.\n\nO lençol havia sido puxado para baixo.\n\nE o \"eu\" no espelho... estava sorrindo.\n\nMas eu não estava sorrindo.\n\nNa manhã seguinte, fiz as malas e fugi daquele hotel como um refugiado. Não me importava mais com a multa—só queria sair daquele lugar assombrado.\n\nAo sair, a recepcionista perguntou educadamente: \"Senhor, ficou satisfeito com sua estadia?\"\n\nOlhei para ela, querendo dizer algo, mas no final apenas balancei a cabeça e saí rapidamente pela porta.\n\nAo sair, olhei para trás para a placa do hotel—R∞M.\n\nAquele símbolo de infinito ∞ refletia uma luz estranha na luz do sol.\n\nJá se passou um ano, mas ainda tenho aquele sonho.\n\nNo sonho, todos os \"eus\" ainda estão naqueles espelhos, esperando que eu volte.\n\nÀs vezes, até me pergunto—realmente saí daquele hotel?\n\nOu apenas me mudei para um espelho maior?",
+                    warningNote: "⚠️ Aviso: Este post contém experiências pessoais compartilhadas por usuários. Por favor, veja racionalmente e evite espalhar pânico.",
+                    replySection: "Respostas",
+                    replyTime1: "Hora da resposta: 2023/07/12 22:45",
+                    replyContent1: "O OP está sob muito estresse e tendo alucinações?",
+                    replyTime2: "Hora da resposta: 2023/07/12 23:10",
+                    replyContent2: "Eu sei sobre o Hotel R∞M, é realmente muito assustador. Um amigo meu ficou lá uma vez... (Comentário excluído)",
+                    replyTime3: "Hora da resposta: 2023/07/12 23:30",
+                    replyContent3: "Não fale bobagem, é apenas um hotel comum. Fiquei lá várias vezes sem problemas.",
+                    replyTime4: "Hora da resposta: 2023/07/13 00:15",
+                    replyContent4: "O atraso no espelho mencionado pelo OP, eu também experimentei! Na época estava no quarto 902... (Comentário excluído)",
+                    replyTime5: "Hora da resposta: 2023/07/13 01:02",
+                    replyContent5: "Por que este post foi excluído tão rápido? Realmente atingiu um ponto sensível? (Comentário excluído)",
+                    replyTime6: "Hora da resposta: 2023/07/13 02:34",
+                    replyContent6: "Post excluído em 2023/07/13 02:34, motivo: Espalhando informações falsas",
+                    footerText: "© 2025 Fórum de Eventos Paranormais - Apenas para discussão de entretenimento, não acredite em informações não verificadas",
+                    replyUser1: "Psicólogo",
+                    replyUser2: "Informante",
+                    replyUser3: "Hóspede Frequente",
+                    replyUser4: "Medo de Espelho",
+                    replyUser5: "Buscador da Verdade",
+                    replyUser6: "Aviso do Sistema"
+                }
+            };
+
+            // 语言切换功能
+            const langBtn = document.getElementById('langBtn');
+            const langOptions = document.getElementById('langOptions');
+            const currentLangSpan = document.getElementById('currentLang');
+            let currentLang = 'zh';
+
+            if (langBtn && langOptions && currentLangSpan) {
+                langBtn.addEventListener('click', function() {
+                    langOptions.style.display = langOptions.style.display === 'block' ? 'none' : 'block';
+                });
+
+                document.querySelectorAll('.lang-option').forEach(option => {
+                    option.addEventListener('click', function() {
+                        const lang = this.getAttribute('data-lang');
+                        currentLang = lang;
+                        const langNames = { 'zh': '中文', 'en': 'English', 'ja': '日本語', 'pt': 'Português' };
+                        currentLangSpan.textContent = langNames[lang];
+
+                        document.querySelectorAll('.lang-option').forEach(opt => opt.classList.remove('active'));
+                        this.classList.add('active');
+
+                        applyTranslation(lang);
+                        langOptions.style.display = 'none';
+                        localStorage.setItem('preferredLanguage', lang);
+                    });
+                });
+
+                const savedLang = localStorage.getItem('preferredLanguage');
+                if (savedLang && translations[savedLang]) {
+                    currentLang = savedLang;
+                    const langNames = { 'zh': '中文', 'en': 'English', 'ja': '日本語', 'pt': 'Português' };
+                    currentLangSpan.textContent = langNames[savedLang];
+                    document.querySelectorAll('.lang-option').forEach(opt => {
+                        opt.classList.remove('active');
+                        if (opt.getAttribute('data-lang') === savedLang) opt.classList.add('active');
+                    });
+                    applyTranslation(savedLang);
+                }
+
+                document.addEventListener('click', function(event) {
+                    if (!langBtn.contains(event.target) && !langOptions.contains(event.target)) {
+                        langOptions.style.display = 'none';
+                    }
+                });
+            }
+
+            function applyTranslation(lang) {
+                const langData = translations[lang];
+                for (const key in langData) {
+                    const element = document.getElementById(key);
+                    if (element) {
+                        if (key === 'postContent' || key.startsWith('replyContent')) {
+                            const processedText = langData[key].replace(/R∞M/g, 'R<span class="infinity-symbol">∞</span>M');
+                            element.innerHTML = processedText;
+                        } else {
+                            element.textContent = langData[key];
+                        }
+                    }
+                }
+                if (langData.forumName && langData.postTitle) {
+                    document.title = langData.forumName + ' - ' + langData.postTitle;
+                }
+            }
+
+            // 初始处理R∞M符号
+            function processInfinitySymbols() {
+                const postContentEl = document.getElementById('postContent');
+                if (postContentEl && postContentEl.innerHTML.indexOf('infinity-symbol') === -1) {
+                    postContentEl.innerHTML = postContentEl.innerHTML.replace(/R∞M/g, 'R<span class="infinity-symbol">∞</span>M');
+                }
+                for (let i = 1; i <= 6; i++) {
+                    const replyEl = document.getElementById('replyContent' + i);
+                    if (replyEl && replyEl.innerHTML.indexOf('infinity-symbol') === -1) {
+                        replyEl.innerHTML = replyEl.innerHTML.replace(/R∞M/g, 'R<span class="infinity-symbol">∞</span>M');
+                    }
+                }
+                const titleEl = document.getElementById('postTitle');
+                if (titleEl && titleEl.innerHTML.indexOf('infinity-symbol') === -1) {
+                    titleEl.innerHTML = titleEl.innerHTML.replace(/R∞M/g, 'R<span class="infinity-symbol">∞</span>M');
+                }
+            }
+            processInfinitySymbols();
+            setInterval(processInfinitySymbols, 800);
+
+            // 更新底部时间
+            function updateFooterTime() {
+                const timeEl = document.getElementById('current-time');
+                if (timeEl) {
+                    timeEl.innerText = new Date().toLocaleString('zh-CN');
+                }
+            }
+            updateFooterTime();
+            setInterval(updateFooterTime, 1000);
+
+            // 滚动容器初始化
+            const scrollContainer = document.getElementById('forumScrollContainer');
+            if (scrollContainer) {
+                scrollContainer.scrollTop = 0;
+            }
+        })();
+    </script>
+</body>
+</html>

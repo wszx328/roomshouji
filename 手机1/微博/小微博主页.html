@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>微博</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* 手机框架（保持原有尺寸） */
+    .phone-mock {
+      width: 375px;
+      height: 700px;
+      background: #fadadd;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 8px #f8c8d0;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow-y: auto;
+      border-radius: 40px;
+      background: #fff;
+    }
+
+    /* 状态栏（仿微博真实样式） */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+      font-size: 14px;
+      color: #000;
+      background: #fff;
+      z-index: 10;
+      border-bottom: 1px solid #eee;
+    }
+
+    /* 微博顶部导航（真实微博小号样式） */
+    .weibo-header {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: #fff;
+      border-bottom: 1px solid #eee;
+      z-index: 9;
+    }
+    .weibo-header .back-btn {
+      font-size: 18px;
+      color: #333;
+    }
+    .weibo-header .title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #333;
+    }
+    .weibo-header .opt-btn {
+      font-size: 18px;
+      color: #333;
+    }
+
+    /* 个人信息区 */
+    .profile-header {
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid #eee;
+    }
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .profile-info {
+      flex: 1;
+    }
+    .profile-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #000;
+      margin-bottom: 4px;
+    }
+    .profile-id {
+      font-size: 13px;
+      color: #999;
+      margin-bottom: 6px;
+    }
+    .profile-desc {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .profile-data {
+      display: flex;
+      gap: 20px;
+      font-size: 12px;
+    }
+    .data-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .data-num {
+      font-weight: 600;
+      color: #000;
+      margin-bottom: 2px;
+    }
+    .data-text {
+      color: #999;
+    }
+
+    /* 微博分类栏 */
+    .weibo-tab {
+      display: flex;
+      justify-content: space-around;
+      height: 40px;
+      align-items: center;
+      border-bottom: 1px solid #eee;
+      background: #fff;
+    }
+    .weibo-tab-item {
+      font-size: 15px;
+      color: #999;
+      padding: 0 8px;
+      position: relative;
+    }
+    .weibo-tab-item.active {
+      color: #e6162d;
+    }
+    .weibo-tab-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 2px;
+      background: #e6162d;
+    }
+
+    /* 微博筛选栏（极简版） */
+    .weibo-filter {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 16px;
+      border-bottom: 1px solid #eee;
+      font-size: 13px;
+    }
+    .filter-all {
+      color: #333;
+    }
+    .filter-all span {
+      color: #999;
+      margin-left: 4px;
+    }
+
+    /* 微博内容区 */
+    .weibo-content {
+      background: #fff;
+    }
+
+    /* 单条微博样式 */
+    .weibo-card {
+      padding: 16px;
+      border-bottom: 1px solid #eee;
+    }
+    .weibo-time {
+      font-size: 12px;
+      color: #999;
+      margin-bottom: 8px;
+    }
+    .weibo-text {
+      font-size: 15px;
+      color: #333;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .weibo-imgs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .weibo-img {
+      width: 100px;
+      height: 100px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .weibo-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* 微博互动栏 */
+    .weibo-interact {
+      display: flex;
+      justify-content: flex-start;
+      gap: 24px;
+      padding: 8px 0;
+      font-size: 13px;
+      color: #999;
+    }
+    .interact-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 评论区 */
+    .comment-section {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f0f0f0;
+    }
+    .comment-title {
+      font-size: 13px;
+      color: #999;
+      margin-bottom: 8px;
+    }
+    .comment-item {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .comment-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+    .comment-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .comment-content {
+      flex: 1;
+      font-size: 13px;
+    }
+    .comment-name {
+      color: #2d6bc9;
+      font-weight: 500;
+      margin-right: 6px;
+    }
+    .comment-text {
+      color: #333;
+      line-height: 1.4;
+    }
+
+    /* 手机系统底部导航栏 */
+    .system-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      background: #fff;
+      padding: 0 40px;
+      border-top: 1px solid #e5e5e5;
+      z-index: 10;
+      margin-top: 10px;
+    }
+    .system-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .system-nav-btn:hover {
+      background: #f5f5f5;
+    }
+    .system-nav-btn:active {
+      background: #e5e5e5;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-mock">
+    <div class="screen">
+      <!-- 1. 手机状态栏 -->
+      <div class="status-bar">
+        <span>9:41</span>
+        <span><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+      </div>
+
+      <!-- 2. 微博顶部导航 -->
+      <div class="weibo-header">
+        <div class="back-btn" onclick="window.location.href='../1微博.html'">
+          <i class="fas fa-arrow-left"></i>
+        </div>
+        <div class="title">我的微博</div>
+        <div class="opt-btn">
+          <i class="fas fa-ellipsis-h"></i>
+        </div>
+      </div>
+
+      <!-- 3. 个人信息区 -->
+      <div class="profile-header">
+        <div class="profile-avatar">
+          <img src="https://picsum.photos/64/64?random=99" alt="匿名头像">
+        </div>
+        <div class="profile-info">
+          <div class="profile-name">@失眠的Momo酱</div>
+          <div class="profile-id">@nm789456</div>
+          <div class="profile-desc">
+            一个失眠患者的碎碎念。
+          </div>
+          <div class="profile-data">
+            <div class="data-item">
+              <div class="data-num">12</div>
+              <div class="data-text">关注</div>
+            </div>
+            <div class="data-item">
+              <div class="data-num">8</div>
+              <div class="data-text">粉丝</div>
+            </div>
+            <div class="data-item">
+              <div class="data-num">12</div>
+              <div class="data-text">微博</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 微博分类栏
+ -->
+      <div class="weibo-tab">
+        <div class="weibo-tab-item active">微博</div>
+      </div>
+
+      <!-- 5. 微博筛选栏 -->
+      <div class="weibo-filter">
+        <div class="filter-all">全部微博 <span>(12)</span></div>
+      </div>
+
+      <!-- 6. 微博内容列表 -->
+      <div class="weibo-content">
+        <!-- 2025-12-11 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-12-11 23:58</div>
+          <div class="weibo-text">我知道不应该去，但我必须去。也许这是我唯一能为他做的事了。</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 1</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 0</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 0</div>
+          </div>
+        </div>
+
+        <!-- 2025-11-15 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-11-15 03:22</div>
+          <div class="weibo-text">失眠第N天。我开始害怕睡觉，因为一闭眼就是噩梦。我做错了，我真的做错了。</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 0</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 1</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 0</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://picsum.photos/28/28?random=101" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">深夜失眠人</span>
+                <span class="comment-text">抱抱，失眠真的太痛苦了，要不要试试褪黑素？</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2025-10-28 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-10-28 02:51</div>
+          <div class="weibo-text">我是不是也在变化？今天照镜子，总觉得自己的脸有点不对...是我想多了吗？</div>
+          <div class="weibo-imgs">
+            <div class="weibo-img"><img src="https://picsum.photos/100/100?random=102" alt="镜子自拍"></div>
+          </div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 0</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 0</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 0</div>
+          </div>
+        </div>
+
+        <!-- 2025-10-20 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-10-20 01:36</div>
+          <div class="weibo-text">梦里他站在一片白光里，问我：“你看到真正的我了吗？” 我说“看到了”。他却笑着说：“不，你只看到了我变成的样子。”</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 2</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 0</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 0</div>
+          </div>
+        </div>
+
+        <!-- 2025-09-10 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-09-10 02:07</div>
+          <div class="weibo-text">又失眠了。 深夜的时候总会想，如果能重来...但没有如果。</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 0</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 0</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 0</div>
+          </div>
+        </div>
+
+        <!-- 2025-09-05 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-09-05 23:41</div>
+          <div class="weibo-text">我开始害怕听到他的名字。每次有人提起，我都会心跳加速。</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 0</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 0</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 0</div>
+          </div>
+        </div>
+
+        <!-- 2025-08-20 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-08-20 02:26</div>
+          <div class="weibo-text">我是不是也会变成怪物？最近总觉得别人在议论我。</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 1</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 1</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 0</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://picsum.photos/28/28?random=103" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">路人甲888</span>
+                <span class="comment-text">别想太多，都是心理作用，放宽心</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2025-07-15 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-07-15 04:09</div>
+          <div class="weibo-text">一个月了，我不敢去想他现在在哪里，是不是还活着… 如果当初我没有…他是不是还好好的？</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 0</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 0</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 0</div>
+          </div>
+        </div>
+
+        <!-- 2025-06-15 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-06-15 23:51</div>
+          <div class="weibo-text">他不见了。警察来找我了。我什么都没说。我不敢说。</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 0</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 0</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 0</div>
+          </div>
+        </div>
+
+        <!-- 2024-03-21 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2024-03-21 03:15</div>
+          <div class="weibo-text">最近总是被愧疚感包围，那些谣言，是不是真的会伤害到他？我只是想让他火，我没有想害他…</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 0</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 0</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 0</div>
+          </div>
+        </div>
+
+        <!-- 2024-01-15 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2024-01-15 03:15</div>
+          <div class="weibo-text">今天看到他的手指，那个凸起越来越明显了，像一根小小的手指</div>
+          <div class="weibo-imgs">
+            <div class="weibo-img"><img src="https://picsum.photos/100/100?random=104" alt="手指照片"></div>
+          </div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 0</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 0</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 0</div>
+          </div>
+        </div>
+
+        <!-- 2024-01-05 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2024-01-05 02:25</div>
+          <div class="weibo-text">最近公司里的谣言越来越多，有人说他“不吃饭”，有人说他“没影子”。都是我的“杰作”。但我觉得有点不对劲了，好像有什么东西在失控。</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 1</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 0</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 0</div>
+          </div>
+        </div>
+
+        <!-- 2023-12-15 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2023-12-15 01:40</div>
+          <div class="weibo-text">计划开始了。找了几个水军，发了些无伤大雅的评论。什么“六根手指”、“不吃饭”。这种离谱的谣言谁会信？就当是给粉丝找点乐子，提高点互动率。</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 0</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 0</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 0</div>
+          </div>
+        </div>
+
+        <!-- 手机系统底部导航栏 -->
+        <div class="system-nav">
+          <div class="system-nav-btn" onclick="window.history.back()">
+            <i class="fas fa-arrow-left"></i> <!-- 返回键 -->
+          </div>
+          <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+            <i class="fas fa-home"></i> <!-- 主页键 -->
+          </div>
+          <div class="system-nav-btn" onclick="return false">
+            <i class="fas fa-th"></i> <!-- 多任务键 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 实时更新状态栏时间
+    function updateTime() {
+      const now = new Date();
+      let hours = now.getHours().toString().padStart(2, '0');
+      let minutes = now.getMinutes().toString().padStart(2, '0');
+      document.querySelector('.status-bar span:first-child').textContent = `${hours}:${minutes}`;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+  </script>
+</body>
+</html>

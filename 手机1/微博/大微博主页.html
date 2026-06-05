@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>微博 - 苏梦琪个人主页</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* 手机框架（保持原有尺寸） */
+    .phone-mock {
+      width: 375px;
+      height: 700px;
+      background: #fadadd;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 8px #f8c8d0;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow-y: auto; /* 修改：整个屏幕区域可滚动 */
+      border-radius: 40px;
+      background: #fff;
+    }
+
+    /* 状态栏（改为随页面滚动） */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+      font-size: 14px;
+      color: #000;
+      background: #fff;
+      z-index: 10;
+    }
+
+    /* 微博顶部导航（简化版，参考参考图） */
+    .weibo-header {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      background: #fff;
+      border-bottom: 1px solid #eee;
+      z-index: 9;
+    }
+    .weibo-header .back-btn {
+      font-size: 18px;
+      color: #333;
+    }
+    .weibo-header .opt-btn {
+      font-size: 18px;
+      color: #333;
+    }
+
+    /* 个人信息区（核心参考参考图布局） */
+    .profile-header {
+      padding: 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid #eee;
+    }
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .profile-info {
+      flex: 1;
+    }
+    .profile-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #000;
+      margin-bottom: 4px;
+    }
+    .profile-id {
+      font-size: 13px;
+      color: #999;
+      margin-bottom: 6px;
+    }
+    .profile-desc {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.4;
+      margin-bottom: 8px;
+    }
+    .profile-edit {
+      font-size: 13px;
+      color: #2d6bc9;
+      text-decoration: none;
+      display: inline-block;
+      margin-bottom: 8px;
+    }
+    .profile-data {
+      display: flex;
+      gap: 20px;
+      font-size: 12px;
+    }
+    .data-item {
+      display: flex;
+      flex-direction: column;
+    }
+    .data-num {
+      font-weight: 600;
+      color: #000;
+      margin-bottom: 2px;
+    }
+    .data-text {
+      color: #999;
+    }
+
+    /* 微博分类栏（参考参考图：精选/微博/相册） */
+    .weibo-tab {
+      display: flex;
+      justify-content: space-around;
+      height: 40px;
+      align-items: center;
+      border-bottom: 1px solid #eee;
+      background: #fff;
+    }
+    .weibo-tab-item {
+      font-size: 15px;
+      color: #999;
+      padding: 0 8px;
+      position: relative;
+    }
+    .weibo-tab-item.active {
+      color: #e6162d;
+    }
+    .weibo-tab-item.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      height: 2px;
+      background: #e6162d;
+    }
+
+    /* 微博筛选栏（全部微博/筛选） */
+    .weibo-filter {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 16px;
+      border-bottom: 1px solid #eee;
+      font-size: 13px;
+    }
+    .filter-all {
+      color: #333;
+    }
+    .filter-all span {
+      color: #999;
+      margin-left: 4px;
+    }
+    .filter-btn {
+      color: #999;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 那年今天模块（参考参考图） */
+    .weibo-anniversary {
+      padding: 12px 16px;
+      background: #f5f8fa;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: #666;
+    }
+    .anniversary-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 6px;
+      background: #e8f4f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2d6bc9;
+      font-size: 18px;
+    }
+
+    /* 微博内容区 - 移除固定高度和单独滚动 */
+    .weibo-content {
+      background: #fff;
+    }
+
+    /* 单条微博样式 */
+    .weibo-card {
+      padding: 16px;
+      border-bottom: 1px solid #eee;
+    }
+    .weibo-time {
+      font-size: 12px;
+      color: #999;
+      margin-bottom: 8px;
+    }
+    .weibo-text {
+      font-size: 15px;
+      color: #333;
+      line-height: 1.5;
+      margin-bottom: 10px;
+    }
+    .weibo-text a {
+      color: #2d6bc9;
+      text-decoration: none;
+    }
+    .weibo-repost {
+      background: #f5f8fa;
+      padding: 8px 12px;
+      border-radius: 4px;
+      margin: 8px 0;
+      font-size: 14px;
+      color: #666;
+    }
+    .weibo-repost .repost-author {
+      color: #2d6bc9;
+      font-weight: 500;
+    }
+
+    /* 微博图片 */
+    .weibo-imgs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .weibo-img {
+      width: 100px;
+      height: 100px;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .weibo-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .weibo-img-4 {
+      width: calc(33.33% - 4px);
+      height: 90px;
+    }
+
+    /* 微博互动栏 */
+    .weibo-interact {
+      display: flex;
+      justify-content: flex-start;
+      gap: 24px;
+      padding: 8px 0;
+      font-size: 13px;
+      color: #999;
+    }
+    .interact-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 评论区 */
+    .comment-section {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f0f0f0;
+    }
+    .comment-title {
+      font-size: 13px;
+      color: #999;
+      margin-bottom: 8px;
+    }
+    .comment-item {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .comment-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      overflow: hidden;
+    }
+    .comment-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .comment-content {
+      flex: 1;
+      font-size: 13px;
+    }
+    .comment-name {
+      color: #2d6bc9;
+      font-weight: 500;
+      margin-right: 6px;
+    }
+    .comment-text {
+      color: #333;
+      line-height: 1.4;
+    }
+    .toggle-comment {
+      font-size: 13px;
+      color: #2d6bc9;
+      margin-top: 4px;
+      cursor: pointer;
+    }
+
+    /* 手机系统底部导航栏（随页面滚动） */
+    .system-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      background: #fff;
+      padding: 0 40px;
+      border-top: 1px solid #e5e5e5;
+      z-index: 10;
+      margin-top: 10px;
+    }
+    .system-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .system-nav-btn:hover {
+      background: #f5f5f5;
+    }
+    .system-nav-btn:active {
+      background: #e5e5e5;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-mock">
+    <div class="screen">
+      <!-- 1. 手机状态栏 -->
+      <div class="status-bar">
+        <span>9:41</span>
+        <span><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+      </div>
+
+      <!-- 2. 微博顶部导航 -->
+      <div class="weibo-header">
+        <div class="back-btn" onclick="window.location.href='../1微博.html'">
+          <i class="fas fa-arrow-left"></i>
+        </div>
+        <div class="opt-btn">
+          <i class="fas fa-ellipsis-h"></i>
+        </div>
+      </div>
+
+      <!-- 3. 个人信息区 -->
+      <div class="profile-header">
+        <div class="profile-avatar">
+          <img src="https://robohash.org/mengqi_maggie?size=64x64&bgset=bg0" alt="梦琪_Maggie">
+        </div>
+        <div class="profile-info">
+          <div class="profile-name">@梦琪_Maggie</div>
+          <div class="profile-desc">
+            流量不是终点，是底气✨<br>
+            合作请私信，非工作勿扰
+          </div>
+          <a href="#" class="profile-edit">编辑个人资料</a>
+          <div class="profile-data">
+            <div class="data-item">
+              <div class="data-num">1847</div>
+              <div class="data-text">关注</div>
+            </div>
+            <div class="data-item">
+              <div class="data-num">23.6万</div>
+              <div class="data-text">粉丝</div>
+            </div>
+            <div class="data-item">
+              <div class="data-num">2156</div>
+              <div class="data-text">微博</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 微博分类栏（精选/微博/相册） -->
+      <div class="weibo-tab">
+        <div class="weibo-tab-item">精选</div>
+        <div class="weibo-tab-item active">微博</div>
+        <div class="weibo-tab-item">相册</div>
+      </div>
+
+      <!-- 5. 微博筛选栏 -->
+      <div class="weibo-filter">
+        <div class="filter-all">全部微博 <span>(2156)</span></div>
+        <div class="filter-btn">
+          <i class="fas fa-filter"></i>
+          <span>筛选</span>
+        </div>
+      </div>
+
+      <!-- 6. 那年今天模块 -->
+      <div class="weibo-anniversary">
+        <div class="anniversary-icon">
+          <i class="fas fa-calendar-alt"></i>
+        </div>
+        <div>那年今天 <span style="color:#2d6bc9">和去年的今天有什么动态</span></div>
+      </div>
+
+      <!-- 7. 微博内容列表（完整保留所有苏梦琪微博） -->
+      <div class="weibo-content">
+        <!-- 2025-12-08 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-12-08 21:34</div>
+          <div class="weibo-text">深夜emo时刻：有时候会想，如果当初选择了另一条路，现在会是什么样子呢？[月亮]</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 128</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 56</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 23</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user1?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">小草莓吖</span>
+                <span class="comment-text">琪琪抱抱～每条路都有专属的风景，当下就是最好的❤️</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user2?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">娱乐圈小透明</span>
+                <span class="comment-text">深夜容易胡思乱想，早点休息呀，明天又是新的一天✨</span>
+              </div>
+            </div>
+            <div class="toggle-comment">展开更多评论</div>
+          </div>
+        </div>
+
+        <!-- 2025-10-25 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-10-25 17:41</div>
+          <div class="weibo-text">
+            恭喜我们家 <a>@美妆小雅</a> 突破200万粉丝！🎉 从十万到两百万，我们一起走过了整整一年。这一年有笑有泪，但最重要的是我们从未放弃！❤️
+          </div>
+          <div class="weibo-imgs">
+            <div class="weibo-img"><img src="https://picsum.photos/100/100?random=1" alt="庆祝照片"></div>
+          </div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 1256</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 328</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 189</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user3?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">美妆小雅</span>
+                <span class="comment-text">谢谢琪琪一路的陪伴和支持！没有你就没有现在的我😘</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user4?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">小雅粉丝团官微</span>
+                <span class="comment-text">双向奔赴的友情太好哭了！恭喜小雅，也谢谢琪琪的照顾～</span>
+              </div>
+            </div>
+            <div class="toggle-comment">展开更多评论</div>
+          </div>
+        </div>
+
+        <!-- 2025-09-12 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-09-12 09:33</div>
+          <div class="weibo-text">早餐时间！今天点了最爱的班尼迪克蛋🍳 配上一杯美式☕ 完美的开始～</div>
+          <div class="weibo-imgs">
+            <div class="weibo-img"><img src="https://picsum.photos/100/100?random=2" alt="早餐照片"></div>
+          </div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 892</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 156</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 78</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user5?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">吃货小当家</span>
+                <span class="comment-text">看着就好有食欲！班尼迪克蛋的流心太治愈了🤤</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user6?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">打工人的早餐</span>
+                <span class="comment-text">羡慕琪琪的精致早餐，我只能啃包子😭</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2025-08-08 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-08-08 02:18</div>
+          <div class="weibo-text">加班到现在才回家...楼下便利店的小哥都认识我了[笑cry] 买了泡面和关东煮，今晚就这样对付一下吧</div>
+          <div class="weibo-imgs">
+            <div class="weibo-img"><img src="https://picsum.photos/100/100?random=3" alt="便利店食物"></div>
+          </div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 2134</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 452</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 211</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user7?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">加班人联盟</span>
+                <span class="comment-text">太真实了！便利店就是加班人的第二家🏠</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user8?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">深夜食堂</span>
+                <span class="comment-text">关东煮配泡面yyds！琪琪也要注意身体，别太累了😘</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2025-08-05 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-08-05 16:44</div>
+          <div class="weibo-text">提醒所有想做网红的宝子：不要盲目跟风，找到自己的特色才是关键！最近刷到太多同质化内容，审美疲劳了😵</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 1876</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 389</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 156</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user9?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">新人博主小琳</span>
+                <span class="comment-text">太赞同了！刚入行总想着模仿，结果数据惨不忍睹，找到自己风格后反而好起来了</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user10?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">内容运营阿泽</span>
+                <span class="comment-text">现在网红圈同质化太严重了，琪琪说的太对了，特色才是核心竞争力！</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2025-07-17 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-07-17 09:20</div>
+          <div class="weibo-text">最近总做梦，醒来又什么都不记得。压力太大了吗？</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 987</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 213</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 89</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user11?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">心理师小夏</span>
+                <span class="comment-text">大概率是压力导致的潜意识活跃，建议琪琪适当放松，睡前听听轻音乐🎵</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user12?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">暖心小天使</span>
+                <span class="comment-text">抱抱琪琪！是不是最近太累了，抽空休息一下吧～</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2025-06-25 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-06-25 22:36</div>
+          <div class="weibo-text">如果当初我没有...算了，说什么都晚了。</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 1567</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 421</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 134</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user13?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">人生没有如果</span>
+                <span class="comment-text">琪琪怎么了？不管怎么样，过去的就让它过去吧，未来才最重要✨</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user14?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">闺蜜小语</span>
+                <span class="comment-text">怎么突然这么感慨？有什么事可以说说，别憋在心里😘</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2025-06-22 微博（转发） -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-06-22 15:20</div>
+          <div class="weibo-repost">
+            <span class="repost-author">@美妆博主小雅</span>：【夏日妆容教程】
+          </div>
+          <div class="weibo-text">我们家小雅太棒了！大家快去关注她[爱心]</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 1123</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 289</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 178</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user15?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">美妆小雅</span>
+                <span class="comment-text">谢谢琪琪的安利！爱你😘</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user16?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">美妆爱好者</span>
+                <span class="comment-text">小雅的教程超实用！已经关注啦～</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2025-05-20 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-05-20 15:21</div>
+          <div class="weibo-text">今天去了趟医院，医生说我有点焦虑症，给我开了药。希望能有用吧[药丸]</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 2345</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 567</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 245</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user17?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">暖心粉丝团</span>
+                <span class="comment-text">琪琪一定要照顾好自己！焦虑症不可怕，配合治疗很快会好的，我们都在❤️</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user18?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">心理医生李大夫</span>
+                <span class="comment-text">焦虑症需要药物+心理调节结合，建议琪琪多做放松训练，保证充足睡眠💤</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2025-04-10 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-04-10 20:34</div>
+          <div class="weibo-text">晚餐时间！今天做了番茄炒蛋🍅🥚 虽然卖相不太好，但味道还行～</div>
+          <div class="weibo-imgs">
+            <div class="weibo-img"><img src="https://picsum.photos/100/100?random=4" alt="菜品照片"></div>
+          </div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 989</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 189</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 76</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user19?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">家常菜小厨</span>
+                <span class="comment-text">番茄炒蛋永远的神！卖相不重要，好吃就行😋</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user20?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">干饭人干饭魂</span>
+                <span class="comment-text">琪琪还会做饭！太贤惠了吧～</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2025-04-01 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-04-01 08:55</div>
+          <div class="weibo-text">愚人节快乐！但是我今天不想开玩笑[微笑]</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 876</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 145</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 67</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user21?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">愚人节整活王</span>
+                <span class="comment-text">琪琪怎么了？是不是被人整蛊了😂</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user22?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">小幸运</span>
+                <span class="comment-text">愚人节快乐！琪琪今天也要开心呀～</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2025-03-02 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-03-02 16:47</div>
+          <div class="weibo-text">公司楼下新开了一家奶茶店☕ 试了试他们的特调，味道不错！以后又有新的打卡地了～</div>
+          <div class="weibo-imgs">
+            <div class="weibo-img weibo-img-4"><img src="https://picsum.photos/100/100?random=5" alt="奶茶店照片"></div>
+            <div class="weibo-img weibo-img-4"><img src="https://picsum.photos/100/100?random=6" alt="奶茶店照片"></div>
+            <div class="weibo-img weibo-img-4"><img src="https://picsum.photos/100/100?random=7" alt="奶茶店照片"></div>
+            <div class="weibo-img weibo-img-4"><img src="https://picsum.photos/100/100?random=8" alt="奶茶店照片"></div>
+          </div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 1089</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 234</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 98</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user23?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">奶茶爱好者</span>
+                <span class="comment-text">求店名！看起来好好喝的样子🥤</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user24?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">打工人的快乐</span>
+                <span class="comment-text">公司楼下有奶茶店也太幸福了吧！慕了慕了😋</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2025-01-01 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2025-01-01 00:00</div>
+          <div class="weibo-text">2025年第一天！新年快乐🎉 希望新的一年一切都好</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 3456</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 890</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 456</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user25?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">新年新气象</span>
+                <span class="comment-text">新年快乐！祝琪琪2025越来越好，万事顺意❤️</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user26?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">粉丝后援会</span>
+                <span class="comment-text">新的一年，我们依然陪伴琪琪！新年快乐🎉</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2024-12-28 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2024-12-28 17:42</div>
+          <div class="weibo-text">年底了，工作特别忙。感觉整个人都要累垮了[哭]</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 1987</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 432</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 189</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user27?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">年底加班狗</span>
+                <span class="comment-text">太懂了！年底各种总结汇报，人都快熬没了😩</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user28?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">暖心小棉袄</span>
+                <span class="comment-text">琪琪一定要注意休息！身体是革命的本钱💪</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2024-11-05 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2024-11-05 16:19</div>
+          <div class="weibo-text">下午茶☕ 今天喝的是焦糖玛奇朵</div>
+          <div class="weibo-imgs">
+            <div class="weibo-img"><img src="https://picsum.photos/100/100?random=9" alt="咖啡"></div>
+          </div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 876</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 156</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 67</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user29?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">咖啡控</span>
+                <span class="comment-text">焦糖玛奇朵yyds！加双倍焦糖更绝😋</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user30?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">打工人的下午茶</span>
+                <span class="comment-text">下午茶时间到！羡慕琪琪的精致生活～</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2024-10-23 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2024-10-23 08:15</div>
+          <div class="weibo-text">凌晨三点才睡，早上七点又被电话叫醒。今天的会议排到晚上八。做这行，心脏得足够大。加油打工人！</div>
+          <div class="weibo-imgs">
+            <div class="weibo-img"><img src="https://picsum.photos/100/100?random=10" alt="咖啡+笔记本电脑"></div>
+          </div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 2134</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 456</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 211</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user31?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">娱乐圈打工人</span>
+                <span class="comment-text">太真实了！这行看着光鲜，背后的辛苦只有自己知道😩</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user32?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">加油打工人</span>
+                <span class="comment-text">琪琪辛苦了！一定要注意休息，别熬坏身体💪</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2024-08-15 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2024-08-15 11:01</div>
+          <div class="weibo-text">工作中。今天要见好几个客户，加油💪</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 789</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 123</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 56</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user33?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">职场精英</span>
+                <span class="comment-text">琪琪加油！谈单顺利，业绩长虹🚀</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user34?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">小迷妹</span>
+                <span class="comment-text">努力的琪琪最棒！加油💪</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2024-06-30 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2024-06-30 23:33</div>
+          <div class="weibo-text">翻到一张旧照片...是三年前和朋友们的合影。那时候刚入行，什么都不懂，但什么都敢做。现在懂得多了，反而不敢做了[思考]</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 1876</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 432</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 198</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user35?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">人生感悟家</span>
+                <span class="comment-text">成长就是这样，知道的越多，顾虑就越多，但这也是成熟的表现✨</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user36?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">老粉一枚</span>
+                <span class="comment-text">看着琪琪一路成长，从青涩到成熟，真的很感慨😭</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2024-06-16 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2024-06-16 10:27</div>
+          <div class="weibo-text">紧急通知：旗下艺人林晓宇因个人原因暂停所有工作，后续事宜另行通知，感谢大家的理解与支持❤️</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 3456</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 987</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 567</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user37?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">晓宇粉丝团</span>
+                <span class="comment-text">希望晓宇一切安好！我们会等他回来的❤️</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user38?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">吃瓜群众</span>
+                <span class="comment-text">发生什么事了？希望不是什么严重的问题🙏</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2024-05-15 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2024-05-15 20:55</div>
+          <div class="weibo-text">今天遇到一个很有潜力的新人，眼睛里有光，说话也很真诚。但是...唉，现在真的不敢轻易签人了。这个行业变化太快，不知道哪天就会出问题[叹气]</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 1234</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 345</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 123</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user39?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">经纪人阿明</span>
+                <span class="comment-text">太懂这种感受了！行业风险太大，签人真的要慎之又慎😩</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user40?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">新人求机会</span>
+                <span class="comment-text">希望琪琪能给新人一个机会，毕竟有潜力的新人太难得了✨</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2024-03-12 微博（转发） -->
+        <div class="weibo-card">
+          <div class="weibo-time">2024-03-12 11:44</div>
+          <div class="weibo-repost">
+            <span class="repost-author">@R市新闻</span>：【R市警方破获多起网络诈骗案】
+          </div>
+          <div class="weibo-text">大家一定要小心！不要轻信陌生人</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 2345</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 456</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 345</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user41?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">反诈民警小李</span>
+                <span class="comment-text">感谢琪琪的提醒！网络诈骗花样多，大家一定要提高警惕⚠️</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user42?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">被骗过的人</span>
+                <span class="comment-text">亲身经历！网络诈骗太可怕了，大家一定要小心😭</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2024-01-20 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2024-01-20 21:39</div>
+          <div class="weibo-text">最近很多人问晓宇的手指问题，统一回复：只是视觉误差+角度问题，大家不要过度解读啦，晓宇一切都好，后续会继续更新优质内容❤️</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 3456</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 890</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 456</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user43?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">晓宇的小迷妹</span>
+                <span class="comment-text">太好了！就知道晓宇没事，吓死我们了😘</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user44?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">吃瓜不信瓜</span>
+                <span class="comment-text">还好是虚惊一场！期待晓宇的新内容✨</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2023-12-05 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2023-12-05 12:08</div>
+          <div class="weibo-text">午餐时间！今天吃了公司楼下的麻辣烫🍲 加了超多肉和蔬菜，满足！</div>
+          <div class="weibo-imgs">
+            <div class="weibo-img"><img src="https://picsum.photos/100/100?random=11" alt="麻辣烫"></div>
+          </div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 987</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 234</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 89</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user45?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">吃货一枚</span>
+                <span class="comment-text">看着就好香！麻辣烫就要多放肉才过瘾😋</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user46?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">打工人的午餐</span>
+                <span class="comment-text">公司楼下有麻辣烫太幸福了！我只能吃外卖😭</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2023-11-30 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2023-11-30 22:17</div>
+          <div class="weibo-text">流量下滑太严重了，压力好大… 有没有同行支支招？急！在线等</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 1876</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 567</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 234</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user47?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">运营大神阿杰</span>
+                <span class="comment-text">建议琪琪尝试新的内容形式，比如短视频+直播结合，或者做一些热点选题🔥</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user48?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">同行小敏</span>
+                <span class="comment-text">我最近也遇到这个问题，试试调整发布时间，还有互动率很重要，多和粉丝互动💬</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2023-03-15 微博 -->
+        <div class="weibo-card">
+          <div class="weibo-time">2023-03-15 10:00</div>
+          <div class="weibo-text">正式签约@林晓宇LXY ！干净清爽的少年感，未来可期，一起加油💪</div>
+          <div class="weibo-interact">
+            <div class="interact-item"><i class="far fa-thumbs-up"></i> 4567</div>
+            <div class="interact-item"><i class="far fa-comment"></i> 987</div>
+            <div class="interact-item"><i class="far fa-share-square"></i> 678</div>
+          </div>
+          <div class="comment-section">
+            <div class="comment-title">热门评论</div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user49?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">林晓宇LXY</span>
+                <span class="comment-text">谢谢琪琪！未来一起努力💪</span>
+              </div>
+            </div>
+            <div class="comment-item">
+              <div class="comment-avatar"><img src="https://robohash.org/user50?size=28x28" alt=""></div>
+              <div class="comment-content">
+                <span class="comment-name">新人粉</span>
+                <span class="comment-text">恭喜签约！晓宇太帅了，未来可期✨</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. 手机系统底部导航栏 -->
+        <div class="system-nav">
+          <div class="system-nav-btn" onclick="window.location.href='../1微博.html'">
+            <i class="fas fa-arrow-left"></i>
+          </div>
+          <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+            <i class="fas fa-home"></i>
+          </div>
+          <div class="system-nav-btn" onclick="return false">
+            <i class="fas fa-th"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 实时更新状态栏时间
+    function updateTime() {
+      const now = new Date();
+      let hours = now.getHours().toString().padStart(2, '0');
+      let minutes = now.getMinutes().toString().padStart(2, '0');
+      document.querySelector('.status-bar span:first-child').textContent = `${hours}:${minutes}`;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // 评论展开/收起交互
+    document.querySelectorAll('.toggle-comment').forEach(btn => {
+      btn.addEventListener('click', function() {
+        this.textContent = this.textContent.includes('展开') ? '收起评论' : '展开更多评论';
+      });
+    });
+  </script>
+</body>
+</html>
