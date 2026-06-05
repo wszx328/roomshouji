@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>备忘录</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* 完全保留原有手机框架样式 */
+    .phone-mock {
+      width: 375px;
+      height: 700px;
+      background: #fadadd;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 8px #f8c8d0;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 40px;
+      background: #fff; /* 修改为纯白色 */
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 状态栏 原样保留 */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 24px 6px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: #a65e6f;
+      background: #fff; /* 修改为纯白色 */
+      z-index: 10;
+    }
+
+    /* ========== 备忘录页面样式 ========== */
+    /* 备忘录头部 */
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: #fff; /* 修改为纯白色 */
+      border-bottom: 1px solid #ffd9e2;
+    }
+    .notes-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: #a65e6f;
+    }
+    .add-note-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #ff6f91;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .add-note-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 备忘录列表 */
+    .notes-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 0;
+      display: block;
+    }
+    .note-item {
+      padding: 15px 20px;
+      border-bottom: 1px solid #ffe2ea;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .note-item:hover {
+      background: #ffeef2;
+    }
+    .note-time {
+      font-size: 12px;
+      color: #b35f78;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .note-preview-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: #7a4d5a;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .note-preview-content {
+      font-size: 13px;
+      color: #a65e6f;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    /* 笔记编辑/详情页面 */
+    .note-editor {
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      padding: 15px 20px;
+      gap: 10px;
+    }
+    .editor-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      color: #ff6f91;
+      font-size: 16px;
+      cursor: pointer;
+      padding: 5px 0;
+    }
+    .save-btn {
+      background: #ff6f91;
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 6px 12px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .note-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 16px;
+      color: #7a4d5a;
+      line-height: 1.6;
+      resize: none;
+      user-select: text;
+      font-family: inherit;
+    }
+    .note-input::placeholder {
+      color: #d492a3;
+    }
+
+    /* 手机系统级底部导航栏 完全保留 */
+    .system-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      background: #fff;
+      padding: 0 40px;
+      border-top: 1px solid #ffd9e2;
+      z-index: 10;
+    }
+    .system-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a65e6f;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .system-nav-btn:hover {
+      background: #ffeef2;
+    }
+    .system-nav-btn:active {
+      background: #ffe2ea;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-mock">
+    <div class="screen">
+      <!-- 状态栏 原样保留 -->
+      <div class="status-bar">
+        <span class="status-left"><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i></span>
+        <span class="status-time" id="liveTime">9:41</span>
+        <span class="status-right"><i class="fas fa-battery-full"></i></span>
+      </div>
+
+      <!-- 备忘录头部 -->
+      <div class="notes-header">
+        <h1 class="notes-title">备忘录</h1>
+        <div class="add-note-btn" onclick="addNewNote()">
+          <i class="fas fa-plus"></i>
+        </div>
+      </div>
+
+      <!-- 备忘录列表 -->
+      <div class="notes-list" id="notesList"></div>
+
+      <!-- 笔记编辑/详情页面 -->
+      <div class="note-editor" id="noteEditor">
+        <div class="editor-header">
+          <div class="back-btn" onclick="backToList()">
+            <i class="fas fa-arrow-left"></i> 返回
+          </div>
+          <button class="save-btn" onclick="saveNote()">保存</button>
+        </div>
+        <textarea class="note-input" id="noteInput" placeholder="开始输入笔记..."></textarea>
+      </div>
+
+      <!-- 底部系统导航栏 完全保留 -->
+      <div class="system-nav">
+        <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+          <i class="fas fa-arrow-left"></i>
+        </div>
+        <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+          <i class="fas fa-home"></i>
+        </div>
+        <div class="system-nav-btn" onclick="return false">
+          <i class="fas fa-th"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 实时时间更新 原样保留
+    function updateTime() {
+      const now = new Date();
+      let hours = now.getHours();
+      let minutes = now.getMinutes();
+      hours = hours < 10 ? '0' + hours : hours;
+      minutes = minutes < 10 ? '0' + minutes : minutes;
+      const timeStr = `${hours}:${minutes}`;
+      document.getElementById('liveTime').innerText = timeStr;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // 备忘录数据（按时间倒序排列，严格对应你提供的内容）
+    const notesData = [
+      {
+        id: 1,
+        time: "2025-12-13 22:15",
+        content: "酒店规则\n1. 晚上10点后不要离开房间。\n2. 听到奇怪声音不要回应。\n3. 不要进入未开放区域。\n\n记一下，管理员说的。总觉得哪里不对，但又说不上来。也许是我太紧张了。\n明天一定要找机会问问，关于晓宇的线索到底是什么。"
+      },
+      {
+        id: 2,
+        time: "2025-12-11 22:37",
+        content: "地址：R市荔湾区瑞奇马路1102号\n\n需要携带：\n- 身份证\n- 充电器\n- 换洗衣物\n- 化妆品\n- 安眠药\n\n\n真的会有答案吗"
+      },
+      {
+        id: 3,
+        time: "2025-12-08 15:23",
+        content: "本周工作清单\n\n周一：\n✓ 和新人签约谈判\n✓ 剪辑师催片\n✓财务报销\n\n周二：\n✓ 审核频脚本\n✓约见摄影师\n\n周三：\n✓ 参加行业交流会\n✓ 晚餐：和Lisa谈合作\n\n周四：\n✓ 公司月会\n✓ 整理Q4数据报告"
+      },
+      {
+        id: 4,
+        time: "2025-11-28 23:47",
+        content: "又梦到他了\n\n还是那个场景\n镜子前\n他转过头看我\n脸已经不像人了\n六根手指伸向我\n\n我想说对不起\n但发不出声音\n\n醒来的时候枕头是湿的\n\n安眠药好像不太管用了\n要不要换个牌子"
+      },
+      {
+        id: 5,
+        time: "2025-11-15 14:02",
+        content: "妈妈生日礼物idea\n\n备选：\n1. 按摩椅（预算1万5）\n2. 去日本旅游一周（她一直想去）\n3. 金手镯（老妈喜欢金饰）\n4. 请个保姆阿姨帮忙（她太累了）"
+      },
+      {
+        id: 6,
+        time: "2025-10-20 00:05",
+        content: "27岁生日愿望\n1. 希望今年能睡个好觉，不再失眠。\n2. 希望工作顺顺利利。\n3. ……\n第三条不知道该写什么。\n如果他还活着，希望他平安。\n如果他死了，希望他安息。\n对不起。"
+      },
+      {
+        id: 7,
+        time: "2025-09-13 20:34",
+        content: "健身计划\n\n目标：瘦5斤\n\n周一/三/五：\n- 有氧40分钟\n- 力量训练20分钟\n\n周二/四：\n- 瑜伽60分钟\n\n周末：\n- 游泳或徒步\n\n饮食：\n早：鸡蛋+牛奶+全麦面包\n午：正常（少油）\n晚：沙拉or水果\n\n禁忌：\n❌ 奶茶\n❌ 炸鸡\n❌ 夜宵\n\n目前进度：-2斤（继续加油！）"
+      },
+      {
+        id: 8,
+        time: "2025-08-22 16:41",
+        content: "新家软装配色方案：\n\n客厅：\n- 主色：奶油白\n- 辅色：原木色+莫兰迪绿\n- 沙发：米白色布艺L型\n- 窗帘：浅灰色麻质\n\n卧室：\n- 床品：纯白+浅驼色\n- 地毯：毛绒圆形（直径2米）\n- 灯具：极简金属吊灯\n\n参考：小红书@北欧小家 的案例\n预算：8万以内"
+      },
+      {
+        id: 9,
+        time: "2025-06-18 22:15",
+        content: "公司楼下便利店的店员说\n你看起来和以前不太一样了\n\n我问哪里不一样\n\n她说不出来\n只是觉得“感觉变了”\n\n晚上照镜子看了很久\n是我想多了吗\n\n还是那些关于我的议论\n真的在起作用\n\n不要想了\n睡觉"
+      },
+      {
+        id: 10,
+        time: "2025-05-30 14:56",
+        content: "想去的地方：\n- 洱海\n- 苍山\n- 丽江古城\n- 泸沽湖\n- 松赞林寺"
+      },
+      {
+        id: 11,
+        time: "2025-01-20 23:51",
+        content: "2025目标\n\n事业：\n- 签约3个优质新人\n- 至少1个出圈案例\n- 晋升经理\n\n生活：\n- 瘦到95斤\n- 考驾照\n- 学会游泳\n- 每月读2本书\n\n家庭：\n- 每周给妈妈打电话\n- 春节回家待够一周\n- 带爸妈体检\n\n财务：\n- 存款达到30万\n- 开始理财\n\n健康：\n- 早睡早起（争取不通宵）\n- 少喝奶茶\n- 定期体检\n\n💪 新的一年，新的开始！"
+      },
+      {
+        id: 12,
+        time: "2024-01-16 03:42",
+        content: "又睡不着\n\n今天看到论坛把我的帖子锁了\n有种解脱的感觉\n又有种更深的恐惧\n\n那些回复的人\n他们相信吗\n还是觉得我在编故事\n\n如果我说这一切都是真的\n会有人信吗\n\n算了\n不重要了"
+      }
+    ];
+
+    // 全局变量
+    let currentNoteId = null;
+    const notesListEl = document.getElementById('notesList');
+    const noteEditorEl = document.getElementById('noteEditor');
+    const noteInputEl = document.getElementById('noteInput');
+
+    // 渲染备忘录列表
+    function renderNotesList() {
+      notesListEl.innerHTML = '';
+      notesData.forEach(note => {
+        const noteItem = document.createElement('div');
+        noteItem.className = 'note-item';
+        noteItem.onclick = () => openNote(note.id);
+        
+        // 截取内容第一行作为预览标题
+        const title = note.content.split('\n')[0] || '无标题笔记';
+        // 截取剩余内容作为预览
+        const preview = note.content.substring(title.length).replace(/\n/g, ' ').trim() || title;
+
+        noteItem.innerHTML = `
+          <div class="note-time">
+            <i class="fas fa-thumbtack" style="color:#ff6f91;"></i>
+            ${note.time}
+          </div>
+          <div class="note-preview-title">${title}</div>
+          <div class="note-preview-content">${preview}</div>
+        `;
+        notesListEl.appendChild(noteItem);
+      });
+    }
+
+    // 打开笔记详情/编辑
+    function openNote(id) {
+      currentNoteId = id;
+      const note = notesData.find(item => item.id === id);
+      noteInputEl.value = note.content;
+      // 切换显示
+      notesListEl.style.display = 'none';
+      noteEditorEl.style.display = 'flex';
+    }
+
+    // 返回列表
+    function backToList() {
+      noteEditorEl.style.display = 'none';
+      notesListEl.style.display = 'block';
+      currentNoteId = null;
+    }
+
+    // 保存笔记
+    function saveNote() {
+      if (currentNoteId) {
+        // 编辑现有笔记
+        const note = notesData.find(item => item.id === currentNoteId);
+        note.content = noteInputEl.value;
+      } else {
+        // 保存新增笔记
+        if (noteInputEl.value.trim() === '') return;
+        const now = new Date();
+        const time = now.getFullYear() + '-' + 
+                    String(now.getMonth()+1).padStart(2,'0') + '-' + 
+                    String(now.getDate()).padStart(2,'0') + ' ' + 
+                    String(now.getHours()).padStart(2,'0') + ':' + 
+                    String(now.getMinutes()).padStart(2,'0');
+        notesData.unshift({
+          id: Date.now(),
+          time: time,
+          content: noteInputEl.value
+        });
+      }
+      renderNotesList();
+      backToList();
+    }
+
+    // 新增笔记
+    function addNewNote() {
+      currentNoteId = null;
+      noteInputEl.value = '';
+      notesListEl.style.display = 'none';
+      noteEditorEl.style.display = 'flex';
+    }
+
+    // 初始化
+    renderNotesList();
+  </script>
+</body>
+</html>

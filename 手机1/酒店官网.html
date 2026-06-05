@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ROOM酒店 - 手机版官网</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    /* 手机模拟框架基础样式 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* 手机框架样式 */
+    .phone-mock {
+      width: 375px;
+      height: 700px;
+      background: #fadadd;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 8px #f8c8d0;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 40px;
+      background: #0F0B18;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 状态栏 */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 24px 6px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: #a65e6f;
+      background: #0F0B18;
+      z-index: 100;
+      border-bottom: 1px solid rgba(138, 107, 190, 0.2);
+    }
+
+    /* 官网内容容器 */
+    .hotel-container {
+      flex: 1;
+      overflow-y: auto;
+      background: linear-gradient(135deg, #0F0B18 0%, #2A1B3D 50%, #0F0B18 100%);
+      color: #e0e0e0;
+      padding-bottom: 60px; /* 为系统导航栏留出空间 */
+    }
+
+    /* ========== 官网核心样式（适配手机） ========== */
+    :root {
+      --primary: #2A1B3D;
+      --secondary: #D4AF37;
+      --accent: #8A6BBE;
+      --dark: #0F0B18;
+      --warning: #ff4444;
+    }
+
+    /* 容器 - 适配手机宽度 */
+    .container {
+      width: 100%;
+      padding: 0 15px;
+    }
+
+    /* 标题样式 - 适配手机 */
+    h1, h2, h3 {
+      font-weight: 600;
+      color: white;
+    }
+    
+    h1 {
+      font-size: clamp(1.5rem, 5vw, 2.2rem);
+      margin-bottom: 15px;
+    }
+    
+    h2 {
+      font-size: clamp(1.2rem, 4vw, 1.8rem);
+      margin-bottom: 20px;
+    }
+    
+    h3 {
+      font-size: 1.1rem;
+      margin-bottom: 12px;
+    }
+
+    h4 {
+      font-size: 1rem;
+      color: white;
+    }
+    
+    /* 段落样式 */
+    p {
+      margin-bottom: 12px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    
+    /* 链接样式 */
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+    
+    /* 按钮样式 - 适配手机 */
+    .btn {
+      display: inline-block;
+      background-color: var(--accent);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: center;
+      transition: background-color 0.3s;
+      width: 100%;
+    }
+    
+    .btn:hover {
+      background-color: #7a5bac;
+    }
+    
+    .btn-secondary {
+      background-color: transparent;
+      border: 1px solid var(--accent);
+    }
+    
+    /* 加载动画 */
+    #loader {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--dark);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    /* 导航栏 - 适配手机 */
+    header {
+      position: sticky;
+      top: 0;
+      left: 0;
+      right: 0;
+      background-color: rgba(15, 11, 24, 0.95);
+      z-index: 90;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(138, 107, 190, 0.2);
+      position: relative; /* 新增：作为移动端菜单的定位父级 */
+    }
+    
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .logo {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: white;
+    }
+    
+    .logo span {
+      color: var(--accent);
+    }
+    
+    .nav-links {
+      display: none;
+    }
+    
+    .menu-toggle {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    
+    /* 修改：移动端菜单改为绝对定位（适配手机框） */
+    .mobile-menu {
+      position: absolute; /* 原fixed改为absolute */
+      top: 100%; /* 紧贴导航栏底部 */
+      left: 0;
+      right: 0;
+      background-color: var(--dark);
+      z-index: 99; /* 提升层级确保在手机框内显示 */
+      padding: 15px;
+      display: none;
+      border-bottom: 1px solid rgba(138, 107, 190, 0.2);
+      max-height: 500px; /* 限制最大高度，避免超出手机框 */
+      overflow-y: auto; /* 内容过多时可滚动 */
+    }
+    
+    .mobile-menu.active {
+      display: block;
+    }
+    
+    .mobile-menu a,
+    .mobile-menu button {
+      display: block;
+      width: 100%;
+      padding: 10px 0;
+      color: #e0e0e0;
+      text-align: left;
+      background: none;
+      border: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    
+    /* 英雄区域 - 适配手机 */
+    .hero {
+      min-height: 300px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 20px 0;
+    }
+    
+    .hero-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-image: url('酒店.jpg');
+      background-size: cover;
+      background-position: center;
+      z-index: 1;
+    }
+    
+    .hero-bg-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.6), rgba(0,0,0,0.8));
+      z-index: 2;
+    }
+    
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      padding: 0 15px;
+      width: 100%;
+    }
+    
+    .hero-title {
+      font-size: clamp(1.5rem, 5vw, 2.2rem);
+      margin-bottom: 15px;
+    }
+    
+    .hero-subtitle {
+      font-size: clamp(0.9rem, 3vw, 1rem);
+      margin-bottom: 20px;
+      color: #ccc;
+    }
+    
+    /* 部分样式 - 适配手机 */
+    .section {
+      padding: 30px 0;
+    }
+    
+    .section-title {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    
+    /* 卡片样式 - 适配手机 */
+    .card {
+      background-color: rgba(42, 27, 61, 0.6);
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 15px;
+      border: 1px solid rgba(138, 107, 190, 0.2);
+    }
+    
+    /* 网格系统 - 手机默认单列 */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+    }
+    
+    /* 房间卡片 - 适配手机 */
+    .room-card {
+      overflow: hidden;
+    }
+    
+    .room-card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+    
+    .room-price {
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    
+    /* 设施图标 - 适配手机 */
+    .facility-icon {
+      width: 50px;
+      height: 50px;
+      background-color: rgba(138, 107, 190, 0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+      font-size: 1.2rem;
+      color: var(--accent);
+    }
+    
+    /* 表单样式 - 适配手机 */
+    input, select, textarea {
+      width: 100%;
+      padding: 10px;
+      background-color: rgba(42, 27, 61, 0.4);
+      border: 1px solid rgba(138, 107, 190, 0.3);
+      border-radius: 4px;
+      color: white;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+    
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    
+    .form-group {
+      margin-bottom: 15px;
+    }
+    
+    /* 模态窗口 - 适配手机 */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.8);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+    }
+    
+    .modal.active {
+      display: flex;
+    }
+    
+    .modal-content {
+      background-color: var(--primary);
+      border-radius: 8px;
+      padding: 20px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      border: 1px solid rgba(138, 107, 190, 0.2);
+      position: relative;
+    }
+    
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: none;
+      border: none;
+      color: #ccc;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    
+    /* 页脚 - 适配手机 */
+    footer {
+      background-color: var(--dark);
+      padding: 20px 0 15px;
+      text-align: center;
+      border-top: 1px solid rgba(138, 107, 190, 0.2);
+    }
+    
+    .social-links {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 15px 0;
+    }
+    
+    .social-links a {
+      color: #ccc;
+      font-size: 1rem;
+    }
+    
+    .qrcode {
+      width: 100px;
+      height: 100px;
+      margin: 15px auto;
+      background-color: white;
+      border-radius: 4px;
+      padding: 8px;
+    }
+    
+    .qrcode img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+    
+    /* 简单动画 */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .fade-in {
+      animation: fadeIn 0.5s ease;
+    }
+    
+    .slide-up {
+      animation: slideUp 0.5s ease;
+    }
+    
+    /* 像素猫样式 - 适配手机 */
+    .pixel-cat {
+      position: fixed;
+      bottom: 80px;
+      right: 15px;
+      width: 40px;
+      height: 40px;
+      z-index: 50;
+      cursor: pointer;
+      background-color: rgba(0, 0, 0, 0.7);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    /* 文字效果 */
+    .accent-text {
+      color: var(--accent);
+    }
+    
+    .text-center {
+      text-align: center;
+    }
+    
+    .text-glow {
+      text-shadow: 0 0 8px rgba(138, 107, 190, 0.5);
+    }
+    
+    /* 边距和填充工具类 */
+    .mb-10 { margin-bottom: 10px; }
+    .mb-20 { margin-bottom: 20px; }
+    .mb-30 { margin-bottom: 30px; }
+    .mt-20 { margin-top: 20px; }
+    .mt-30 { margin-top: 30px; }
+    
+    .p-20 { padding: 20px; }
+    
+    /* 隐藏类 */
+    .hidden {
+      display: none !important;
+    }
+    
+    /* 滚动条样式 */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    ::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+    }
+    
+    ::-webkit-scrollbar-thumb {
+      background: var(--accent);
+      border-radius: 4px;
+    }
+    
+    /* 搜索框 - 适配手机 */
+    .search-box {
+      position: relative;
+      margin-bottom: 15px;
+    }
+    
+    .search-input {
+      width: 100%;
+      padding: 10px 35px 10px 12px;
+      font-size: 14px;
+    }
+    
+    .search-icon {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--accent);
+      font-size: 14px;
+    }
+    
+    /* 预订按钮区域 */
+    .booking-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    
+    /* 搜索区域 */
+    .search-container {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    
+    /* 意见反馈和留言板按钮 */
+    .nav-button {
+      background: none;
+      border: none;
+      color: #ccc;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 0;
+    }
+    
+    .nav-button:hover {
+      color: var(--accent);
+    }
+
+    /* ========== 手机系统级底部导航栏 ========== */
+    .system-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      background: #fff;
+      padding: 0 40px;
+      border-top: 1px solid #ffd9e2;
+      z-index: 100;
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+    }
+
+    .system-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a65e6f;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .system-nav-btn:hover {
+      background: #ffeef2;
+    }
+
+    .system-nav-btn:active {
+      background: #ffe2ea;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="phone-mock">
+    <div class="screen">
+      <!-- 手机状态栏 -->
+      <div class="status-bar">
+        <span class="status-left"><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i></span>
+        <span class="status-time" id="liveTime">9:41</span>
+        <span class="status-right"><i class="fas fa-battery-full"></i></span>
+      </div>
+
+      <!-- 官网内容容器 -->
+      <div class="hotel-container">
+        <!-- 加载动画 -->
+        <div id="loader" class="fade-in">
+          <div class="text-center">
+            <div class="pixel-cat" style="margin: 0 auto 15px;">
+              <!-- 简单的像素猫SVG -->
+              <svg width="28" height="28" viewBox="0 0 32 32">
+                <rect x="8" y="8" width="16" height="16" fill="#000"/>
+                <circle cx="13" cy="14" r="2" fill="#8A6BBE"/>
+                <circle cx="19" cy="14" r="2" fill="#8A6BBE"/>
+                <line x1="12" y1="22" x2="20" y2="22" stroke="#000" stroke-width="2"/>
+              </svg>
+            </div>
+            <p class="accent-text">加载中...</p>
+          </div>
+        </div>
+
+        <!-- 顶部导航 -->
+        <header>
+          <div class="container navbar">
+            <div class="logo">R∞M<span>酒店</span></div>
+            
+            <nav class="nav-links">
+              <a href="#home">首页</a>
+              <a href="#introduction">酒店介绍</a>
+              <a href="#rooms">客房</a>
+              <a href="#facilities">设施</a>
+              <a href="#notice">入住须知</a>
+              <button class="nav-button" onclick="openModal('feedback-modal')">意见反馈</button>
+              <button class="nav-button" onclick="openModal('message-board-modal')">留言板</button>
+              
+              <div class="search-container">
+                <div class="search-box">
+                  <input type="text" class="search-input" placeholder="搜索..." id="search-input">
+                  <div class="search-icon">🔍</div>
+                </div>
+                <button class="btn" onclick="openModal('booking-modal')">立即预订</button>
+                <!-- 修改：登录按钮点击无反应 -->
+                <button class="btn btn-secondary" onclick="return false;">登录</button>
+              </div>
+            </nav>
+            
+            <button class="menu-toggle" id="menu-toggle">☰</button>
+          </div>
+          
+          <!-- 移动端菜单 -->
+          <div class="mobile-menu" id="mobile-menu">
+            <a href="#home" onclick="closeMobileMenu()">首页</a>
+            <a href="#introduction" onclick="closeMobileMenu()">酒店介绍</a>
+            <a href="#rooms" onclick="closeMobileMenu()">客房</a>
+            <a href="#facilities" onclick="closeMobileMenu()">设施</a>
+            <a href="#notice" onclick="closeMobileMenu()">入住须知</a>
+            <button class="nav-button" onclick="openModal('feedback-modal'); closeMobileMenu()">意见反馈</button>
+            <button class="nav-button" onclick="openModal('message-board-modal'); closeMobileMenu()">留言板</button>
+            
+            <div class="search-box" style="margin: 15px 0;">
+              <input type="text" class="search-input" placeholder="搜索..." id="mobile-search-input">
+              <div class="search-icon">🔍</div>
+            </div>
+            
+            <button class="btn" onclick="openModal('booking-modal'); closeMobileMenu()" style="width: 100%; margin-bottom: 8px;">立即预订</button>
+            <!-- 修改：移动端登录按钮点击无反应 -->
+            <button class="btn btn-secondary" onclick="closeMobileMenu(); return false;" style="width: 100%;">登录</button>
+          </div>
+        </header>
+
+        <!-- 英雄区域 -->
+        <section id="home" class="hero">
+          <div class="hero-bg"></div>
+          <div class="hero-bg-overlay"></div>
+          <div class="container hero-content">
+            <h1 class="hero-title text-glow">欢迎来到 <span class="accent-text">R∞M</span> 酒店</h1>
+            <p class="hero-subtitle">一座隐匿于城市角落的独特空间，等待着善于观察的你</p>
+            <button class="btn" onclick="openModal('booking-modal')" style="padding: 12px 30px; font-size: 1rem;">立即预订</button>
+            
+            <!-- 快速预订表单 -->
+            <div class="card mt-30">
+              <div class="grid">
+                <div class="form-group">
+                  <label>入住日期</label>
+                  <input type="date">
+                </div>
+                <div class="form-group">
+                  <label>退房日期</label>
+                  <input type="date">
+                </div>
+                <div class="form-group">
+                  <label>房型</label>
+                  <select>
+                    <option>所有房型</option>
+                    <option>标准客房</option>
+                    <option>豪华客房</option>
+                    <option>主题套房</option>
+                    <option>总统套房</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>人数</label>
+                  <select>
+                    <option>1 成人</option>
+                    <option>2 成人</option>
+                    <option>2 成人, 1 儿童</option>
+                    <option>2 成人, 2 儿童</option>
+                  </select>
+                </div>
+              </div>
+              <button class="btn" onclick="checkAvailability()">查询空房</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 酒店介绍 -->
+        <section id="introduction" class="section">
+          <div class="container">
+            <div class="section-title">
+              <h2>酒店介绍</h2>
+              <p class="accent-text">R∞M酒店，为您提供非凡的住宿体验</p>
+              <p>一座融合现代前卫与静谧疏离的独特空间</p>
+            </div>
+            
+            <div class="grid">
+              <div class="card">
+                <h3><span class="accent-text">📍</span> 地理位置</h3>
+                <p>R市荔湾区瑞奇马路1102号</p>
+              </div>
+              
+              <div class="card">
+                <h3><span class="accent-text">📅</span> 开业时间</h3>
+                <p>酒店于1725年6月26日开始试营业，1725年11月12日上午11:02正式开始营业。</p>
+              </div>
+              
+              <div class="card">
+                <h3><span class="accent-text">🏢</span> 酒店规模</h3>
+                <p>占地面积：12,000平方米<br>
+                楼层：地上50层，地下3层<br>
+                客房数量：1102间精心设计的客房和套房</p>
+              </div>
+              
+              <div class="card">
+                <h3><span class="accent-text">🚇</span> 交通设施</h3>
+                <p>• 距离地铁站步行仅5分钟<br>
+                • 距离机场30分钟车程<br>
+                • 提供免费停车场<br>
+                • 可预约专车接送服务</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 房间类型 -->
+        <section id="rooms" class="section" style="background-color: rgba(15, 11, 24, 0.5);">
+          <div class="container">
+            <div class="section-title">
+              <h2>独特的客房体验</h2>
+              <p>R∞M酒店的每一间客房都是精心设计的独特空间，融合现代舒适与神秘氛围，为每位客人提供个性化的住宿体验。</p>
+            </div>
+            
+            <div class="grid">
+              <!-- 标准客房 -->
+              <div class="card room-card">
+                <img src="标准客房.jpg" alt="标准客房" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9IiMyYTFiM2QiPjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmaWxsPSIjOGI2YmNlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7lm77niYflj6/niLHlkZg8L3RleHQ+PC9zdmc+'">
+                <h3>标准客房</h3>
+                <p>舒适简约的设计，配备现代化设施，适合独自旅行或商务出行。</p>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
+                  <span class="room-price">¥680/晚</span>
+                  <button class="btn" onclick="openModal('booking-modal')" style="width: auto; padding: 6px 12px;">立即预订</button>
+                </div>
+              </div>
+              
+              <!-- 豪华客房 -->
+              <div class="card room-card">
+                <img src="豪华客房.jpg" alt="豪华客房" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9IiMyYTFiM2QiPjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmaWxsPSIjOGI2YmNlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7pobblrp7lh6/lj6/niLHlkZg8L3RleHQ+PC9zdmc+'">
+                <h3>豪华客房</h3>
+                <p>宽敞空间，高品质家具，提供更舒适的居住体验和优质服务。</p>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
+                  <span class="room-price">¥980/晚</span>
+                  <button class="btn" onclick="openModal('booking-modal')" style="width: auto; padding: 6px 12px;">立即预订</button>
+                </div>
+              </div>
+              
+              <!-- 主题套房 -->
+              <div class="card room-card">
+                <img src="主题套房.jpg" alt="主题套房" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9IiMyYTFiM2QiPjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmaWxsPSIjOGI2YmNlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7pgLzovpHlpKnmsJTlkZg8L3RleHQ+PC9zdmc+'">
+                <h3>主题套房</h3>
+                <p>独特设计的主题房间，每间都有不同的故事和氛围，带来非凡体验。</p>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
+                  <span class="room-price">¥1280/晚</span>
+                  <button class="btn" onclick="openModal('booking-modal')" style="width: auto; padding: 6px 12px;">立即预订</button>
+                </div>
+              </div>
+              
+              <!-- 总统套房 -->
+              <div class="card room-card">
+                <img src="总统套房.jpg" alt="总统套房" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDMwMCAyMDAiIGZpbGw9IiMyYTFiM2QiPjxyZWN0IHdpZHRoPSIzMDAiIGhlaWdodD0iMjAwIi8+PHRleHQgeD0iNTAlIiB5PSI1MCUiIGZvbnQtZmFtaWx5PSJzYW5zLXNlcmlmIiBmb250LXNpemU9IjE2IiBmaWxsPSIjOGI2YmNlIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj7pppbmrKHlpKnmsJTlkZg8L3RleHQ+PC9zdmc+'">
+                <h3>总统套房</h3>
+                <p>极致奢华的空间，配备私人管家服务，提供无与伦比的尊贵体验。</p>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px;">
+                  <span class="room-price">¥2580/晚</span>
+                  <button class="btn" onclick="openModal('booking-modal')" style="width: auto; padding: 6px 12px;">立即预订</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 酒店设施 -->
+        <section id="facilities" class="section">
+          <div class="container">
+            <div class="section-title">
+              <h2>酒店设施</h2>
+              <p>R∞M酒店提供一系列高品质设施，旨在为客人创造舒适、便捷且独特的住宿体验。</p>
+            </div>
+            
+            <div class="grid">
+              <div class="card text-center">
+                <div class="facility-icon">🍽️</div>
+                <h3>餐厅与酒吧</h3>
+                <p>提供精致美食与特色饮品，在优雅环境中享受独特用餐体验。</p>
+              </div>
+              
+              <div class="card text-center">
+                <div class="facility-icon">💆</div>
+                <h3>水疗中心</h3>
+                <p>专业理疗师提供放松身心的水疗服务，缓解旅途疲劳。</p>
+              </div>
+              
+              <div class="card text-center">
+                <div class="facility-icon">📶</div>
+                <h3>高速网络</h3>
+                <p>全酒店覆盖高速Wi-Fi，确保您随时保持连接。</p>
+              </div>
+              
+              <div class="card text-center">
+                <div class="facility-icon">🚗</div>
+                <h3>停车场</h3>
+                <p>提供安全便捷的室内停车场，为自驾旅客提供便利。</p>
+              </div>
+              
+              <div class="card text-center">
+                <div class="facility-icon">🏊</div>
+                <h3>恒温泳池</h3>
+                <p>全年恒温室内泳池，让您在旅途中也能享受游泳乐趣。</p>
+              </div>
+              
+              <div class="card text-center">
+                <div class="facility-icon">💼</div>
+                <h3>商务中心</h3>
+                <p>配备先进设备的商务中心，满足商务旅客的各种需求。</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 入住须知 -->
+        <section id="notice" class="section" style="background-color: rgba(15, 11, 24, 0.5);">
+          <div class="container">
+            <div class="section-title">
+              <h2>入住须知</h2>
+              <p>为了确保您在R∞M酒店度过愉快舒适的时光，请仔细阅读以下入住须知。</p>
+            </div>
+            
+            <div class="card">
+              <div style="margin-bottom: 20px;">
+                <h3>📅 入住与退房时间</h3>
+                <ul style="padding-left: 20px; margin-top: 8px; font-size: 14px;">
+                  <li>入住时间：下午14:00以后</li>
+                  <li>退房时间：中午12:00以前</li>
+                  <li>如需提前入住或延迟退房，请提前联系前台</li>
+                </ul>
+              </div>
+              
+              <div style="margin-bottom: 20px;">
+                <h3>💳 预订与付款</h3>
+                <ul style="padding-left: 20px; margin-top: 8px; font-size: 14px;">
+                  <li>预订需提供有效身份证件</li>
+                  <li>接受信用卡、借记卡及移动支付</li>
+                  <li>可能需要支付押金，退房时退还</li>
+                </ul>
+              </div>
+              
+              <div style="margin-bottom: 20px;">
+                <h3>🚫 禁止事项</h3>
+                <ul style="padding-left: 20px; margin-top: 8px; font-size: 14px;">
+                  <li>禁止在客房内吸烟，违者将收取清洁费</li>
+                  <li>禁止携带宠物入住（导盲犬除外）</li>
+                  <li>禁止在客房内进行违法活动</li>
+                  <li>禁止损坏酒店设施，否则需照价赔偿</li>
+                </ul>
+              </div>
+              
+              <div>
+                <h3>⚠️ 安全提示</h3>
+                <ul style="padding-left: 20px; margin-top: 8px; font-size: 14px;">
+                  <li>请妥善保管个人物品，酒店不承担遗失责任</li>
+                  <li>请勿将贵重物品留在客房内</li>
+                  <li>熟悉紧急出口和消防设备位置</li>
+                  <li>如遇紧急情况，请拨打前台电话或使用紧急呼叫按钮</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer>
+          <div class="container">
+            <div class="logo" style="font-size: 1.5rem; margin-bottom: 8px;">R∞M<span>酒店</span></div>
+            <p style="color: #aaa; margin-bottom: 15px;">探索内心的隐秘空间</p>
+            
+            <div class="social-links">
+              <a href="#">🐦</a>
+              <a href="#">📷</a>
+              <a href="#">✉️</a>
+            </div>
+            
+            <div class="qrcode">
+              <img src="二维码.jpg" alt="二维码" onerror="this.style.display='none'; this.parentNode.innerHTML='<div style=\'display:flex;align-items:center;justify-content:center;height:100%;color:#333;font-size:12px;\'>二维码</div>';">
+            </div>
+            <p style="color: #aaa; margin-top: 8px; font-size: 12px;">扫码关注获取更多服务</p>
+            
+            <p style="color: #666; margin-top: 20px; font-size: 12px;">© 2025 R∞M酒店. 保留所有权利.</p>
+          </div>
+        </footer>
+
+        <!-- 预订模态窗口 -->
+        <div id="booking-modal" class="modal">
+          <div class="modal-content slide-up">
+            <button class="modal-close" onclick="closeModal('booking-modal')">×</button>
+            
+            <h2 class="mb-20">预订您的独特体验</h2>
+            <p class="mb-30">填写以下信息，开始您在R∞M酒店的独特之旅。</p>
+            
+            <form id="booking-form">
+              <div class="grid">
+                <div class="form-group">
+                  <label>入住日期</label>
+                  <input type="date" required>
+                </div>
+                <div class="form-group">
+                  <label>退房日期</label>
+                  <input type="date" required>
+                </div>
+              </div>
+              
+              <div class="grid">
+                <div class="form-group">
+                  <label>房型</label>
+                  <select required>
+                    <option value="">选择房型</option>
+                    <option value="standard">标准客房</option>
+                    <option value="deluxe">豪华客房</option>
+                    <option value="suite">主题套房</option>
+                    <option value="presidential">总统套房</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label>人数</label>
+                  <div class="grid" style="gap: 8px;">
+                    <select>
+                      <option>1 成人</option>
+                      <option>2 成人</option>
+                      <option>3 成人</option>
+                      <option>4 成人</option>
+                    </select>
+                    <select>
+                      <option>0 儿童</option>
+                      <option>1 儿童</option>
+                      <option>2 儿童</option>
+                      <option>3 儿童</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="grid">
+                <div class="form-group">
+                  <label>姓名</label>
+                  <input type="text" placeholder="请输入您的姓名" required>
+                </div>
+                <div class="form-group">
+                  <label>电话</label>
+                  <input type="tel" placeholder="请输入您的电话" required>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label>特殊要求</label>
+                <input type="text" placeholder="如有特殊要求请填写">
+              </div>
+              
+              <button type="submit" class="btn" style="padding: 12px;">提交预订</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 空房查询结果模态窗口 -->
+        <div id="availability-modal" class="modal">
+          <div class="modal-content slide-up">
+            <button class="modal-close" onclick="closeModal('availability-modal')">×</button>
+            
+            <h2 class="mb-20">空房查询结果</h2>
+            <p class="mb-30">以下是当前可预订的房型及剩余数量</p>
+            
+            <div class="card mb-10">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <h3>标准客房</h3>
+                  <p style="color: #aaa; font-size: 12px;">舒适简约，现代化设施</p>
+                </div>
+                <div style="text-align: right;">
+                  <p class="room-price" id="standard-rooms">8</p>
+                  <p style="color: #aaa; font-size: 12px;">剩余房间</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card mb-10">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <h3>豪华客房</h3>
+                  <p style="color: #aaa; font-size: 12px;">宽敞空间，高品质家具</p>
+                </div>
+                <div style="text-align: right;">
+                  <p class="room-price" id="deluxe-rooms">5</p>
+                  <p style="color: #aaa; font-size: 12px;">剩余房间</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card mb-10">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <h3>主题套房</h3>
+                  <p style="color: #aaa; font-size: 12px;">独特设计，非凡体验</p>
+                </div>
+                <div style="text-align: right;">
+                  <p class="room-price" id="suite-rooms">3</p>
+                  <p style="color: #aaa; font-size: 12px;">剩余房间</p>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card mb-20">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <h3>总统套房</h3>
+                  <p style="color: #aaa; font-size: 12px;">极致奢华，私人管家</p>
+                </div>
+                <div style="text-align: right;">
+                  <p class="room-price" id="presidential-rooms">1</p>
+                  <p style="color: #aaa; font-size: 12px;">剩余房间</p>
+                </div>
+              </div>
+            </div>
+            
+            <p style="color: #aaa; font-size: 12px; text-align: center; margin-bottom: 15px;">房间数量实时更新，建议您尽快完成预订</p>
+            <button class="btn" onclick="closeModal('availability-modal'); openModal('booking-modal')">立即预订</button>
+          </div>
+        </div>
+
+        <!-- 意见反馈模态窗口 -->
+        <div id="feedback-modal" class="modal">
+          <div class="modal-content slide-up">
+            <button class="modal-close" onclick="closeModal('feedback-modal')">×</button>
+            
+            <h2 class="mb-20">意见反馈</h2>
+            <p class="mb-30">您的意见对我们非常重要，帮助我们不断提升服务质量。</p>
+            
+            <form id="feedback-form">
+              <div class="grid">
+                <div class="form-group">
+                  <label>姓名</label>
+                  <input type="text" placeholder="请输入您的姓名" required>
+                </div>
+                <div class="form-group">
+                  <label>电话</label>
+                  <input type="tel" placeholder="请输入您的电话" required>
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label>反馈类型</label>
+                <select required>
+                  <option value="">请选择反馈类型</option>
+                  <option value="service">服务质量</option>
+                  <option value="facility">设施设备</option>
+                  <option value="cleanliness">卫生状况</option>
+                  <option value="suggestion">改进建议</option>
+                  <option value="complaint">投诉</option>
+                  <option value="other">其他</option>
+                </select>
+              </div>
+              
+              <div class="form-group">
+                <label>反馈内容</label>
+                <textarea rows="4" placeholder="请详细描述您的意见或建议" required></textarea>
+              </div>
+              
+              <button type="submit" class="btn" style="padding: 12px;">提交反馈</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 留言板模态窗口 -->
+        <div id="message-board-modal" class="modal">
+          <div class="modal-content slide-up">
+            <button class="modal-close" onclick="closeModal('message-board-modal')">×</button>
+            
+            <h2 class="mb-20">留言板</h2>
+            <p class="mb-30">听听其他客人在R∞M酒店的体验和故事。</p>
+            
+            <div style="max-height: 300px; overflow-y: auto; margin-bottom: 20px;">
+              <div class="card mb-10">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                  <h4>张先生</h4>
+                  <span style="color: #aaa; font-size: 12px;">2025年11月15日入住</span>
+                </div>
+                <p style="font-size: 13px;">非常独特的住宿体验！房间设计很有创意，每个细节都经过精心设计。特别喜欢301号主题套房，感觉像是进入了一个完全不同的世界。服务人员非常专业且友好，一定会再次光顾！</p>
+                <div style="color: var(--accent); margin-top: 8px; font-size: 14px;">★★★★★</div>
+              </div>
+              
+              <div class="card mb-10">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                  <h4>李女士</h4>
+                  <span style="color: #aaa; font-size: 12px;">2025年11月10日入住</span>
+                </div>
+                <p style="font-size: 13px;">酒店位置很隐蔽，但内部环境非常舒适。特别喜欢他们的水疗中心，理疗师手法专业，让我完全放松下来。早餐种类丰富，味道也很棒。唯一的小缺点是房间内灯光调节有点复杂。</p>
+                <div style="color: var(--accent); margin-top: 8px; font-size: 14px;">★★★★☆</div>
+              </div>
+              
+              <div class="card mb-10">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                  <h4>李先生</h4>
+                  <span style="color: #aaa; font-size: 12px;">2025年11月12日入住</span>
+                </div>
+                <p style="font-size: 13px;">我必须说，ROOM酒店是我待过的最能激发创造力的地方。在这里，时间仿佛失去了意义，我的世界里只剩下我的作品和我的梦想。我曾一度陷入瓶颈，感觉自己的思维被困在一个狭小的房间里，每天都在重复绝望的劳动。但在291号房，我找到了解决之道。这里的服务恰到好处，总在我最需要的时候送上咖啡，又在我需要沉浸时给予绝对的安静。我在这里完成了《DAYDREAMS》最核心的架构，解决了一个困扰我数月的逻辑死循环。我感觉自己和游戏里的主角一起，经历了一场从绝望到重生的挣扎，并最终找到了那个属于我们自己的‘出口’。感谢ROOM酒店。这不仅仅是一次住宿，更是一场修行。我的白日梦，在这里，成为了现实。强烈推荐给所有正在与自己战斗的创作者们。</p>
+                <div style="color: var(--accent); margin-top: 8px; font-size: 14px;">★★★★★</div>
+              </div>
+              
+              <div class="card mb-10">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                  <h4>陈小姐</h4>
+                  <span style="color: #aaa; font-size: 12px;">2025年10月28日入住</span>
+                </div>
+                <p style="font-size: 13px;">庆祝纪念日选择了总统套房，体验非常棒！房间设计奢华且舒适，管家服务无微不至。特别感谢酒店为我们准备的惊喜蛋糕和玫瑰花，让这个特殊的日子更加难忘。</p>
+                <div style="color: var(--accent); margin-top: 8px; font-size: 14px;">★★★★☆</div>
+              </div>
+              
+              <div class="card">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
+                  <h4>赵小姐</h4>
+                  <span style="color: #aaa; font-size: 12px;">2025年11月16日入住</span>
+                </div>
+                <p style="font-size: 13px;">这是我人生中最美好的一周。感谢314号房的舞蹈室，让我重新找到了对舞蹈的热爱。那个空间仿佛有魔力，让我感觉自己又回到了巅峰时期。房间里的巧克力很特别，甜得恰到好处。唯一遗憾的是退房时间到了，真希望能住得更久一些。五星好评！</p>
+                <div style="color: var(--accent); margin-top: 8px; font-size: 14px;">★★★★★</div>
+              </div>
+            </div>
+            
+            <h3 class="mb-20">分享您的体验</h3>
+            <form id="message-form">
+              <div class="grid">
+                <div class="form-group">
+                  <label>姓名</label>
+                  <input type="text" placeholder="请输入您的姓名">
+                </div>
+                <div class="form-group">
+                  <label>入住日期</label>
+                  <input type="date">
+                </div>
+              </div>
+              
+              <div class="form-group">
+                <label>留言内容</label>
+                <textarea rows="3" placeholder="请分享您的入住体验..."></textarea>
+              </div>
+              
+              <button type="submit" class="btn" style="padding: 12px;">提交留言</button>
+            </form>
+          </div>
+        </div>
+
+        <!-- 像素猫装饰 -->
+        <div class="pixel-cat" id="cat" onclick="catClick()">
+          <svg width="20" height="20" viewBox="0 0 32 32">
+            <rect x="8" y="8" width="16" height="16" fill="#000"/>
+            <circle cx="13" cy="14" r="2" fill="#8A6BBE"/>
+            <circle cx="19" cy="14" r="2" fill="#8A6BBE"/>
+            <line x1="12" y1="22" x2="20" y2="22" stroke="#000" stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 手机系统级底部导航栏 -->
+      <div class="system-nav">
+        <div class="system-nav-btn" onclick="window.location.href='1浏览器.html'">
+          <i class="fas fa-arrow-left"></i>
+        </div>
+        <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+          <i class="fas fa-home"></i>
+        </div>
+        <div class="system-nav-btn" onclick="return false">
+          <i class="fas fa-th"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 内联JavaScript -->
+  <script>
+    // 实时时间更新
+    function updateTime() {
+      const now = new Date();
+      let hours = now.getHours();
+      let minutes = now.getMinutes();
+      hours = hours < 10 ? '0' + hours : hours;
+      minutes = minutes < 10 ? '0' + minutes : minutes;
+      const timeStr = `${hours}:${minutes}`;
+      document.getElementById('liveTime').innerText = timeStr;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // 页面加载
+    document.addEventListener('DOMContentLoaded', function() {
+      // 隐藏加载动画
+      setTimeout(function() {
+        document.getElementById('loader').style.display = 'none';
+      }, 1000);
+      
+      // 导航栏滚动效果
+      window.addEventListener('scroll', function() {
+        const header = document.querySelector('header');
+        if (window.scrollY > 30) {
+          header.style.backgroundColor = 'rgba(15, 11, 24, 0.98)';
+          header.style.padding = '8px 0';
+        } else {
+          header.style.backgroundColor = 'rgba(15, 11, 24, 0.95)';
+          header.style.padding = '10px 0';
+        }
+      });
+      
+      // 移动菜单切换
+      const menuToggle = document.getElementById('menu-toggle');
+      const mobileMenu = document.getElementById('mobile-menu');
+      
+      menuToggle.addEventListener('click', function() {
+        mobileMenu.classList.toggle('active');
+        menuToggle.textContent = mobileMenu.classList.contains('active') ? '✕' : '☰';
+      });
+      
+      // 平滑滚动
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+          e.preventDefault();
+          const targetId = this.getAttribute('href');
+          const targetElement = document.querySelector(targetId);
+          
+          if (targetElement) {
+            window.scrollTo({
+              top: targetElement.offsetTop - 60,
+              behavior: 'smooth'
+            });
+          }
+        });
+      });
+      
+      // 预订表单提交
+      const bookingForm = document.getElementById('booking-form');
+      if (bookingForm) {
+        bookingForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          alert('预订信息已提交！我们将尽快与您联系。');
+          closeModal('booking-modal');
+        });
+      }
+      
+      // 反馈表单提交
+      const feedbackForm = document.getElementById('feedback-form');
+      if (feedbackForm) {
+        feedbackForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          alert('感谢您的反馈！我们会认真考虑您的意见。');
+          closeModal('feedback-modal');
+        });
+      }
+      
+      // 留言表单提交
+      const messageForm = document.getElementById('message-form');
+      if (messageForm) {
+        messageForm.addEventListener('submit', function(e) {
+          e.preventDefault();
+          alert('留言已提交！感谢您分享入住体验。');
+          closeModal('message-board-modal');
+        });
+      }
+      
+      // 搜索功能 - 修改：输入任意内容都跳转到指定网址
+      const searchInput = document.getElementById('search-input');
+      const mobileSearchInput = document.getElementById('mobile-search-input');
+      
+      function handleSearch(value) {
+        if (value.trim() !== '') {
+          window.open('https://wszx328.github.io/room/', '_blank'); // 固定跳转网址
+        }
+      }
+      
+      if (searchInput) {
+        searchInput.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            handleSearch(this.value.trim());
+            this.value = '';
+          }
+        });
+      }
+      
+      if (mobileSearchInput) {
+        mobileSearchInput.addEventListener('keydown', function(e) {
+          if (e.key === 'Enter') {
+            handleSearch(this.value.trim());
+            this.value = '';
+            closeMobileMenu();
+          }
+        });
+      }
+      
+      // 设置日期输入的最小值为今天
+      const today = new Date().toISOString().split('T')[0];
+      document.querySelectorAll('input[type="date"]').forEach(input => {
+        input.min = today;
+      });
+    });
+    
+    // 模态窗口函数
+    function openModal(modalId) {
+      document.getElementById(modalId).classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+    
+    function closeModal(modalId) {
+      document.getElementById(modalId).classList.remove('active');
+      document.body.style.overflow = 'auto';
+    }
+    
+    // 关闭移动菜单
+    function closeMobileMenu() {
+      const mobileMenu = document.getElementById('mobile-menu');
+      const menuToggle = document.getElementById('menu-toggle');
+      mobileMenu.classList.remove('active');
+      menuToggle.textContent = '☰';
+    }
+    
+    // 查询空房
+    function checkAvailability() {
+      // 随机生成房间数量
+      const standardRooms = Math.floor(Math.random() * 5) + 6;
+      const deluxeRooms = Math.floor(Math.random() * 4) + 3;
+      const suiteRooms = Math.floor(Math.random() * 3) + 1;
+      const presidentialRooms = Math.floor(Math.random() * 2);
+      
+      // 更新显示的房间数量
+      document.getElementById('standard-rooms').textContent = standardRooms;
+      document.getElementById('deluxe-rooms').textContent = deluxeRooms;
+      document.getElementById('suite-rooms').textContent = suiteRooms;
+      document.getElementById('presidential-rooms').textContent = presidentialRooms;
+      
+      openModal('availability-modal');
+    }
+    
+    // 像素猫点击效果
+    function catClick() {
+      const cat = document.getElementById('cat');
+      const originalHTML = cat.innerHTML;
+      
+      // 眼睛变红
+      cat.innerHTML = cat.innerHTML.replace(/#8A6BBE/g, '#ff4444');
+      
+      // 创建警告元素
+      const alertDiv = document.createElement('div');
+      alertDiv.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.95);
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        color: #ff4444;
+        font-size: 1.2rem;
+        font-weight: bold;
+        text-align: center;
+        padding: 15px;
+      `;
+      alertDiv.innerHTML = '<p style="margin-bottom: 15px;">警告：观察者已被观察</p><p style="color: #8A6BBE; font-size: 0.9rem;">—— 管理员 RIki</p>';
+      
+      document.body.appendChild(alertDiv);
+      
+      // 2秒后移除
+      setTimeout(function() {
+        document.body.removeChild(alertDiv);
+        cat.innerHTML = originalHTML;
+      }, 2000);
+    }
+  </script>
+</body>
+</html>

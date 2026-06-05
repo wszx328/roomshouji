@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>音乐 </title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000; /* 手机外黑色 保持不变 */
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* ========== 手机框架（完全保留） ========== */
+    .phone-mock {
+      width: 375px;
+      height: 700px;
+      background: #fadadd;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 8px #f8c8d0;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 40px;
+      background: #F8F5FF; /* 浅紫白色 主背景 */
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ========== 状态栏（适配浅紫配色） ========== */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+      font-size: 14px;
+      color: #333;
+      background: #F8F5FF;
+      z-index: 10;
+    }
+
+    /* ========== 通用顶部导航栏 ========== */
+    .music-header {
+      height: 50px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      background: #FFFFFF; /* 白色导航栏 */
+      border-bottom: 1px solid #EAE2F8; /* 浅紫边框 */
+      z-index: 9;
+    }
+    .header-center {
+      flex: 1;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+      color: #333;
+    }
+    .header-action {
+      font-size: 20px;
+      color: #7E57C2; /* 浅紫色主色 */
+    }
+
+    /* ========== 内容区域 ========== */
+    .music-content {
+      flex: 1;
+      overflow-y: auto;
+      background: #F8F5FF;
+      display: none;
+      scrollbar-width: none;
+    }
+    .music-content::-webkit-scrollbar { display: none; }
+    .music-content.active {
+      display: block;
+    }
+
+    /* -------------------- 1. 音乐首页（全新美化） -------------------- */
+    .music-home {
+      padding: 12px;
+    }
+    /* 轮播Banner 浅紫渐变 */
+    .home-banner {
+      width: 100%;
+      height: 140px;
+      background: linear-gradient(135deg, #7E57C2, #B39DDB);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(126,87,194,0.2);
+    }
+    /* 快捷菜单 */
+    .home-menu {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .menu-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .menu-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1px solid #EAE2F8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #7E57C2;
+    }
+    .menu-text {
+      font-size: 12px;
+      color: #666;
+    }
+    /* 推荐模块 */
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+    .recommend-songs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .song-card {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+    }
+    .card-cover {
+      width: 100%;
+      height: 80px;
+      background: #EAE2F8;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #7E57C2;
+      font-size: 28px;
+    }
+    .card-name {
+      font-size: 14px;
+      color: #333;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .card-singer {
+      font-size: 11px;
+      color: #999;
+      margin-top: 4px;
+    }
+
+    /* -------------------- 2. 歌曲列表（美化） -------------------- */
+    .song-list {
+      background: #F8F5FF;
+    }
+    .song-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid #EAE2F8;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .song-item:hover {
+      background: #F0EBFF;
+    }
+    .song-cover {
+      width: 46px;
+      height: 46px;
+      background: #EAE2F8;
+      border-radius: 8px;
+      margin-right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #7E57C2;
+    }
+    .song-info {
+      flex: 1;
+    }
+    .song-name {
+      font-size: 15px;
+      color: #333;
+      margin-bottom: 4px;
+    }
+    .song-singer {
+      font-size: 12px;
+      color: #999;
+    }
+    .song-play {
+      font-size: 20px;
+      color: #7E57C2;
+    }
+
+    /* -------------------- 3. 播放器页面（全新精致设计） -------------------- */
+    .music-player {
+      background: linear-gradient(160deg, #F8F5FF, #F0EBFF);
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 30px;
+      height: 100%;
+    }
+    .player-back {
+      align-self: flex-start;
+      font-size: 22px;
+      color: #7E57C2;
+      cursor: pointer;
+    }
+    .player-cover {
+      width: 260px;
+      height: 260px;
+      border-radius: 24px;
+      background: #FFFFFF;
+      box-shadow: 0 15px 35px rgba(126,87,194,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .player-cover i {
+      font-size: 100px;
+      color: #7E57C2;
+    }
+    .player-info {
+      text-align: center;
+      width: 100%;
+    }
+    .player-name {
+      font-size: 22px;
+      font-weight: 700;
+      color: #333;
+      margin-bottom: 8px;
+    }
+    .player-singer {
+      font-size: 15px;
+      color: #999;
+    }
+    .player-progress {
+      width: 100%;
+      height: 6px;
+      background: #EAE2F8;
+      border-radius: 3px;
+      position: relative;
+    }
+    .progress-bar {
+      width: 40%;
+      height: 100%;
+      background: #7E57C2;
+      border-radius: 3px;
+    }
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+    }
+    .control-btn {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 1px solid #EAE2F8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: #666;
+    }
+    .control-btn.play {
+      width: 70px;
+      height: 70px;
+      background: #7E57C2;
+      color: #fff;
+      font-size: 32px;
+      box-shadow: 0 8px 20px rgba(126,87,194,0.3);
+    }
+
+    /* -------------------- 4. 我的页面（全新独立设计） -------------------- */
+    .my-music {
+      padding: 12px;
+    }
+    /* 个人信息 */
+    .user-info {
+      display: flex;
+      align-items: center;
+      padding: 16px;
+      background: #FFFFFF;
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+    .user-avatar {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: #EAE2F8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #7E57C2;
+      font-size: 30px;
+      margin-right: 16px;
+    }
+    .user-detail h3 {
+      font-size: 20px;
+      color: #333;
+      margin-bottom: 4px;
+    }
+    .user-detail p {
+      font-size: 13px;
+      color: #999;
+    }
+    /* 我的菜单 ✅ 仅修改此处：恢复一行布局 */
+    .my-menu {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .my-item {
+      flex: 1;
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .my-item i {
+      font-size: 24px;
+      color: #7E57C2;
+      margin-bottom: 8px;
+    }
+    .my-item p {
+      font-size: 12px;
+      color: #666;
+    }
+    /* 我的歌单 */
+    .my-playlist {
+      background: #FFFFFF;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .playlist-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid #EAE2F8;
+    }
+    .playlist-item:last-child { border: none; }
+    .playlist-icon {
+      width: 40px;
+      height: 40px;
+      background: #EAE2F8;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #7E57C2;
+      margin-right: 12px;
+    }
+    .playlist-text {
+      flex: 1;
+      font-size: 15px;
+      color: #333;
+    }
+
+    /* ========== 音乐底部Tab ========== */
+    .music-tabbar {
+      height: 55px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: #FFFFFF;
+      border-top: 1px solid #EAE2F8;
+      z-index: 10;
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 33.33%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .tab-icon {
+      font-size: 24px;
+      color: #888;
+    }
+    .tab-text {
+      font-size: 11px;
+      color: #888;
+    }
+    .tab-item.active .tab-icon,
+    .tab-item.active .tab-text {
+      color: #7E57C2; /* 浅紫选中色 */
+    }
+
+    /* ========== 系统导航栏（完全保留） ========== */
+    .system-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      background: #FFFFFF;
+      padding: 0 40px;
+      border-top: 1px solid #EAE2F8;
+      z-index: 10;
+    }
+    .system-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+<div class="phone-mock">
+<div class="screen">
+  <!-- 状态栏 -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <span><i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+  </div>
+
+  <!-- 顶部导航 -->
+  <!-- 首页头部：已去掉【推荐】文字 -->
+  <div class="music-header" id="header-home">
+    <div class="header-center"></div>
+    <div class="header-action"><i class="fas fa-search"></i></div>
+  </div>
+  <!-- 歌曲列表头部：已改为【音乐列表】 -->
+  <div class="music-header" id="header-list" style="display: none;">
+    <div class="header-center">音乐列表</div>
+  </div>
+  <div class="music-header" id="header-my" style="display: none;">
+    <div class="header-center">我的音乐</div>
+  </div>
+
+  <!-- 内容区域 -->
+  <!-- 1. 首页 -->
+  <div class="music-content active" id="content-home">
+    <div class="music-home">
+      <div class="home-banner">每日推荐</div>
+      <div class="home-menu">
+        <div class="menu-item" onclick="switchTab('list')">
+          <div class="menu-icon"><i class="fas fa-music"></i></div>
+          <div class="menu-text">本地歌曲</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-icon"><i class="fas fa-list"></i></div>
+          <div class="menu-text">歌单</div>
+        </div>
+        <!-- 电台图标已更换为播客图标 -->
+        <div class="menu-item">
+          <div class="menu-icon"><i class="fas fa-podcast"></i></div>
+          <div class="menu-text">电台</div>
+        </div>
+        <div class="menu-item">
+          <div class="menu-icon"><i class="fas fa-heart"></i></div>
+          <div class="menu-text">我喜欢</div>
+        </div>
+      </div>
+      <div class="section-title">为你推荐</div>
+      <div class="recommend-songs">
+        <div class="song-card">
+          <div class="card-cover"><i class="fas fa-music"></i></div>
+          <div class="card-name">热门单曲</div>
+          <div class="card-singer">精选合集</div>
+        </div>
+        <div class="song-card">
+          <div class="card-cover"><i class="fas fa-music"></i></div>
+          <div class="card-name">舒缓纯音乐</div>
+          <div class="card-singer">放松必备</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 歌曲列表 -->
+  <div class="music-content" id="content-list">
+    <div class="song-list" id="songListContainer"></div>
+  </div>
+
+  <!-- 3. 播放器页面 -->
+  <div class="music-content" id="content-player">
+    <div class="music-player">
+      <div class="player-back" onclick="switchTab('list')">
+        <i class="fas fa-chevron-down"></i>
+      </div>
+      <div class="player-cover">
+        <i class="fas fa-music"></i>
+      </div>
+      <div class="player-info">
+        <div class="player-name" id="currentSongName">歌曲1</div>
+        <div class="player-singer" id="currentSongSinger">歌手1</div>
+      </div>
+      <div class="player-progress">
+        <div class="progress-bar"></div>
+      </div>
+      <div class="player-controls">
+        <div class="control-btn"><i class="fas fa-step-backward"></i></div>
+        <div class="control-btn play" id="playBtn" onclick="togglePlay()">
+          <i class="fas fa-play"></i>
+        </div>
+        <div class="control-btn"><i class="fas fa-step-forward"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 我的页面（全新独立） -->
+  <div class="music-content" id="content-my">
+    <div class="my-music">
+      <div class="user-info">
+        <div class="user-avatar"><i class="fas fa-user"></i></div>
+        <div class="user-detail">
+          <h3>音乐爱好者</h3>
+          <p>ID: music_123456</p>
+        </div>
+      </div>
+      <div class="my-menu">
+        <div class="my-item">
+          <i class="fas fa-download"></i>
+          <p>下载</p>
+        </div>
+        <div class="my-item">
+          <i class="fas fa-history"></i>
+          <p>最近播放</p>
+        </div>
+        <div class="my-item">
+          <i class="fas fa-cog"></i>
+          <p>设置</p>
+        </div>
+      </div>
+      <div class="section-title">我的歌单</div>
+      <div class="my-playlist">
+        <div class="playlist-item">
+          <div class="playlist-icon"><i class="fas fa-heart"></i></div>
+          <div class="playlist-text">我喜欢的音乐</div>
+        </div>
+        <div class="playlist-item">
+          <div class="playlist-icon"><i class="fas fa-list"></i></div>
+          <div class="playlist-text">车载音乐</div>
+        </div>
+        <div class="playlist-item">
+          <div class="playlist-icon"><i class="fas fa-music"></i></div>
+          <div class="playlist-text">跑步专用</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 音乐Tab -->
+  <div class="music-tabbar">
+    <div class="tab-item active" onclick="switchTab('home')">
+      <div class="tab-icon"><i class="fas fa-home"></i></div>
+      <div class="tab-text">首页</div>
+    </div>
+    <div class="tab-item" onclick="switchTab('list')">
+      <div class="tab-icon"><i class="fas fa-list-ul"></i></div>
+      <div class="tab-text">歌曲</div>
+    </div>
+    <div class="tab-item" onclick="switchTab('my')">
+      <div class="tab-icon"><i class="fas fa-user"></i></div>
+      <div class="tab-text">我的</div>
+    </div>
+  </div>
+
+  <!-- 系统导航栏（完全保留） -->
+  <div class="system-nav">
+    <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+      <i class="fas fa-arrow-left"></i>
+    </div>
+    <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+      <i class="fas fa-home"></i>
+    </div>
+    <div class="system-nav-btn" onclick="return false">
+      <i class="fas fa-th"></i>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- 隐藏音频播放器 -->
+<audio id="audioPlayer" style="display: none;"></audio>
+
+<script>
+  // 音频播放器
+  const audioPlayer = document.getElementById('audioPlayer');
+  let isPlaying = false;
+
+  // ==============================================
+  // 🔥 在这里自定义你的所有歌曲（想写多少首就写多少首）
+  // ==============================================
+  const songList = [
+    { name: "Viva La Vida", singer: "力丸", file: "音乐/Viva La Vida.mp3" },
+    { name: "DAYDREAMS", singer: "力丸", file: "音乐/DAYDREAMS.mp3" },
+    { name: "Summer Therapy", singer: "力丸", file: "音乐/Summer Therapy.mp3" },
+    { name: "More", singer: "力丸", file: "音乐/More.mp3" },
+    { name: "Sugar", singer: "力丸", file: "音乐/Sugar.mp3" },
+    { name: "Clappin’", singer: "力丸", file: "音乐/Clappin'.mp3" },
+  ];
+
+  // 生成歌曲列表
+  function renderSongList() {
+    const container = document.getElementById('songListContainer');
+    let html = '';
+    for (let i = 0; i < songList.length; i++) {
+      const song = songList[i];
+      html += `
+        <div class="song-item" onclick="playSong(${i})">
+          <div class="song-cover"><i class="fas fa-music"></i></div>
+          <div class="song-info">
+            <div class="song-name">${song.name}</div>
+            <div class="song-singer">${song.singer}</div>
+          </div>
+          <div class="song-play"><i class="fas fa-play-circle"></i></div>
+        </div>
+      `;
+    }
+    container.innerHTML = html;
+  }
+
+  // 播放歌曲
+  function playSong(index) {
+    const song = songList[index];
+    document.getElementById('currentSongName').innerText = song.name;
+    document.getElementById('currentSongSinger').innerText = song.singer;
+    audioPlayer.src = song.file;
+    audioPlayer.play();
+    isPlaying = true;
+    document.getElementById('playBtn').innerHTML = '<i class="fas fa-pause"></i>';
+    switchTab('player');
+  }
+
+  // 播放/暂停
+  function togglePlay() {
+    if (isPlaying) {
+      audioPlayer.pause();
+      document.getElementById('playBtn').innerHTML = '<i class="fas fa-play"></i>';
+    } else {
+      audioPlayer.play();
+      document.getElementById('playBtn').innerHTML = '<i class="fas fa-pause"></i>';
+    }
+    isPlaying = !isPlaying;
+  }
+
+  // Tab切换
+  const headers = {
+    home: document.getElementById('header-home'),
+    list: document.getElementById('header-list'),
+    my: document.getElementById('header-my'),
+    player: document.getElementById('header-list')
+  };
+  const contents = {
+    home: document.getElementById('content-home'),
+    list: document.getElementById('content-list'),
+    my: document.getElementById('content-my'),
+    player: document.getElementById('content-player')
+  };
+  const tabItems = document.querySelectorAll('.tab-item');
+
+  function switchTab(type) {
+    Object.values(headers).forEach(h => h.style.display = 'none');
+    Object.values(contents).forEach(c => c.classList.remove('active'));
+    tabItems.forEach(t => t.classList.remove('active'));
+    
+    headers[type === 'player' ? 'list' : type].style.display = 'flex';
+    contents[type].classList.add('active');
+    
+    if(type === 'home') tabItems[0].classList.add('active');
+    if(type === 'list' || type === 'player') tabItems[1].classList.add('active');
+    if(type === 'my') tabItems[2].classList.add('active');
+  }
+
+  // 实时时间
+  function updateTime() {
+    const now = new Date();
+    let h = now.getHours().toString().padStart(2, '0');
+    let m = now.getMinutes().toString().padStart(2, '0');
+    document.querySelector('.status-bar span:first-child').textContent = `${h}:${m}`;
+  }
+  updateTime();
+  setInterval(updateTime, 1000);
+
+  // 初始化
+  renderSongList();
+</script>
+</body>
+</html>

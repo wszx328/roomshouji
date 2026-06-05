@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>微信 · 完整保留所有页面</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* 手机框架（保持不变） */
+    .phone-mock {
+      width: 375px;
+      height: 700px;
+      background: #fadadd;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 8px #f8c8d0;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 40px;
+      background: #f7f7f7;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 状态栏（原生微信样式） */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+      font-size: 14px;
+      color: #000;
+      background: #f7f7f7;
+      z-index: 10;
+    }
+
+    /* 微信顶部导航栏（随页面切换） */
+    .wechat-header {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      background: #fff;
+      border-bottom: 1px solid #e5e5e5;
+      z-index: 9;
+    }
+    /* 聊天页头部 */
+    .header-chat {
+      justify-content: space-between;
+    }
+    .header-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #000;
+    }
+    .header-actions {
+      display: flex;
+      gap: 20px;
+    }
+    .header-action {
+      color: #07C160;
+      font-size: 20px;
+    }
+    /* 通讯录/发现/我的头部（带搜索/仅标题） */
+    .header-search {
+      flex: 1;
+      height: 30px;
+      background: #f7f7f7;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 14px;
+      color: #999;
+    }
+    .header-search i {
+      margin-right: 8px;
+      font-size: 14px;
+    }
+
+    /* 微信主内容区（在头部和底部tab之间） */
+    .wechat-content {
+      flex: 1;
+      overflow-y: auto;
+      background: #f7f7f7;
+      display: none;
+    }
+    .wechat-content.active {
+      display: block;
+    }
+
+    /* ========== 底部Tab栏（原生微信样式） ========== */
+    .wechat-tabbar {
+      height: 50px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: #fff;
+      border-top: 1px solid #e5e5e5;
+      padding-bottom: 2px;
+      z-index: 10;
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      width: 25%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .tab-icon {
+      font-size: 22px;
+      color: #999;
+    }
+    .tab-text {
+      font-size: 10px;
+      color: #999;
+    }
+    .tab-item.active .tab-icon,
+    .tab-item.active .tab-text {
+      color: #07C160;
+    }
+
+    /* ========== 1. 聊天页面（原生微信样式） ========== */
+    .chat-list {
+      background: #f7f7f7;
+    }
+    .chat-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      background: #fff;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+    }
+    .chat-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-right: 12px;
+    }
+    .chat-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .chat-info {
+      flex: 1;
+      position: relative;  /* 为未读红点提供绝对定位参考 */
+    }
+    .chat-name {
+      font-size: 16px;
+      color: #000;
+      margin-bottom: 4px;
+    }
+    .chat-desc {
+      font-size: 13px;
+      color: #999;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-time {
+      position: absolute;
+      top: 0;
+      right: 0;
+      font-size: 11px;
+      color: #999;
+    }
+    .chat-tag {
+      display: inline-block;
+      font-size: 9px;
+      color: #fff;
+      background: #07C160;
+      padding: 1px 4px;
+      border-radius: 2px;
+      margin-left: 5px;
+    }
+    .chat-tag.mute {
+      background: #ccc;
+    }
+
+    /* ========== 新增：未读消息红点（仿微信原生） ========== */
+    .unread-badge {
+      position: absolute;
+      right: 16px;          /* 放在时间左侧，与时间错开 */
+      top: 12px;
+      background-color: #ff3b30;
+      color: white;
+      font-size: 12px;
+      font-weight: 500;
+      min-width: 18px;
+      height: 18px;
+      border-radius: 9px;
+      padding: 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      z-index: 3;
+      box-shadow: 0 2px 4px rgba(255,59,48,0.3);
+    }
+
+    /* ========== 2. 通讯录页面（原生微信样式，完整保留） ========== */
+    .contacts-list {
+      background: #f7f7f7;
+    }
+    /* 通讯录功能入口（原生4个） */
+    .contacts-func {
+      background: #fff;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .func-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .func-item:last-child {
+      border-bottom: none;
+    }
+    .func-icon {
+      width: 24px;
+      height: 24px;
+      margin-right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      font-size: 20px;
+    }
+    .func-text {
+      font-size: 16px;
+      color: #000;
+    }
+    /* 通讯录字母索引标题 */
+    .contacts-letter {
+      padding: 4px 16px;
+      font-size: 14px;
+      color: #999;
+      background: #f7f7f7;
+      border-top: 1px solid #e5e5e5;
+    }
+    /* 通讯录联系人项 */
+    .contact-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      background: #fff;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+    }
+    .contact-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      overflow: hidden;
+      margin-right: 12px;
+    }
+    .contact-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .contact-name {
+      font-size: 16px;
+      color: #000;
+    }
+
+    /* ========== 3. 发现页面（原生微信样式，完整保留） ========== */
+    .discover-list {
+      background: #f7f7f7;
+    }
+    .discover-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      background: #fff;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+    }
+    .discover-icon {
+      width: 24px;
+      height: 24px;
+      margin-right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      font-size: 20px;
+    }
+    .discover-text {
+      font-size: 16px;
+      color: #000;
+      flex: 1;
+    }
+    .discover-arrow {
+      color: #ccc;
+      font-size: 14px;
+    }
+    .discover-badge {
+      background: #ff3b30;
+      color: #fff;
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 10px;
+      margin-left: 5px;
+    }
+    /* 发现页分隔线 */
+    .discover-divider {
+      height: 10px;
+      background: #f7f7f7;
+      border-top: 1px solid #e5e5e5;
+      border-bottom: 1px solid #e5e5e5;
+    }
+
+    /* ========== 4. 我的页面（原生微信样式，完整保留） ========== */
+    .profile-header {
+      display: flex;
+      align-items: center;
+      padding: 20px 16px;
+      background: #fff;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      overflow: hidden;
+      margin-right: 16px;
+    }
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .profile-info {
+      flex: 1;
+    }
+    .profile-name {
+      font-size: 20px;
+      color: #000;
+      margin-bottom: 4px;
+    }
+    .profile-weid {
+      font-size: 13px;
+      color: #999;
+      margin-bottom: 4px;
+    }
+    .profile-more {
+      font-size: 16px;
+      color: #ccc;
+    }
+    /* 我的页面功能项 */
+    .profile-func {
+      background: #fff;
+      margin-top: 10px;
+      border-top: 1px solid #f0f0f0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .profile-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+    }
+    .profile-item:last-child {
+      border-bottom: none;
+    }
+    .profile-icon {
+      width: 24px;
+      height: 24px;
+      margin-right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      font-size: 20px;
+    }
+    .profile-text {
+      font-size: 16px;
+      color: #000;
+      flex: 1;
+    }
+    .profile-arrow {
+      color: #ccc;
+      font-size: 14px;
+    }
+
+    /* 手机系统级底部导航栏（保持不变） */
+    .system-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      background: #fff;
+      padding: 0 40px;
+      border-top: 1px solid #e5e5e5;
+      z-index: 10;
+    }
+    .system-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .system-nav-btn:hover {
+      background: #f5f5f5;
+    }
+    .system-nav-btn:active {
+      background: #e5e5e5;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-mock">
+    <div class="screen">
+      <!-- 1. 状态栏 -->
+      <div class="status-bar">
+        <span>9:41</span>
+        <span><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+      </div>
+
+      <!-- 2. 微信顶部导航栏（动态切换） -->
+      <div class="wechat-header header-chat" id="header-chat">
+        <div class="header-title">微信</div>
+        <div class="header-actions">
+          <div class="header-action"><i class="fas fa-search"></i></div>
+          <div class="header-action"><i class="fas fa-plus"></i></div>
+        </div>
+      </div>
+      <div class="wechat-header" id="header-contacts" style="display: none;">
+        <div class="header-search">
+          <i class="fas fa-search"></i>
+          <span>搜索</span>
+        </div>
+      </div>
+      <div class="wechat-header" id="header-discover" style="display: none;">
+        <div class="header-title">发现</div>
+      </div>
+      <div class="wechat-header" id="header-profile" style="display: none;">
+        <div class="header-title">我</div>
+      </div>
+
+      <!-- 3. 微信主内容区（所有页面完整保留） -->
+      <!-- 3.1 聊天页面（仅修改了灵异论坛小群和婷婷，添加红点和点击消失） -->
+      <div class="wechat-content active" id="content-chat">
+        <div class="chat-list">
+          <!-- 1. 灵异论坛小群 - 添加红点10，点击后永久消失 -->
+          <div class="chat-item" style="position: relative;" onclick="handleChatClick('lingyi', '微信/聊天1.html')">
+            <div class="chat-avatar">
+              <img src="微信/头像1.jpg" alt="灵异论坛小群">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">灵异论坛小群</div>
+              <div class="chat-desc">希望所有人平安</div>
+              <span class="chat-time" style="top: 12px; right: 60px;">12月16日</span>
+              <span class="unread-badge" id="badge-lingyi">10</span>
+            </div>
+          </div>
+          <!-- 2. 婷婷 - 添加红点9，点击后永久消失 -->
+          <div class="chat-item" style="position: relative;" onclick="handleChatClick('tingting', '微信/聊天2.html')">
+            <div class="chat-avatar">
+              <img src="微信/头像2.jpg" alt="婷婷">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">婷婷</div>
+              <div class="chat-desc">琪琪？你怎么不接电话？看到回我！！！</div>
+              <span class="chat-time" style="top: 12px; right: 60px;">12月14日</span>
+              <span class="unread-badge" id="badge-tingting">9</span>
+            </div>
+          </div>
+          <!-- 3. X -->
+          <div class="chat-item" onclick="window.location.href='微信/聊天3.html'">
+            <div class="chat-avatar">
+              <img src="微信/头像3.jpg" alt="X">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">X</div>
+              <div class="chat-desc">选择吧。</div>
+              <div class="chat-time">12月13日</div>
+            </div>
+          </div>
+          <!-- 4. 妈妈 -->
+          <div class="chat-item" onclick="window.location.href='微信/聊天4.html'">
+            <div class="chat-avatar">
+              <img src="微信/头像11.jpg" alt="妈妈">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">妈妈</div>
+              <div class="chat-desc">好好，注意安全</div>
+              <div class="chat-time">12月13日</div>
+            </div>
+          </div>
+          <!-- 5. 刘芸 -->
+          <div class="chat-item" onclick="window.location.href='微信/聊天5.html'">
+            <div class="chat-avatar">
+              <img src="微信/头像12.jpg" alt="刘芸">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">刘芸</div>
+              <div class="chat-desc">Maggie姐，那个美妆品牌的合同我发你邮箱了</div>
+              <div class="chat-time">12月13日</div>
+            </div>
+          </div>
+          <!-- 6. 微信运动 -->
+          <div class="chat-item" onclick="window.location.href='微信/聊天6.html'">
+            <div class="chat-avatar">
+              <img src="微信/头像13.jpg" alt="微信运动">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">微信运动</div>
+              <div class="chat-desc">8532步</div>
+              <div class="chat-time">12月12日</div>
+            </div>
+          </div>
+          <!-- 7. ROOM酒店 -->
+          <div class="chat-item" onclick="window.location.href='微信/聊天7.html'">
+            <div class="chat-avatar">
+              <img src="微信/头像14.jpg" alt="ROOM酒店">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">ROOM酒店 <span class="chat-tag">已关注</span></div>
+              <div class="chat-desc">【入住指南】您的一周度假之旅即将开启</div>
+              <div class="chat-time">12月10日</div>
+            </div>
+          </div>
+          <!-- 8. 订阅号 -->
+          <div class="chat-item" onclick="window.location.href='微信/聊天8.html'">
+            <div class="chat-avatar">
+              <img src="微信/头像15.jpg" alt="订阅号">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">订阅号</div>
+              <div class="chat-desc">【美妆圈内人】秋冬爆款榜单，你 pick 哪一个？</div>
+              <div class="chat-time">12月8日</div>
+            </div>
+          </div>
+          <!-- 9. 心理健康服务平台 -->
+          <div class="chat-item" onclick="window.location.href='微信/聊天9.html'">
+            <div class="chat-avatar">
+              <img src="https://robohash.org/mentalhealth?size=42x42&bgset=bg9" alt="心理健康服务平台">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">心理健康服务平台 <span class="chat-tag">已关注</span></div>
+              <div class="chat-desc">如何应对长期焦虑？专业咨询师为您解答</div>
+              <div class="chat-time">12月5日</div>
+            </div>
+          </div>
+          <!-- 10. 星耀传媒 经纪部 -->
+          <div class="chat-item" onclick="window.location.href='微信/聊天10.html'">
+            <div class="chat-avatar">
+              <img src="https://robohash.org/starmedia?size=42x42&bgset=bg10" alt="星耀传媒 经纪部">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">星耀传媒 经纪部</div>
+              <div class="chat-desc">收到</div>
+              <div class="chat-time">12月5日</div>
+            </div>
+          </div>
+          <!-- 11. 大学同学群 -->
+          <div class="chat-item" onclick="window.location.href='微信/聊天11.html'">
+            <div class="chat-avatar">
+              <img src="https://robohash.org/classmate?size=42x42&bgset=bg11" alt="大学同学群">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">大学同学群 <span class="chat-tag mute">免打扰</span></div>
+              <div class="chat-desc">有人周末出来聚聚吗？</div>
+              <div class="chat-time">12月3日</div>
+            </div>
+          </div>
+          <!-- 12. 锦绣小区业主群 -->
+          <div class="chat-item" onclick="window.location.href='微信/聊天12.html'">
+            <div class="chat-avatar">
+              <img src="https://robohash.org/owner?size=42x42&bgset=bg12" alt="锦绣小区业主群">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">锦绣小区业主群 <span class="chat-tag mute">免打扰</span></div>
+              <div class="chat-desc">上午9点到下午3点</div>
+              <div class="chat-time">11月30日</div>
+            </div>
+          </div>
+          <!-- 13. 顺丰速运 -->
+          <div class="chat-item" onclick="window.location.href='微信/聊天13.html'">
+            <div class="chat-avatar">
+              <img src="https://robohash.org/sfexpress?size=42x42&bgset=bg13" alt="顺丰速运">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">顺丰速运 <span class="chat-tag">已关注</span></div>
+              <div class="chat-desc">您的快递已签收</div>
+              <div class="chat-time">11月22日</div>
+            </div>
+          </div>
+          <!-- 14. 陈总 -->
+          <div class="chat-item" onclick="window.location.href='微信/聊天14.html'">
+            <div class="chat-avatar">
+              <img src="https://robohash.org/chenzong?size=42x42&bgset=bg14" alt="陈总">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">陈总</div>
+              <div class="chat-desc">Maggie，合作愉快</div>
+              <div class="chat-time">11月18日</div>
+            </div>
+          </div>
+          <!-- 15. 微信支付 -->
+          <div class="chat-item" onclick="window.location.href='微信/聊天15.html'">
+            <div class="chat-avatar">
+              <img src="https://robohash.org/wechatpay?size=42x42&bgset=bg15" alt="微信支付">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">微信支付</div>
+              <div class="chat-desc">已支付¥2000元</div>
+              <div class="chat-time">11月18日</div>
+            </div>
+          </div>
+          <!-- 16. RK品牌内购福利群 -->
+          <div class="chat-item" onclick="window.location.href='微信/聊天16.html'">
+            <div class="chat-avatar">
+              <img src="https://robohash.org/rkbrand?size=42x42&bgset=bg16" alt="RK品牌内购福利群">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">RK品牌内购福利群 <span class="chat-tag mute">免打扰</span></div>
+              <div class="chat-desc">最后一天！全场三折起！</div>
+              <div class="chat-time">11月10日</div>
+            </div>
+          </div>
+          <!-- 17. 林晓宇 -->
+          <div class="chat-item" onclick="window.location.href='微信/聊天17.html'">
+            <div class="chat-avatar">
+              <img src="https://robohash.org/linxiaoyu?size=42x42&bgset=bg17" alt="林晓宇">
+            </div>
+            <div class="chat-info">
+              <div class="chat-name">林晓宇</div>
+              <div class="chat-desc">你电话怎么关机了？看到回我消息！</div>
+              <div class="chat-time">2024年6月16日</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.2 通讯录页面（100%精准首字母分类，零错误） -->
+      <div class="wechat-content" id="content-contacts">
+        <div class="contacts-list">
+          <!-- 功能入口（原生4个） -->
+          <div class="contacts-func">
+            <div class="func-item">
+              <div class="func-icon"><i class="fas fa-user-plus"></i></div>
+              <div class="func-text">新的朋友</div>
+            </div>
+            <div class="func-item">
+              <div class="func-icon"><i class="fas fa-users"></i></div>
+              <div class="func-text">群聊</div>
+            </div>
+            <div class="func-item">
+              <div class="func-icon"><i class="fas fa-tags"></i></div>
+              <div class="func-text">标签</div>
+            </div>
+            <div class="func-item">
+              <div class="func-icon"><i class="fas fa-sitemap"></i></div>
+              <div class="func-text">公众号</div>
+            </div>
+          </div>
+
+          <!-- 字母索引联系人（零错误分类） -->
+          <div class="contacts-letter">C</div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/caozhenyu?size=42x42&bgset=bg19" alt="曹振宇">
+            </div>
+            <div class="contact-name">曹振宇</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/cici?size=42x42&bgset=bg50" alt="Cici">
+            </div>
+            <div class="contact-name">Cici</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/chenjing?size=42x42&bgset=bg18" alt="陈静">
+            </div>
+            <div class="contact-name">陈静</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/chenzong?size=42x42&bgset=bg14" alt="陈总">
+            </div>
+            <div class="contact-name">陈总</div>
+          </div>
+
+          <div class="contacts-letter">H</div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/hongchenguoke?size=42x42&bgset=bg20" alt="红尘过客">
+            </div>
+            <div class="contact-name">红尘过客</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/hetonglizong?size=42x42&bgset=bg51" alt="合作方李总">
+            </div>
+            <div class="contact-name">合作方李总</div>
+          </div>
+
+          <div class="contacts-letter">J</div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/jiangjing?size=42x42&bgset=bg22" alt="江璟">
+            </div>
+            <div class="contact-name">江璟</div>
+          </div>
+
+          <div class="contacts-letter">L</div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="微信/头像8.jpg" alt="莲蓬老居士">
+            </div>
+            <div class="contact-name">莲蓬老居士</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="微信/头像6.jpg" alt="量子力学博士">
+            </div>
+            <div class="contact-name">量子力学博士</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/lihaoran?size=42x42&bgset=bg30" alt="李浩然">
+            </div>
+            <div class="contact-name">李浩然</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/lina?size=42x42&bgset=bg27" alt="李娜">
+            </div>
+            <div class="contact-name">李娜</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/liqing?size=42x42&bgset=bg26" alt="李晴">
+            </div>
+            <div class="contact-name">李晴</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/linling?size=42x42&bgset=bg25" alt="林凌">
+            </div>
+            <div class="contact-name">林凌</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/linxiaoyu?size=42x42&bgset=bg17" alt="林晓宇">
+            </div>
+            <div class="contact-name">林晓宇</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="微信/头像9.jpg" alt="路过打酱油">
+            </div>
+            <div class="contact-name">路过打酱油</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/xiaoliu?size=42x42&bgset=bg5" alt="刘芸">
+            </div>
+            <div class="contact-name">刘芸</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/liufang?size=42x42&bgset=bg38" alt="刘芳">
+            </div>
+            <div class="contact-name">刘芳</div>
+          </div>
+
+          <div class="contacts-letter">M</div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/mama?size=42x42&bgset=bg4" alt="妈妈">
+            </div>
+            <div class="contact-name">妈妈</div>
+          </div>
+
+          <div class="contacts-letter">N</div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="微信/头像7.jpg" alt="柠檬不萌">
+            </div>
+            <div class="contact-name">柠檬不萌</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/naichaxuming?size=42x42&bgset=bg46" alt="奶茶续命">
+            </div>
+            <div class="contact-name">奶茶续命</div>
+          </div>
+
+          <div class="contacts-letter">Q</div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/qianduoduo?size=42x42&bgset=bg32" alt="钱多多">
+            </div>
+            <div class="contact-name">钱多多</div>
+          </div>
+
+          <div class="contacts-letter">R</div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/renjiancoushu?size=42x42&bgset=bg31" alt="人间凑数">
+            </div>
+            <div class="contact-name">人间凑数</div>
+          </div>
+
+          <div class="contacts-letter">S</div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="微信/头像4.jpg" alt="深海恐惧症">
+            </div>
+            <div class="contact-name">深海恐惧症</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/sunhaoran?size=42x42&bgset=bg34" alt="孙浩然">
+            </div>
+            <div class="contact-name">孙浩然</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/shanyexianren?size=42x42&bgset=bg35" alt="山野闲人">
+            </div>
+            <div class="contact-name">山野闲人</div>
+          </div>
+
+          <div class="contacts-letter">T</div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/tingting?size=42x42&bgset=bg1" alt="婷婷">
+            </div>
+            <div class="contact-name">婷婷</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/tony?size=42x42&bgset=bg52" alt="Tony">
+            </div>
+            <div class="contact-name">Tony</div>
+          </div>
+
+          <div class="contacts-letter">W</div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/wanghao?size=42x42&bgset=bg37" alt="王浩">
+            </div>
+            <div class="contact-name">王浩</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/wujunfeng?size=42x42&bgset=bg43" alt="吴俊峰">
+            </div>
+            <div class="contact-name">吴俊峰</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="微信/头像5.jpg" alt="午夜屠夫">
+            </div>
+            <div class="contact-name">午夜屠夫</div>
+          </div>
+
+          <div class="contacts-letter">X</div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/xunknown?size=42x42&bgset=bg3" alt="X">
+            </div>
+            <div class="contact-name">X</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/xinghe入梦?size=42x42&bgset=bg39" alt="星河入梦">
+            </div>
+            <div class="contact-name">星河入梦</div>
+          </div>
+
+          <div class="contacts-letter">Y</div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="微信/头像10.jpg" alt="夜半听雨声">
+            </div>
+            <div class="contact-name">夜半听雨声</div>
+          </div>
+
+          <div class="contacts-letter">Z</div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/zhangwei?size=42x42&bgset=bg40" alt="张伟">
+            </div>
+            <div class="contact-name">张伟</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/zhaoxiaochen?size=42x42&bgset=bg41" alt="赵晓晨">
+            </div>
+            <div class="contact-name">赵晓晨</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/zhouyutong?size=42x42&bgset=bg42" alt="周雨桐">
+            </div>
+            <div class="contact-name">周雨桐</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/zhengsiqi?size=42x42&bgset=bg44" alt="郑思琪">
+            </div>
+            <div class="contact-name">郑思琪</div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-avatar">
+              <img src="https://robohash.org/zhuifengshaonian?size=42x42&bgset=bg45" alt="追风少年">
+            </div>
+            <div class="contact-name">追风少年</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.3 发现页面（完整保留） -->
+      <div class="wechat-content" id="content-discover">
+        <div class="discover-list">
+          <div class="discover-item" onclick="window.location.href='微信/朋友圈.html'">
+            <div class="discover-icon"><i class="fas fa-images"></i></div>
+            <div class="discover-text">朋友圈</div>
+            <div class="discover-arrow"><i class="fas fa-chevron-right"></i></div>
+          </div>
+          
+          <div class="discover-divider"></div>
+          
+          <div class="discover-item">
+            <div class="discover-icon"><i class="fas fa-video"></i></div>
+            <div class="discover-text">视频号</div>
+            <div class="discover-arrow"><i class="fas fa-chevron-right"></i></div>
+          </div>
+          <div class="discover-item">
+            <div class="discover-icon"><i class="fas fa-qrcode"></i></div>
+            <div class="discover-text">扫一扫</div>
+            <div class="discover-arrow"><i class="fas fa-chevron-right"></i></div>
+          </div>
+          <div class="discover-item">
+            <div class="discover-icon"><i class="fas fa-hand-sparkles"></i></div>
+            <div class="discover-text">摇一摇</div>
+            <div class="discover-arrow"><i class="fas fa-chevron-right"></i></div>
+          </div>
+          
+          <div class="discover-divider"></div>
+          
+          <div class="discover-item">
+            <div class="discover-icon"><i class="fas fa-search"></i></div>
+            <div class="discover-text">搜一搜</div>
+            <div class="discover-arrow"><i class="fas fa-chevron-right"></i></div>
+          </div>
+          <div class="discover-item">
+            <div class="discover-icon"><i class="fas fa-map-marker-alt"></i></div>
+            <div class="discover-text">附近的人</div>
+            <div class="discover-arrow"><i class="fas fa-chevron-right"></i></div>
+          </div>
+          
+          <div class="discover-divider"></div>
+          
+          <div class="discover-item">
+            <div class="discover-icon"><i class="fas fa-shopping-cart"></i></div>
+            <div class="discover-text">购物</div>
+            <div class="discover-arrow"><i class="fas fa-chevron-right"></i></div>
+          </div>
+          <div class="discover-item">
+            <div class="discover-icon"><i class="fas fa-gamepad"></i></div>
+            <div class="discover-text">游戏</div>
+            <div class="discover-arrow"><i class="fas fa-chevron-right"></i></div>
+          </div>
+          <div class="discover-item">
+            <div class="discover-icon"><i class="fas fa-th"></i></div>
+            <div class="discover-text">小程序<span class="discover-badge">2</span></div>
+            <div class="discover-arrow"><i class="fas fa-chevron-right"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.4 我的页面（完整保留） -->
+      <div class="wechat-content" id="content-profile">
+        <div class="profile-header">
+          <div class="profile-avatar">
+            <img src="微信/头像苏.jpg" alt="Maggie">
+          </div>
+          <div class="profile-info">
+            <div class="profile-name">Maggie</div>
+            <div class="profile-weid">微信号：maggie8888</div>
+            <div>更多信息 >></div>
+          </div>
+          <div class="profile-more"><i class="fas fa-chevron-right"></i></div>
+        </div>
+
+        <div class="profile-func">
+          <div class="profile-item">
+            <div class="profile-icon"><i class="fas fa-star"></i></div>
+            <div class="profile-text">收藏</div>
+            <div class="profile-arrow"><i class="fas fa-chevron-right"></i></div>
+          </div>
+          <div class="profile-item">
+            <div class="profile-icon"><i class="fas fa-images"></i></div>
+            <div class="profile-text">相册</div>
+            <div class="profile-arrow"><i class="fas fa-chevron-right"></i></div>
+          </div>
+          <div class="profile-item">
+            <div class="profile-icon"><i class="fas fa-id-card"></i></div>
+            <div class="profile-text">卡包</div>
+            <div class="profile-arrow"><i class="fas fa-chevron-right"></i></div>
+          </div>
+          <div class="profile-item">
+            <div class="profile-icon"><i class="fas fa-smile"></i></div>
+            <div class="profile-text">表情</div>
+            <div class="profile-arrow"><i class="fas fa-chevron-right"></i></div>
+          </div>
+        </div>
+
+        <div class="profile-func" style="margin-top: 10px;">
+          <div class="profile-item">
+            <div class="profile-icon"><i class="fas fa-cog"></i></div>
+            <div class="profile-text">设置</div>
+            <div class="profile-arrow"><i class="fas fa-chevron-right"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 微信底部Tab栏 -->
+      <div class="wechat-tabbar">
+        <div class="tab-item active" data-tab="chat">
+          <div class="tab-icon"><i class="fas fa-comment-alt"></i></div>
+          <div class="tab-text">微信</div>
+        </div>
+        <div class="tab-item" data-tab="contacts">
+          <div class="tab-icon"><i class="fas fa-address-book"></i></div>
+          <div class="tab-text">通讯录</div>
+        </div>
+        <div class="tab-item" data-tab="discover">
+          <div class="tab-icon"><i class="fas fa-compass"></i></div>
+          <div class="tab-text">发现</div>
+        </div>
+        <div class="tab-item" data-tab="profile">
+          <div class="tab-icon"><i class="fas fa-user"></i></div>
+          <div class="tab-text">我</div>
+        </div>
+      </div>
+
+      <!-- 5. 手机系统级底部导航栏 -->
+      <div class="system-nav">
+        <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+          <i class="fas fa-arrow-left"></i>
+        </div>
+        <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+          <i class="fas fa-home"></i>
+        </div>
+        <div class="system-nav-btn" onclick="return false">
+          <i class="fas fa-th"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== 未读红点持久化逻辑 ==========
+    // 点击处理：标记已读并跳转
+    function handleChatClick(chatId, url) {
+      localStorage.setItem('read_' + chatId, 'true');
+      window.location.href = url;
+    }
+
+    // 页面加载时，根据localStorage隐藏已读的红点
+    (function initUnreadBadges() {
+      if (localStorage.getItem('read_lingyi') === 'true') {
+        const badgeLingyi = document.getElementById('badge-lingyi');
+        if (badgeLingyi) badgeLingyi.style.display = 'none';
+      }
+      if (localStorage.getItem('read_tingting') === 'true') {
+        const badgeTingting = document.getElementById('badge-tingting');
+        if (badgeTingting) badgeTingting.style.display = 'none';
+      }
+    })();
+
+    // ========== Tab栏切换逻辑（与原始一致） ==========
+    const tabItems = document.querySelectorAll('.tab-item');
+    const contentAreas = document.querySelectorAll('.wechat-content');
+    const headers = {
+      chat: document.getElementById('header-chat'),
+      contacts: document.getElementById('header-contacts'),
+      discover: document.getElementById('header-discover'),
+      profile: document.getElementById('header-profile')
+    };
+
+    function hideAll() {
+      contentAreas.forEach(area => area.classList.remove('active'));
+      Object.values(headers).forEach(header => header.style.display = 'none');
+    }
+
+    tabItems.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabItems.forEach(t => t.classList.remove('active'));
+        hideAll();
+        tab.classList.add('active');
+        const tabType = tab.getAttribute('data-tab');
+        document.getElementById(`content-${tabType}`).classList.add('active');
+        headers[tabType].style.display = 'flex';
+      });
+    });
+
+    // 实时更新状态栏时间
+    function updateTime() {
+      const now = new Date();
+      let hours = now.getHours();
+      let minutes = now.getMinutes();
+      hours = hours < 10 ? '0' + hours : hours;
+      minutes = minutes < 10 ? '0' + minutes : minutes;
+      document.querySelector('.status-bar span:first-child').textContent = `${hours}:${minutes}`;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+  </script>
+</body>
+</html>

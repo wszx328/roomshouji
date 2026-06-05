@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>未完待续</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #000;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+        }
+
+        /* 手机框架 */
+        .phone-mock {
+            width: 375px;
+            height: 700px;
+            background: #fadadd;
+            border-radius: 44px;
+            overflow: hidden;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5), 0 0 0 8px #f8c8d0;
+            position: relative;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            border-radius: 40px;
+            background: #faf8f5;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ========== 状态栏 ========== */
+        .status-bar {
+            height: 44px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #5c4a3a;
+            background: transparent;
+            z-index: 10;
+            letter-spacing: 0.5px;
+        }
+        .status-icons {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            color: #5c4a3a;
+        }
+        .status-icons i {
+            font-size: 11px;
+        }
+
+        /* ========== 内容区 ========== */
+        .content-area {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(175deg,
+                    #fdf6ee 0%,
+                    #f9efe2 15%,
+                    #f5e4d3 35%,
+                    #f2dcc8 55%,
+                    #f0d5bf 75%,
+                    #eed3bb 100%);
+        }
+
+        /* 中央光晕 */
+        .glow-center {
+            position: absolute;
+            width: 220px;
+            height: 220px;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -55%);
+            background: radial-gradient(circle,
+                    rgba(255, 245, 235, 0.95) 0%,
+                    rgba(255, 235, 215, 0.7) 20%,
+                    rgba(255, 220, 185, 0.35) 45%,
+                    rgba(240, 200, 160, 0.1) 70%,
+                    transparent 100%);
+            animation: glowBreathe 5s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes glowBreathe {
+            0%,
+            100% {
+                width: 220px;
+                height: 220px;
+                opacity: 0.85;
+            }
+            30% {
+                width: 250px;
+                height: 250px;
+                opacity: 1;
+            }
+            60% {
+                width: 210px;
+                height: 210px;
+                opacity: 0.7;
+            }
+            85% {
+                width: 235px;
+                height: 235px;
+                opacity: 0.9;
+            }
+        }
+
+        /* 次级光晕 */
+        .glow-secondary {
+            position: absolute;
+            width: 140px;
+            height: 90px;
+            border-radius: 50%;
+            top: 42%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-8deg);
+            background: radial-gradient(ellipse,
+                    rgba(255, 240, 220, 0.7) 0%,
+                    rgba(255, 225, 195, 0.35) 40%,
+                    transparent 100%);
+            animation: glowSecondary 7s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+            filter: blur(8px);
+        }
+
+        @keyframes glowSecondary {
+            0%,
+            100% {
+                width: 140px;
+                height: 90px;
+                opacity: 0.5;
+            }
+            40% {
+                width: 170px;
+                height: 105px;
+                opacity: 0.75;
+            }
+            75% {
+                width: 130px;
+                height: 80px;
+                opacity: 0.35;
+            }
+        }
+
+        /* 浮动光点容器 */
+        .light-particles {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            overflow: hidden;
+        }
+
+        /* 光点 */
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle,
+                    rgba(255, 255, 250, 0.95) 0%,
+                    rgba(255, 220, 170, 0.7) 30%,
+                    rgba(255, 190, 130, 0.25) 60%,
+                    transparent 100%);
+            box-shadow:
+                0 0 12px 4px rgba(255, 210, 160, 0.5),
+                0 0 30px 10px rgba(255, 185, 130, 0.25),
+                0 0 50px 18px rgba(255, 170, 110, 0.1);
+            animation-timing-function: ease-in-out;
+            animation-iteration-count: infinite;
+        }
+
+        .particle:nth-child(1) {
+            width: 7px;
+            height: 7px;
+            top: 28%;
+            left: 22%;
+            animation-name: floatParticle1;
+            animation-duration: 9s;
+            animation-delay: 0s;
+        }
+        .particle:nth-child(2) {
+            width: 5px;
+            height: 5px;
+            top: 35%;
+            left: 68%;
+            animation-name: floatParticle2;
+            animation-duration: 11s;
+            animation-delay: 1.5s;
+        }
+        .particle:nth-child(3) {
+            width: 8px;
+            height: 8px;
+            top: 55%;
+            left: 30%;
+            animation-name: floatParticle3;
+            animation-duration: 13s;
+            animation-delay: 3s;
+        }
+        .particle:nth-child(4) {
+            width: 4px;
+            height: 4px;
+            top: 48%;
+            left: 75%;
+            animation-name: floatParticle4;
+            animation-duration: 10s;
+            animation-delay: 0.8s;
+        }
+        .particle:nth-child(5) {
+            width: 6px;
+            height: 6px;
+            top: 62%;
+            left: 15%;
+            animation-name: floatParticle5;
+            animation-duration: 12s;
+            animation-delay: 4s;
+        }
+        .particle:nth-child(6) {
+            width: 5px;
+            height: 5px;
+            top: 30%;
+            left: 50%;
+            animation-name: floatParticle6;
+            animation-duration: 14s;
+            animation-delay: 2s;
+        }
+        .particle:nth-child(7) {
+            width: 3px;
+            height: 3px;
+            top: 68%;
+            left: 55%;
+            animation-name: floatParticle7;
+            animation-duration: 8s;
+            animation-delay: 5s;
+        }
+        .particle:nth-child(8) {
+            width: 6px;
+            height: 6px;
+            top: 40%;
+            left: 82%;
+            animation-name: floatParticle8;
+            animation-duration: 15s;
+            animation-delay: 1s;
+        }
+
+        @keyframes floatParticle1 {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.55;
+            }
+            20% {
+                transform: translate(28px, -18px) scale(1.5);
+                opacity: 0.9;
+            }
+            45% {
+                transform: translate(-15px, 22px) scale(0.75);
+                opacity: 0.3;
+            }
+            70% {
+                transform: translate(20px, -8px) scale(1.3);
+                opacity: 0.7;
+            }
+            90% {
+                transform: translate(-10px, 12px) scale(0.9);
+                opacity: 0.45;
+            }
+        }
+        @keyframes floatParticle2 {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.5;
+            }
+            25% {
+                transform: translate(-22px, -20px) scale(1.6);
+                opacity: 0.85;
+            }
+            50% {
+                transform: translate(18px, 15px) scale(0.7);
+                opacity: 0.25;
+            }
+            75% {
+                transform: translate(-25px, -5px) scale(1.4);
+                opacity: 0.75;
+            }
+            88% {
+                transform: translate(10px, 18px) scale(0.8);
+                opacity: 0.4;
+            }
+        }
+        @keyframes floatParticle3 {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.45;
+            }
+            18% {
+                transform: translate(-30px, -12px) scale(1.4);
+                opacity: 0.8;
+            }
+            40% {
+                transform: translate(22px, 20px) scale(0.65);
+                opacity: 0.2;
+            }
+            65% {
+                transform: translate(-8px, -25px) scale(1.5);
+                opacity: 0.85;
+            }
+            82% {
+                transform: translate(25px, 8px) scale(0.8);
+                opacity: 0.35;
+            }
+        }
+        @keyframes floatParticle4 {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.5;
+            }
+            22% {
+                transform: translate(20px, -22px) scale(1.7);
+                opacity: 0.9;
+            }
+            48% {
+                transform: translate(-18px, 16px) scale(0.6);
+                opacity: 0.2;
+            }
+            72% {
+                transform: translate(15px, -10px) scale(1.35);
+                opacity: 0.7;
+            }
+            90% {
+                transform: translate(-12px, 20px) scale(0.85);
+                opacity: 0.4;
+            }
+        }
+        @keyframes floatParticle5 {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.4;
+            }
+            15% {
+                transform: translate(-20px, -25px) scale(1.5);
+                opacity: 0.8;
+            }
+            38% {
+                transform: translate(28px, 12px) scale(0.7);
+                opacity: 0.25;
+            }
+            60% {
+                transform: translate(-25px, 18px) scale(1.3);
+                opacity: 0.7;
+            }
+            80% {
+                transform: translate(15px, -15px) scale(0.9);
+                opacity: 0.5;
+            }
+        }
+        @keyframes floatParticle6 {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.5;
+            }
+            28% {
+                transform: translate(25px, -15px) scale(1.55);
+                opacity: 0.85;
+            }
+            55% {
+                transform: translate(-20px, 22px) scale(0.7);
+                opacity: 0.3;
+            }
+            78% {
+                transform: translate(18px, -20px) scale(1.4);
+                opacity: 0.75;
+            }
+            92% {
+                transform: translate(-8px, 10px) scale(0.85);
+                opacity: 0.45;
+            }
+        }
+        @keyframes floatParticle7 {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.45;
+            }
+            20% {
+                transform: translate(-18px, -18px) scale(1.8);
+                opacity: 0.9;
+            }
+            42% {
+                transform: translate(22px, 20px) scale(0.55);
+                opacity: 0.2;
+            }
+            68% {
+                transform: translate(-20px, 8px) scale(1.5);
+                opacity: 0.8;
+            }
+            85% {
+                transform: translate(10px, -12px) scale(0.75);
+                opacity: 0.35;
+            }
+        }
+        @keyframes floatParticle8 {
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+                opacity: 0.4;
+            }
+            17% {
+                transform: translate(-28px, -10px) scale(1.45);
+                opacity: 0.8;
+            }
+            43% {
+                transform: translate(24px, 24px) scale(0.65);
+                opacity: 0.25;
+            }
+            66% {
+                transform: translate(-15px, -22px) scale(1.35);
+                opacity: 0.7;
+            }
+            84% {
+                transform: translate(20px, 6px) scale(0.8);
+                opacity: 0.4;
+            }
+        }
+
+        /* 文字区域 */
+        .text-group {
+            position: relative;
+            z-index: 3;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .main-title {
+            font-size: 34px;
+            font-weight: 700;
+            color: #4a3328;
+            letter-spacing: 6px;
+            line-height: 1.3;
+            margin-bottom: 6px;
+            text-shadow: 0 1px 3px rgba(180, 140, 100, 0.25);
+            animation: titleShimmer 8s ease-in-out infinite;
+        }
+
+        @keyframes titleShimmer {
+            0%,
+            100% {
+                color: #4a3328;
+                text-shadow: 0 1px 3px rgba(180, 140, 100, 0.25);
+            }
+            30% {
+                color: #5c3d2e;
+                text-shadow: 0 2px 8px rgba(200, 155, 110, 0.4);
+            }
+            60% {
+                color: #3f2a1f;
+                text-shadow: 0 1px 2px rgba(160, 120, 80, 0.2);
+            }
+            85% {
+                color: #523a2c;
+                text-shadow: 0 2px 6px rgba(190, 145, 100, 0.35);
+            }
+        }
+
+        .divider-line {
+            width: 40px;
+            height: 1.5px;
+            background: linear-gradient(90deg,
+                    transparent,
+                    rgba(180, 140, 110, 0.5) 20%,
+                    rgba(160, 120, 90, 0.7) 50%,
+                    rgba(180, 140, 110, 0.5) 80%,
+                    transparent);
+            margin: 0 auto 10px;
+            border-radius: 1px;
+            animation: dividerPulse 6s ease-in-out infinite;
+        }
+
+        @keyframes dividerPulse {
+            0%,
+            100% {
+                width: 40px;
+                opacity: 0.7;
+            }
+            50% {
+                width: 55px;
+                opacity: 1;
+            }
+        }
+
+        .sub-title {
+            font-size: 16px;
+            font-weight: 400;
+            color: #8a6d5b;
+            letter-spacing: 4px;
+            line-height: 1.5;
+            text-shadow: 0 1px 2px rgba(180, 145, 115, 0.2);
+            animation: subFade 7s ease-in-out infinite;
+        }
+
+        @keyframes subFade {
+            0%,
+            100% {
+                color: #8a6d5b;
+                opacity: 0.85;
+            }
+            35% {
+                color: #9b7d68;
+                opacity: 1;
+            }
+            65% {
+                color: #7a5f4d;
+                opacity: 0.7;
+            }
+        }
+
+        /* 底部细微装饰 */
+        .bottom-ornament {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 2;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0.35;
+            animation: ornamentFade 6s ease-in-out infinite;
+        }
+        .bottom-ornament .dot {
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: #b8957a;
+        }
+        .bottom-ornament .dot:nth-child(2) {
+            width: 5px;
+            height: 5px;
+            background: #c4a080;
+        }
+        .bottom-ornament .dot:nth-child(4) {
+            width: 5px;
+            height: 5px;
+            background: #c4a080;
+        }
+
+        @keyframes ornamentFade {
+            0%,
+            100% {
+                opacity: 0.3;
+            }
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        /* ========== 系统导航栏 ========== */
+        .system-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 48px;
+            background: #fff;
+            padding: 0 40px;
+            border-top: 1px solid #e8e5e2;
+            z-index: 10;
+            flex-shrink: 0;
+        }
+        .system-nav-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+            font-size: 16px;
+        }
+        .system-nav-btn:hover {
+            background: #f5f5f5;
+        }
+        .system-nav-btn:active {
+            background: #e5e5e5;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-mock">
+        <div class="screen">
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <span id="time-display">9:41</span>
+                <span class="status-icons">
+                    <i class="fas fa-signal"></i>
+                    <i class="fas fa-wifi"></i>
+                    <i class="fas fa-battery-full"></i>
+                </span>
+            </div>
+
+            <!-- 内容区 -->
+            <div class="content-area">
+                <!-- 中央光晕 -->
+                <div class="glow-center"></div>
+                <div class="glow-secondary"></div>
+
+                <!-- 浮动光点 -->
+                <div class="light-particles">
+                    <span class="particle"></span>
+                    <span class="particle"></span>
+                    <span class="particle"></span>
+                    <span class="particle"></span>
+                    <span class="particle"></span>
+                    <span class="particle"></span>
+                    <span class="particle"></span>
+                    <span class="particle"></span>
+                </div>
+
+                <!-- 文字 -->
+                <div class="text-group">
+                    <div class="main-title">未完待续</div>
+                    <div class="divider-line"></div>
+                    <div class="sub-title">有缘再见</div>
+                </div>
+
+                <!-- 底部装饰 -->
+                <div class="bottom-ornament">
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                    <span class="dot"></span>
+                </div>
+            </div>
+
+            <!-- 系统导航栏 -->
+            <div class="system-nav">
+                <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'" title="返回">
+                    <i class="fas fa-arrow-left"></i>
+                </div>
+                <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'" title="主页">
+                    <i class="fas fa-home"></i>
+                </div>
+                <div class="system-nav-btn" onclick="return false" title="多任务">
+                    <i class="fas fa-th"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 实时更新状态栏时间
+        function updateTime() {
+            const now = new Date();
+            let hours = now.getHours();
+            let minutes = now.getMinutes();
+            hours = hours < 10 ? '0' + hours : hours;
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            const timeDisplay = document.getElementById('time-display');
+            if (timeDisplay) {
+                timeDisplay.textContent = `${hours}:${minutes}`;
+            }
+        }
+        updateTime();
+        setInterval(updateTime, 1000);
+    </script>
+</body>
+</html>

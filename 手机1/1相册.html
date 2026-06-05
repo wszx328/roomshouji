@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>相册</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* 手机框架样式（保持不变） */
+    .phone-mock {
+      width: 375px;
+      height: 700px;
+      background: #fadadd;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 8px #f8c8d0;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 40px;
+      background: #fff5f7;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 状态栏（保持不变） */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 24px 6px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: #a65e6f;
+      background: #fff5f7;
+      z-index: 10;
+    }
+
+    /* 相册标题栏 - 优化布局，添加返回按钮占位 */
+    .album-header {
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #fff5f7;
+      border-bottom: 1px solid #ffd9e2;
+      position: relative;
+    }
+    /* 新增：主页面返回按钮（隐藏） */
+    .main-back-btn {
+      position: absolute;
+      left: 24px;
+      width: auto;
+      height: 32px;
+      line-height: 32px;
+      padding: 0 8px;
+      /* 改为系统同色系 */
+      color: #a65e6f;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+    }
+    .main-back-btn.show {
+      display: flex;
+    }
+    .album-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #7a4d5a;
+      /* 居中显示，兼容返回按钮 */
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .album-actions {
+      display: flex;
+      gap: 15px;
+      z-index: 1;
+    }
+    .album-action-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a65e6f;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .album-action-btn:hover {
+      background: #ffeef2;
+    }
+
+    /* 相册主体容器 */
+    .album-container {
+      flex: 1;
+      overflow-y: auto;
+      background: #fff;
+    }
+
+    /* 相册分类列表（默认显示） */
+    .album-categories {
+      padding: 15px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+    .category-card {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(255, 100, 145, 0.1);
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .category-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(255, 100, 145, 0.15);
+    }
+    .category-cover {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+    }
+    /* 最近删除分类无封面图样式 */
+    .category-card.no-cover .category-cover {
+      display: none;
+    }
+    .category-card.no-cover .category-info {
+      height: 120px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .category-info {
+      padding: 10px;
+    }
+    .category-name {
+      font-size: 14px;
+      font-weight: 500;
+      color: #7a4d5a;
+      margin-bottom: 3px;
+    }
+    .category-count {
+      font-size: 12px;
+      color: #b35f78;
+    }
+
+    /* 照片浏览页面（默认隐藏） */
+    .photos-grid {
+      display: none;
+      padding: 10px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      /* 增加顶部内边距，避免返回按钮遮挡照片 */
+      padding-top: 60px;
+    }
+    .photos-grid.active {
+      display: grid;
+    }
+    .photo-item {
+      aspect-ratio: 1/1;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+    }
+    .photo-thumbnail {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.2s;
+    }
+    .photo-item:hover .photo-thumbnail {
+      transform: scale(1.05);
+    }
+    .photo-time {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      font-size: 10px;
+      color: white;
+      background: rgba(0,0,0,0.5);
+      padding: 1px 3px;
+      border-radius: 2px;
+      display: none;
+    }
+    .photo-item:hover .photo-time {
+      display: block;
+    }
+    /* 优化：返回按钮样式，解决显示不全问题 */
+    .photo-back {
+      position: absolute;
+      top: 70px; /* 避开状态栏和标题栏 */
+      left: 15px;
+      width: 44px; /* 改为固定宽度，仅容纳箭头 */
+      height: 44px;
+      line-height: 44px;
+      padding: 0; /* 移除内边距 */
+      background: rgba(255, 255, 255, 0.95);
+      /* 改为系统同色系 #a65e6f */
+      color: #a65e6f;
+      display: none;
+      align-items: center;
+      justify-content: center; /* 居中显示箭头 */
+      cursor: pointer;
+      z-index: 15; /* 提高层级 */
+      border-radius: 50%; /* 改为圆形按钮 */
+      font-size: 17px;
+      font-weight: 400;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      /* 确保按钮完整显示 */
+      white-space: nowrap;
+      overflow: visible;
+    }
+    .photo-back i {
+      margin-right: 0; /* 移除箭头右侧间距 */
+      font-size: 16px;
+    }
+    .photos-grid.active .photo-back {
+      display: flex;
+    }
+
+    /* 照片详情页（默认隐藏） */
+    .photo-detail {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 99;
+    }
+    .photo-detail.active {
+      display: flex;
+    }
+    .detail-image {
+      max-width: 100%;
+      max-height: 80%;
+      object-fit: contain;
+    }
+    .detail-info {
+      color: white;
+      padding: 15px;
+      text-align: center;
+      width: 100%;
+    }
+    .detail-time {
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+    .detail-desc {
+      display: none;
+    }
+    .detail-close {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .detail-nav {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      padding: 0 20px;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    .detail-nav-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* 手机系统级底部导航栏（保持不变） */
+    .system-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      background: #fff;
+      padding: 0 40px;
+      border-top: 1px solid #ffd9e2;
+      z-index: 10;
+    }
+    .system-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a65e6f;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .system-nav-btn:hover {
+      background: #ffeef2;
+    }
+    .system-nav-btn:active {
+      background: #ffe2ea;
+    }
+
+    .clue-tag {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-mock">
+    <div class="screen">
+      <!-- 状态栏 -->
+      <div class="status-bar">
+        <span class="status-left"><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i></span>
+        <span class="status-time" id="liveTime">9:41</span>
+        <span class="status-right"><i class="fas fa-battery-full"></i></span>
+      </div>
+
+      <!-- 相册标题栏 - 新增返回按钮，隐藏默认"相册"文字 -->
+      <div class="album-header">
+        <!-- 主页面返回按钮 -->
+        <div class="main-back-btn" onclick="backToCategories()">
+          <i class="fas fa-arrow-left"></i>
+        </div>
+        <!-- 隐藏原有的"相册"文字 -->
+        <div class="album-title"></div>
+        <div class="album-actions">
+          <div class="album-action-btn"><i class="fas fa-search"></i></div>
+          <div class="album-action-btn"><i class="fas fa-ellipsis-v"></i></div>
+        </div>
+      </div>
+
+      <!-- 相册主体 -->
+      <div class="album-container">
+        <!-- 相册分类列表 - 移除朋友聚会，最近删除移到最后且无封面 -->
+        <div class="album-categories" id="albumCategories">
+          <!-- 分类1：个人自拍 -->
+          <div class="category-card" data-category="selfie">
+            <img src="相册/自拍1.jpg" alt="个人自拍" class="category-cover">
+            <div class="category-info">
+              <div class="category-name">个人自拍</div>
+              <div class="category-count">68张照片</div>
+            </div>
+          </div>
+          <!-- 分类2：工作相关 -->
+          <div class="category-card" data-category="work">
+            <img src="相册/工作1.jpg" alt="工作相关" class="category-cover">
+            <div class="category-info">
+              <div class="category-name">工作相关</div>
+              <div class="category-count">43张照片</div>
+            </div>
+          </div>
+          <!-- 分类3：美食记录 -->
+          <div class="category-card" data-category="food">
+            <img src="相册/美食1.jpg" alt="美食记录" class="category-cover">
+            <div class="category-info">
+              <div class="category-name">美食记录</div>
+              <div class="category-count">52张照片</div>
+            </div>
+          </div>
+          <!-- 分类4：旅行（移除了朋友聚会） -->
+          <div class="category-card" data-category="travel">
+            <img src="相册/旅行1.jpg" alt="旅行" class="category-cover">
+            <div class="category-info">
+              <div class="category-name">旅行</div>
+              <div class="category-count">24张照片</div>
+            </div>
+          </div>
+          <!-- 分类5：截图 -->
+          <div class="category-card" data-category="screenshot">
+            <img src="相册/截图1.jpg" alt="截图" class="category-cover">
+            <div class="category-info">
+              <div class="category-name">截图</div>
+              <div class="category-count">17张照片</div>
+            </div>
+          </div>
+          <!-- 分类6：其他 -->
+          <div class="category-card" data-category="other">
+            <img src="相册/其他1.jpg" alt="其他" class="category-cover">
+            <div class="category-info">
+              <div class="category-name">其他</div>
+              <div class="category-count">12张照片</div>
+            </div>
+          </div>
+          <!-- 分类7：最近删除 - 移到最后，添加no-cover类，移除封面图 -->
+          <div class="category-card no-cover" data-category="deleted">
+            <div class="category-cover"></div>
+            <div class="category-info">
+              <div class="category-name">最近删除</div>
+              <div class="category-count">8张照片</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 照片浏览网格 -->
+        <div class="photos-grid" id="photosGrid">
+          <div class="photo-back" onclick="backToCategories()">
+            <i class="fas fa-arrow-left"></i>
+          </div>
+          <!-- 照片项会通过JS动态生成 -->
+        </div>
+      </div>
+
+      <!-- 照片详情页 -->
+      <div class="photo-detail" id="photoDetail">
+        <div class="detail-close" onclick="closePhotoDetail()">
+          <i class="fas fa-times"></i>
+        </div>
+        <div class="detail-nav">
+          <div class="detail-nav-btn" id="prevPhoto" onclick="changePhoto(-1)">
+            <i class="fas fa-chevron-left"></i>
+          </div>
+          <div class="detail-nav-btn" id="nextPhoto" onclick="changePhoto(1)">
+            <i class="fas fa-chevron-right"></i>
+          </div>
+        </div>
+        <img src="" alt="照片详情" class="detail-image" id="detailImage">
+        <div class="detail-info">
+          <div class="detail-time" id="detailTime"></div>
+          <div class="detail-desc" id="detailDesc"></div>
+        </div>
+      </div>
+
+      <!-- 手机系统级底部导航栏 -->
+      <div class="system-nav">
+        <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+          <i class="fas fa-arrow-left"></i>
+        </div>
+        <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+          <i class="fas fa-home"></i>
+        </div>
+        <div class="system-nav-btn" onclick="return false">
+          <i class="fas fa-th"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 实时时间更新（保持不变）
+    function updateTime() {
+      const now = new Date();
+      let hours = now.getHours();
+      let minutes = now.getMinutes();
+      hours = hours < 10 ? '0' + hours : hours;
+      minutes = minutes < 10 ? '0' + minutes : minutes;
+      const timeStr = `${hours}:${minutes}`;
+      document.getElementById('liveTime').innerText = timeStr;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // 相册数据 - 移除朋友聚会（party）相关数据
+    const albumData = {
+      // 1. 个人自拍
+      selfie: [
+        { id: 1, src: "相册/自拍1.jpg", time: "2025年9月18日 14:23", desc: "咖啡厅自拍，精致妆容，阳光透过落地窗" },
+        { id: 2, src: "相册/自拍2.jpg", time: "2025年6月15日 09:47", desc: "办公室工位前自拍，背景是电脑屏幕和文件" },
+        { id: 3, src: "相册/自拍3.jpg", time: "2024年10月10日 18:35", desc: "健身房镜子前自拍，运动装，马尾辫" },
+        { id: 4, src: "相册/自拍4.jpg", time: "2024年7月5日 16:12", desc: "商场试衣间自拍，试穿红色连衣裙" },
+        { id: 5, src: "相册/自拍5.jpg", time: "2024年3月28日 11:06", desc: "车内自拍，戴墨镜，方向盘入镜" },
+        { id: 6, src: "相册/自拍6.jpg", time: "2023年12月20日 22:41", desc: "家中卧室自拍，素颜，睡衣，床头柜有化妆品" },
+        { id: 7, src: "相册/自拍7.jpg", time: "2023年10月15日 19:33", desc: "餐厅自拍，精致妆容，背景可见烛光" },
+        { id: 8, src: "相册/自拍8.jpg", time: "2023年4月8日 08:52", desc: "电梯镜子前自拍，职业装，手拿咖啡杯" },
+        { id: 9, src: "相册/自拍9.jpg", time: "2022年9月15日 10:20", desc: "日常自拍，休闲装" },
+        { id: 10, src: "相册/自拍10.jpg", time: "2022年8月22日 15:45", desc: "户外自拍，公园背景" }
+      ],
+      // 2. 工作相关
+      work: [
+        { id: 1, src: "相册/工作1.jpg", time: "2025年9月12日 15:20", desc: "与网红合影，背景是活动现场" },
+        { id: 2, src: "相册/工作2.jpg", time: "2025年8月8日 10:15", desc: "公司会议室，白板上写着营销方案" },
+        { id: 3, src: "相册/工作3.jpg", time: "2025年7月25日 14:38", desc: "直播设备摆放图，补光灯、手机支架、背景布" },
+        { id: 4, src: "相册/工作4.jpg", time: "2025年1月18日 16:45", desc: "合同文件，顶部写着艺人经纪合约" },
+        { id: 5, src: "相册/工作5.jpg", time: "2024年10月10日 20:12", desc: "活动现场照，舞台灯光，观众席" },
+        { id: 6, src: "相册/工作6.jpg", time: "2024年9月30日 17:29", desc: "办公桌上的工作笔记本，密密麻麻写满文字" },
+        { id: 7, src: "相册/工作7.jpg", time: "2024年3月21日 11:23", desc: "与林晓宇的工作合影，摄影棚背景，林晓宇穿白衬衫", isClue: true },
+        { id: 8, src: "相册/工作8.jpg", time: "2023年7月20日 14:56", desc: "林晓宇宣传照拍摄现场，白色背景前调整灯光", isClue: true },
+        { id: 9, src: "相册/工作9.jpg", time: "2023年6月18日 19:45", desc: "林晓宇首次直播截图，观看人数2.3万", isClue: true },
+        { id: 10, src: "相册/工作10.jpg", time: "2023年5月10日 13:37", desc: "林晓宇话题营销方案策划文档", isClue: true }
+      ],
+      // 3. 美食记录
+      food: [
+        { id: 1, src: "相册/美食1.jpg", time: "2025年11月16日 15:28", desc: "法式甜点，马卡龙和提拉米苏" },
+        { id: 2, src: "相册/美食2.jpg", time: "2025年7月9日 12:43", desc: "日料拼盘，三文鱼刺身、寿司" },
+        { id: 3, src: "相册/美食3.jpg", time: "2025年3月2日 16:17", desc: "网红奶茶，杯子上印着店名" },
+        { id: 4, src: "相册/美食4.jpg", time: "2024年10月26日 19:05", desc: "火锅，红油翻滚，配菜丰盛" },
+        { id: 5, src: "相册/美食5.jpg", time: "2023年9月18日 18:30", desc: "西餐牛排，黑椒酱汁" }
+      ],
+      // 4. 旅行
+      travel: [
+        { id: 1, src: "相册/旅行1.jpg", time: "2024年9月15日 18:46", desc: "海边日落，苏梦琪背影剪影" },
+        { id: 2, src: "相册/旅行2.jpg", time: "2023年7月20日 11:29", desc: "古镇街道，石板路和木质建筑" },
+        { id: 3, src: "相册/旅行3.jpg", time: "2023年5月8日 06:33", desc: "山顶风景，云海翻涌" },
+        { id: 4, src: "相册/旅行4.jpg", time: "2022年6月12日 14:20", desc: "城市地标打卡照" }
+      ],
+      // 5. 截图
+      screenshot: [
+        { id: 1, src: "相册/截图1.jpg", time: "2025年12月11日 14:22", desc: "微信聊天记录：林晓宇问六根手指，琪姐说别担心是话题", isClue: true },
+        { id: 2, src: "相册/截图2.jpg", time: "2025年12月10日 09:17", desc: "微博热搜：林晓宇六根手指 爆，热度534万", isClue: true },
+        { id: 3, src: "相册/截图3.jpg", time: "2025年11月20日 22:35", desc: "论坛帖子：扒一扒林晓宇的灵异传闻", isClue: true },
+        { id: 4, src: "相册/截图4.jpg", time: "2025年9月10日 10:48", desc: "银行转账记录，58000元" },
+        { id: 5, src: "相册/截图5.jpg", time: "2025年8月25日 16:54", desc: "营销号私信：问林晓宇的料能否发，琪姐说发吧别太过" },
+        { id: 6, src: "相册/截图6.jpg", time: "2024年10月6日 15:03", desc: "新闻：林晓宇人气暴涨，粉丝破200万", isClue: true },
+        { id: 7, src: "相册/截图7.jpg", time: "2024年6月30日 09:41", desc: "营销文档：制造话题的12种方法，标红灵异元素", isClue: true },
+        { id: 8, src: "相册/截图8.jpg", time: "2024年1月16日 23:47", desc: "神秘短信：你知道谣言会成真吗？", isClue: true }
+      ],
+      // 6. 其他
+      other: [
+        { id: 1, src: "相册/其他1.jpg", time: "2025年12月13日 14:18", desc: "酒店" },
+        { id: 2, src: "相册/其他2.jpg", time: "2025年12月12日 13:56", desc: "酒店" },
+        { id: 3, src: "相册/其他3.jpg", time: "2025年11月25日 21:47", desc: "酒店" },
+        { id: 4, src: "相册/其他4.jpg", time: "2025年6月20日 20:22", desc: "邀请函" }
+      ],
+      // 7. 最近删除
+      deleted: [
+        { id: 1, src: "相册/删除1.jpg", time: "2025年12月13日 23:50（删除：12月13日23:52）", desc: "林晓宇最后见面照，表情疲惫，右手六根手指", isClue: true },
+        { id: 2, src: "相册/删除2.jpg", time: "2025年12月13日 00:47（删除：12月13日01:15）", desc: "镜子前哭泣照，眼睛红肿，妆容花掉", isClue: true },
+        { id: 3, src: "相册/删除3.jpg", time: "2025年12月12日 13:56（删除：12月13日01:15）", desc: "手写道歉信：晓宇对不起，我不知道会这样", isClue: true },
+        { id: 4, src: "相册/删除4.jpg", time: "2025年5月19日 16:35（删除：5月20日09:41）", desc: "警察局门口照片，车内拍摄" },
+        { id: 5, src: "相册/删除5.jpg", time: "2025年4月30日 15:42（删除：5月1日11:08）", desc: "寺庙照片，香火缭绕", isClue: true },
+        { id: 6, src: "相册/删除6.jpg", time: "2025年3月30日 15:58（删除：5月1日11:08）", desc: "求签：因果循环，自作自受", isClue: true },
+        { id: 7, src: "相册/删除7.jpg", time: "2025年3月20日 17:34（删除：3月22日23:52）", desc: "ROOM酒店邀请函，烫金信封", isClue: true },
+        { id: 8, src: "相册/删除8.jpg", time: "2025年1月29日 17:35（删除：3月22日23:52）", desc: "邀请函内容：关于林晓宇失踪案的关键线索", isClue: true }
+      ]
+    };
+
+    // 当前选中的分类和照片索引
+    let currentCategory = '';
+    let currentPhotos = [];
+    let currentPhotoIndex = 0;
+
+    // 点击分类卡片，显示对应照片网格
+    const categoryCards = document.querySelectorAll('.category-card');
+    categoryCards.forEach(card => {
+      card.addEventListener('click', function() {
+        currentCategory = this.getAttribute('data-category');
+        currentPhotos = albumData[currentCategory];
+        
+        // 隐藏分类列表，显示照片网格
+        document.getElementById('albumCategories').style.display = 'none';
+        const photosGrid = document.getElementById('photosGrid');
+        photosGrid.classList.add('active');
+        
+        // 清空并生成照片项
+        photosGrid.innerHTML = '';
+        // 添加返回按钮（适配新样式）
+        const backBtn = document.createElement('div');
+        backBtn.className = 'photo-back';
+        // 仅保留箭头，移除"返回"文字
+        backBtn.innerHTML = '<i class="fas fa-arrow-left"></i>';
+        backBtn.onclick = backToCategories;
+        photosGrid.appendChild(backBtn);
+        
+        // 生成照片项
+        currentPhotos.forEach((photo, index) => {
+          const photoItem = document.createElement('div');
+          photoItem.className = 'photo-item';
+          photoItem.onclick = () => openPhotoDetail(index);
+          
+          photoItem.innerHTML = `
+            <img src="${photo.src}" alt="${photo.desc}" class="photo-thumbnail">
+            <div class="photo-time">${photo.time}</div>
+          `;
+          photosGrid.appendChild(photoItem);
+        });
+        
+        // 显示标题栏的返回按钮
+        document.querySelector('.main-back-btn').classList.add('show');
+      });
+    });
+
+    // 返回分类列表
+    function backToCategories() {
+      document.getElementById('photosGrid').classList.remove('active');
+      document.getElementById('albumCategories').style.display = 'grid';
+      closePhotoDetail(); // 关闭照片详情
+      // 隐藏标题栏的返回按钮
+      document.querySelector('.main-back-btn').classList.remove('show');
+    }
+
+    // 打开照片详情
+    function openPhotoDetail(index) {
+      currentPhotoIndex = index;
+      const photo = currentPhotos[index];
+      const detail = document.getElementById('photoDetail');
+      
+      document.getElementById('detailImage').src = photo.src;
+      document.getElementById('detailTime').innerText = photo.time;
+      
+      detail.classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    // 关闭照片详情
+    function closePhotoDetail() {
+      document.getElementById('photoDetail').classList.remove('active');
+      document.body.style.overflow = 'auto';
+    }
+
+    // 切换照片（上一张/下一张）
+    function changePhoto(direction) {
+      let newIndex = currentPhotoIndex + direction;
+      if (newIndex < 0) newIndex = currentPhotos.length - 1;
+      if (newIndex >= currentPhotos.length) newIndex = 0;
+      
+      openPhotoDetail(newIndex);
+    }
+
+    // 键盘导航（左右箭头切换，ESC关闭）
+    document.addEventListener('keydown', function(e) {
+      if (document.getElementById('photoDetail').classList.contains('active')) {
+        if (e.key === 'ArrowLeft') {
+          changePhoto(-1);
+        } else if (e.key === 'ArrowRight') {
+          changePhoto(1);
+        } else if (e.key === 'Escape') {
+          closePhotoDetail();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

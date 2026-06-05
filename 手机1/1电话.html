@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>电话 </title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* 保持原有手机框架样式不变 */
+    .phone-mock {
+      width: 375px;
+      height: 700px;
+      background: #fadadd;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 8px #f8c8d0;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 40px;
+      background: #fff5f7;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 状态栏 */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 24px 6px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: #a65e6f;
+      background: #fff5f7;
+      z-index: 10;
+    }
+
+    /* 电话页面主体容器 */
+    .tel-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 电话功能标签栏（拨号/通话记录/联系人/收藏）- 移到系统导航栏上方 */
+    .tel-tabs {
+      display: flex;
+      justify-content: space-around;
+      background: #fff;
+      padding: 8px 0;
+      border-top: 1px solid #ffd9e2;
+      position: relative;
+      z-index: 5;
+    }
+    .tel-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      color: #a65e6f;
+      padding: 6px 0;
+      width: 100%;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+    .tel-tab.active {
+      color: #ff6f91;
+      border-bottom: 2px solid #ff6f91;
+      font-weight: 600;
+    }
+    .tel-tab i {
+      font-size: 20px;
+    }
+
+    /* 标签内容区域 */
+    .tel-tab-content {
+      flex: 1;
+      overflow-y: auto;
+      display: none;
+      padding-bottom: 10px;
+    }
+    .tel-tab-content.active {
+      display: block;
+    }
+
+    /* ========== 拨号页面样式 ========== */
+    /* 号码显示栏 */
+    .number-display {
+      text-align: center;
+      padding: 25px 0;
+      font-size: 28px;
+      color: #7a4d5a;
+      letter-spacing: 2px;
+      border-bottom: 1px solid #ffd9e2;
+    }
+    /* 数字键盘区域 */
+    .dial-pad {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      margin-top: 20px;
+    }
+    .dial-btn {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 8px rgba(255, 100, 145, 0.15);
+      cursor: pointer;
+      transition: transform 0.1s, background 0.2s;
+      margin: 0 auto;
+    }
+    .dial-btn:hover {
+      background: #ffeef2;
+    }
+    .dial-btn:active {
+      transform: scale(0.95);
+      background: #ffe2ea;
+    }
+    .dial-num {
+      font-size: 24px;
+      font-weight: 500;
+      color: #7a4d5a;
+      margin-bottom: 2px;
+    }
+    .dial-text {
+      font-size: 11px;
+      color: #b35f78;
+    }
+    /* 拨号操作按钮 */
+    .dial-actions {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      padding: 25px 0;
+    }
+    .action-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .action-btn.call {
+      background: #34C759;
+      color: white;
+    }
+    .action-btn.delete {
+      background: #ffe2ea;
+      color: #ff6f91;
+    }
+    .action-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* ========== 通话记录页面样式 ========== */
+    .call-logs {
+      padding: 10px 0;
+    }
+    .log-header {
+      padding: 8px 20px;
+      font-size: 13px;
+      color: #b9466a;
+      font-weight: 600;
+      background: #ffeef2;
+    }
+    .call-log-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      gap: 15px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .call-log-item:hover {
+      background: #ffeef2;
+    }
+    .log-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #ffe2ea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ff6f91;
+    }
+    .log-info {
+      flex: 1;
+    }
+    .log-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: #7a4d5a;
+      margin-bottom: 2px;
+    }
+    .log-number {
+      font-size: 13px;
+      color: #b35f78;
+    }
+    .log-time {
+      font-size: 12px;
+      color: #b35f78;
+    }
+    .log-tag {
+      background: #ff3b30;
+      color: white;
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 10px;
+      margin-left: 8px;
+    }
+
+    /* ========== 联系人页面样式 ========== */
+    .contacts-list {
+      padding: 10px 0;
+    }
+    .contact-letter {
+      padding: 8px 20px;
+      font-size: 13px;
+      color: #b9466a;
+      font-weight: 600;
+      background: #ffeef2;
+    }
+    .contact-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 20px;
+      gap: 15px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .contact-item:hover {
+      background: #ffeef2;
+    }
+    .contact-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ffe2ea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ff6f91;
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .contact-info {
+      flex: 1;
+    }
+    .contact-name {
+      font-size: 16px;
+      font-weight: 500;
+      color: #7a4d5a;
+      margin-bottom: 2px;
+    }
+    .contact-desc {
+      font-size: 13px;
+      color: #b35f78;
+    }
+
+    /* ========== 收藏页面样式 ========== */
+    .favorites-list {
+      padding: 10px 0;
+    }
+    .favorite-item {
+      display: flex;
+      align-items: center;
+      padding: 15px 20px;
+      gap: 15px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .favorite-item:hover {
+      background: #ffeef2;
+    }
+    .favorite-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: #ffe2ea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ff6f91;
+      font-size: 20px;
+      font-weight: 600;
+    }
+    .favorite-info {
+      flex: 1;
+    }
+    .favorite-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #7a4d5a;
+      margin-bottom: 3px;
+    }
+    .favorite-number {
+      font-size: 14px;
+      color: #b35f78;
+    }
+    .favorite-actions {
+      display: flex;
+      gap: 15px;
+    }
+    .favorite-action-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #ffe2ea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ff6f91;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .favorite-action-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* 手机系统级底部导航栏（返回/主页/多任务） */
+    .system-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      background: #fff;
+      padding: 0 40px;
+      border-top: 1px solid #ffd9e2;
+      z-index: 10;
+    }
+    .system-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a65e6f;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .system-nav-btn:hover {
+      background: #ffeef2;
+    }
+    .system-nav-btn:active {
+      background: #ffe2ea;
+    }
+
+    /* 等待通话页面 */
+    .calling-page {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      z-index: 99;
+    }
+    .calling-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: #ffe2ea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ff6f91;
+      font-size: 40px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    .calling-text {
+      font-size: 24px;
+      margin-bottom: 10px;
+    }
+    .calling-number {
+      font-size: 16px;
+      opacity: 0.8;
+      margin-bottom: 50px;
+    }
+    .calling-actions {
+      display: flex;
+      gap: 30px;
+    }
+    .calling-btn {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .calling-btn.hangup {
+      background: #ff3b30;
+      color: #fff;
+    }
+    .calling-btn.mute {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+    .calling-btn.speaker {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-mock">
+    <div class="screen">
+      <!-- 状态栏 -->
+      <div class="status-bar">
+        <span class="status-left"><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i></span>
+        <span class="status-time" id="liveTime">9:41</span>
+        <span class="status-right"><i class="fas fa-battery-full"></i></span>
+      </div>
+
+      <!-- 电话页面主体 -->
+      <div class="tel-container">
+        <!-- 电话功能标签栏（拨号/通话记录/联系人/收藏）- 拨号添加电话图标 -->
+        <div class="tel-tabs">
+          <div class="tel-tab active" data-tab="dial">
+            <i class="fas fa-phone"></i>
+            <span>拨号</span>
+          </div>
+          <div class="tel-tab" data-tab="calllogs">
+            <i class="fas fa-history"></i>
+            <span>通话记录</span>
+          </div>
+          <div class="tel-tab" data-tab="contacts">
+            <i class="fas fa-address-book"></i>
+            <span>联系人</span>
+          </div>
+          <div class="tel-tab" data-tab="favorites">
+            <i class="fas fa-star"></i>
+            <span>收藏</span>
+          </div>
+        </div>
+
+        <!-- 拨号页面内容 -->
+        <div class="tel-tab-content active" id="dial-content">
+          <!-- 号码显示 -->
+          <div class="number-display" id="dial-number"></div>
+          
+          <!-- 数字键盘 -->
+          <div class="dial-pad">
+            <div class="dial-btn" onclick="addDialNumber('1')">
+              <span class="dial-num">1</span>
+              <span class="dial-text"></span>
+            </div>
+            <div class="dial-btn" onclick="addDialNumber('2')">
+              <span class="dial-num">2</span>
+              <span class="dial-text">ABC</span>
+            </div>
+            <div class="dial-btn" onclick="addDialNumber('3')">
+              <span class="dial-num">3</span>
+              <span class="dial-text">DEF</span>
+            </div>
+            <div class="dial-btn" onclick="addDialNumber('4')">
+              <span class="dial-num">4</span>
+              <span class="dial-text">GHI</span>
+            </div>
+            <div class="dial-btn" onclick="addDialNumber('5')">
+              <span class="dial-num">5</span>
+              <span class="dial-text">JKL</span>
+            </div>
+            <div class="dial-btn" onclick="addDialNumber('6')">
+              <span class="dial-num">6</span>
+              <span class="dial-text">MNO</span>
+            </div>
+            <div class="dial-btn" onclick="addDialNumber('7')">
+              <span class="dial-num">7</span>
+              <span class="dial-text">PQRS</span>
+            </div>
+            <div class="dial-btn" onclick="addDialNumber('8')">
+              <span class="dial-num">8</span>
+              <span class="dial-text">TUV</span>
+            </div>
+            <div class="dial-btn" onclick="addDialNumber('9')">
+              <span class="dial-num">9</span>
+              <span class="dial-text">WXYZ</span>
+            </div>
+            <div class="dial-btn" onclick="addDialNumber('*')">
+              <span class="dial-num">*</span>
+              <span class="dial-text"></span>
+            </div>
+            <div class="dial-btn" onclick="addDialNumber('0')">
+              <span class="dial-num">0</span>
+              <span class="dial-text">+</span>
+            </div>
+            <div class="dial-btn" onclick="addDialNumber('#')">
+              <span class="dial-num">#</span>
+              <span class="dial-text"></span>
+            </div>
+          </div>
+
+          <!-- 拨号操作按钮 -->
+          <div class="dial-actions">
+            <div class="action-btn delete" onclick="deleteDialNumber()">
+              <i class="fas fa-backspace"></i>
+            </div>
+            <div class="action-btn call" onclick="makeCall()">
+              <i class="fas fa-phone"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- 通话记录页面内容 -->
+        <div class="tel-tab-content" id="calllogs-content">
+          <div class="call-logs">
+            <div class="log-header">最近通话</div>
+            <div class="call-log-item" onclick="setDialNumber('13888888888')">
+              <div class="log-icon"><i class="fas fa-phone-slash"></i></div>
+              <div class="log-info">
+                <div class="log-name">陌生来电 <span class="log-tag">广告推销</span></div>
+                <div class="log-number">13888888888</div>
+              </div>
+              <div class="log-time">今天 08:25</div>
+            </div>
+            <div class="call-log-item" onclick="setDialNumber('13899991111')">
+              <div class="log-icon"><i class="fas fa-phone"></i></div>
+              <div class="log-info">
+                <div class="log-name">快递外卖</div>
+                <div class="log-number">13899991111</div>
+              </div>
+              <div class="log-time">昨天 18:40</div>
+            </div>
+            <div class="call-log-item" onclick="setDialNumber('13777777777')">
+              <div class="log-icon"><i class="fas fa-phone-alt"></i></div>
+              <div class="log-info">
+                <div class="log-name">妈妈</div>
+                <div class="log-number">13777777777</div>
+              </div>
+              <div class="log-time">昨天 12:15</div>
+            </div>
+            <div class="call-log-item" onclick="setDialNumber('13666666666')">
+              <div class="log-icon"><i class="fas fa-phone-slash"></i></div>
+              <div class="log-info">
+                <div class="log-name">公司老板</div>
+                <div class="log-number">13666666666</div>
+              </div>
+              <div class="log-time">前天 10:30</div>
+            </div>
+            <div class="call-log-item" onclick="setDialNumber('02088888888')">
+              <div class="log-icon"><i class="fas fa-phone"></i></div>
+              <div class="log-info">
+                <div class="log-name">前台小美</div>
+                <div class="log-number">020-88888888</div>
+              </div>
+              <div class="log-time">周一 15:20</div>
+            </div>
+            <div class="call-log-item" onclick="setDialNumber('15900000000')">
+              <div class="log-icon"><i class="fas fa-phone-slash"></i></div>
+              <div class="log-info">
+                <div class="log-name">化妆师小刘</div>
+                <div class="log-number">15900000000</div>
+              </div>
+              <div class="log-time">上周六 14:50</div>
+            </div>
+            <div class="call-log-item" onclick="setDialNumber('18188888888')">
+              <div class="log-icon"><i class="fas fa-phone"></i></div>
+              <div class="log-info">
+                <div class="log-name">直播平台客服</div>
+                <div class="log-number">18188888888</div>
+              </div>
+              <div class="log-time">上周五 09:10</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 联系人页面内容 -->
+        <div class="tel-tab-content" id="contacts-content">
+          <div class="contacts-list">
+            <div class="contact-letter">C</div>
+            <div class="contact-item" onclick="setDialNumber('13666666666')">
+              <div class="contact-avatar">公</div>
+              <div class="contact-info">
+                <div class="contact-name">公司老板</div>
+                <div class="contact-desc">13666666666</div>
+              </div>
+            </div>
+            <div class="contact-item" onclick="setDialNumber('18088888888')">
+              <div class="contact-avatar">场</div>
+              <div class="contact-info">
+                <div class="contact-name">场地负责人-陈哥</div>
+                <div class="contact-desc">18088888888</div>
+              </div>
+            </div>
+
+            <div class="contact-letter">H</div>
+            <div class="contact-item" onclick="setDialNumber('13777777777')">
+              <div class="contact-avatar">妈</div>
+              <div class="contact-info">
+                <div class="contact-name">妈妈</div>
+                <div class="contact-desc">13777777777</div>
+              </div>
+            </div>
+            <div class="contact-item" onclick="setDialNumber('18288888888')">
+              <div class="contact-avatar">黄</div>
+              <div class="contact-info">
+                <div class="contact-name">合作品牌-黄经理</div>
+                <div class="contact-desc">18288888888</div>
+              </div>
+            </div>
+
+            <div class="contact-letter">L</div>
+            <div class="contact-item" onclick="setDialNumber('13999999999')">
+              <div class="contact-avatar">林</div>
+              <div class="contact-info">
+                <div class="contact-name">林晓宇</div>
+                <div class="contact-desc">13999999999</div>
+              </div>
+            </div>
+            <div class="contact-item" onclick="setDialNumber('15900000000')">
+              <div class="contact-avatar">刘</div>
+              <div class="contact-info">
+                <div class="contact-name">化妆师小刘</div>
+                <div class="contact-desc">15900000000</div>
+              </div>
+            </div>
+            <div class="contact-item" onclick="setDialNumber('15800000000')">
+              <div class="contact-avatar">峰</div>
+              <div class="contact-info">
+                <div class="contact-name">摄影师-阿峰</div>
+                <div class="contact-desc">15800000000</div>
+              </div>
+            </div>
+            <div class="contact-item" onclick="setDialNumber('18388888888')">
+              <div class="contact-avatar">李</div>
+              <div class="contact-info">
+                <div class="contact-name">流量运营-李姐</div>
+                <div class="contact-desc">18388888888</div>
+              </div>
+            </div>
+
+            <div class="contact-letter">Q</div>
+            <div class="contact-item" onclick="setDialNumber('13555555555')">
+              <div class="contact-avatar">王</div>
+              <div class="contact-info">
+                <div class="contact-name">财务部-王姐</div>
+                <div class="contact-desc">13555555555</div>
+              </div>
+            </div>
+            <div class="contact-item" onclick="setDialNumber('18488888888')">
+              <div class="contact-avatar">钱</div>
+              <div class="contact-info">
+                <div class="contact-name">签约博主-倩倩</div>
+                <div class="contact-desc">18488888888</div>
+              </div>
+            </div>
+
+            <div class="contact-letter">T</div>
+            <div class="contact-item" onclick="setDialNumber('15700000000')">
+              <div class="contact-avatar">婷</div>
+              <div class="contact-info">
+                <div class="contact-name">婷婷</div>
+                <div class="contact-desc">15700000000</div>
+              </div>
+            </div>
+            <div class="contact-item" onclick="setDialNumber('02088888888')">
+              <div class="contact-avatar">美</div>
+              <div class="contact-info">
+                <div class="contact-name">前台小美</div>
+                <div class="contact-desc">020-88888888</div>
+              </div>
+            </div>
+            <div class="contact-item" onclick="setDialNumber('18588888888')">
+              <div class="contact-avatar">唐</div>
+              <div class="contact-info">
+                <div class="contact-name">投放专员-唐哥</div>
+                <div class="contact-desc">18588888888</div>
+              </div>
+            </div>
+
+            <div class="contact-letter">W</div>
+            <div class="contact-item" onclick="setDialNumber('15600000000')">
+              <div class="contact-avatar">王</div>
+              <div class="contact-info">
+                <div class="contact-name">外卖小哥</div>
+                <div class="contact-desc">15600000000</div>
+              </div>
+            </div>
+            <div class="contact-item" onclick="setDialNumber('18688888888')">
+              <div class="contact-avatar">吴</div>
+              <div class="contact-info">
+                <div class="contact-name">网红孵化-吴总</div>
+                <div class="contact-desc">18688888888</div>
+              </div>
+            </div>
+
+            <div class="contact-letter">Y</div>
+            <div class="contact-item" onclick="setDialNumber('15000000000')">
+              <div class="contact-avatar">杨</div>
+              <div class="contact-info">
+                <div class="contact-name">瑜伽教练</div>
+                <div class="contact-desc">15000000000</div>
+              </div>
+            </div>
+            <div class="contact-item" onclick="setDialNumber('18788888888')">
+              <div class="contact-avatar">杨</div>
+              <div class="contact-info">
+                <div class="contact-name">直播运营-杨杨</div>
+                <div class="contact-desc">18788888888</div>
+              </div>
+            </div>
+            <div class="contact-item" onclick="setDialNumber('18888888888')">
+              <div class="contact-avatar">游</div>
+              <div class="contact-info">
+                <div class="contact-name">内容策划-游游</div>
+                <div class="contact-desc">18888888888</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 收藏页面内容 -->
+        <div class="tel-tab-content" id="favorites-content">
+          <div class="favorites-list">
+            <div class="favorite-item">
+              <div class="favorite-avatar">林</div>
+              <div class="favorite-info">
+                <div class="favorite-name">林晓宇</div>
+                <div class="favorite-number">13999999999</div>
+              </div>
+              <div class="favorite-actions">
+                <div class="favorite-action-btn" onclick="setDialNumber('13999999999')">
+                  <i class="fas fa-phone"></i>
+                </div>
+              </div>
+            </div>
+            <div class="favorite-item">
+              <div class="favorite-avatar">妈</div>
+              <div class="favorite-info">
+                <div class="favorite-name">妈妈</div>
+                <div class="favorite-number">13777777777</div>
+              </div>
+              <div class="favorite-actions">
+                <div class="favorite-action-btn" onclick="setDialNumber('13777777777')">
+                  <i class="fas fa-phone"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 手机系统级底部导航栏 -->
+      <div class="system-nav">
+        <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+          <i class="fas fa-arrow-left"></i>
+        </div>
+        <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+          <i class="fas fa-home"></i>
+        </div>
+        <div class="system-nav-btn" onclick="return false">
+          <i class="fas fa-th"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- 等待通话页面 -->
+    <div class="calling-page" id="callingPage">
+      <div class="calling-avatar" id="callingAvatar">林</div>
+      <div class="calling-text" id="callingName">林晓宇</div>
+      <div class="calling-number" id="callingNumber">13999999999</div>
+      <div class="calling-actions">
+        <div class="calling-btn mute">
+          <i class="fas fa-microphone-slash"></i>
+        </div>
+        <div class="calling-btn speaker">
+          <i class="fas fa-volume-up"></i>
+        </div>
+        <div class="calling-btn hangup" onclick="hangUpCall()">
+          <i class="fas fa-phone-slash"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 实时时间更新
+    function updateTime() {
+      const now = new Date();
+      let hours = now.getHours();
+      let minutes = now.getMinutes();
+      hours = hours < 10 ? '0' + hours : hours;
+      minutes = minutes < 10 ? '0' + minutes : minutes;
+      const timeStr = `${hours}:${minutes}`;
+      document.getElementById('liveTime').innerText = timeStr;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // ---------- 音频管理（根据需求修改） ----------
+    // 创建两个音频对象
+    var audioLin = new Audio('林通话.mp3');
+    audioLin.loop = false;           // 林晓宇的音频不循环，播放一次后自动结束
+    audioLin.preload = 'auto';
+
+    var audioDefault = new Audio('通话.mp3');
+    audioDefault.loop = true;        // 其他通话保持循环
+    audioDefault.preload = 'auto';
+
+    // 监听林晓宇音频播放完毕事件，自动挂断并返回上一页
+    audioLin.addEventListener('ended', hangUpCall);
+
+    // 停止所有音频并重置进度
+    function stopAllAudio() {
+      audioLin.pause();
+      audioLin.currentTime = 0;
+      audioDefault.pause();
+      audioDefault.currentTime = 0;
+    }
+    // ---------------------------------------------
+
+    // 标签切换逻辑
+    const tabs = document.querySelectorAll('.tel-tab');
+    const tabContents = document.querySelectorAll('.tel-tab-content');
+    
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        // 移除所有active类
+        tabs.forEach(t => t.classList.remove('active'));
+        tabContents.forEach(c => c.classList.remove('active'));
+        
+        // 添加当前active类
+        tab.classList.add('active');
+        const tabId = tab.getAttribute('data-tab');
+        document.getElementById(`${tabId}-content`).classList.add('active');
+      });
+    });
+
+    // 拨号键盘逻辑
+    let dialNumber = '';
+    const dialNumberEl = document.getElementById('dial-number');
+    const callingPage = document.getElementById('callingPage');
+    const callingAvatar = document.getElementById('callingAvatar');
+    const callingName = document.getElementById('callingName');
+    const callingNumber = document.getElementById('callingNumber');
+
+    // 号码姓名映射表
+    const numberToName = {
+      '13888888888': '陌生来电',
+      '13899991111': '快递外卖',
+      '13999999999': '林晓宇',
+      '13777777777': '妈妈',
+      '13666666666': '公司老板',
+      '02088888888': '前台小美',
+      '15900000000': '化妆师小刘',
+      '15800000000': '摄影师-阿峰',
+      '13555555555': '财务部-王姐',
+      '15700000000': '婷婷',
+      '15600000000': '外卖小哥',
+      '15000000000': '瑜伽教练',
+      '18088888888': '场地负责人-陈哥',
+      '18288888888': '合作品牌-黄经理',
+      '18388888888': '流量运营-李姐',
+      '18488888888': '签约博主-倩倩',
+      '18588888888': '投放专员-唐哥',
+      '18688888888': '网红孵化-吴总',
+      '18788888888': '直播运营-杨杨',
+      '18888888888': '内容策划-游游',
+      '18188888888': '直播平台客服'
+    };
+
+    // 添加数字
+    function addDialNumber(num) {
+      dialNumber += num;
+      dialNumberEl.innerText = dialNumber;
+    }
+
+    // 删除数字
+    function deleteDialNumber() {
+      dialNumber = dialNumber.slice(0, -1);
+      dialNumberEl.innerText = dialNumber;
+    }
+
+    // 设置拨号号码（从通话记录/联系人点击）
+    function setDialNumber(num) {
+      dialNumber = num;
+      dialNumberEl.innerText = dialNumber;
+      // 切换到拨号标签
+      tabs.forEach(t => t.classList.remove('active'));
+      tabContents.forEach(c => c.classList.remove('active'));
+      document.querySelector('[data-tab="dial"]').classList.add('active');
+      document.getElementById('dial-content').classList.add('active');
+    }
+
+    // 拨打电话（跳转到等待通话页面）
+    function makeCall() {
+      if (dialNumber === '') {
+        alert('请输入电话号码');
+        return;
+      }
+      
+      // 获取联系人姓名
+      const name = numberToName[dialNumber] || '未知号码';
+      // 获取头像文字（取姓名第一个字）
+      const avatarText = name.charAt(0);
+      
+      // 更新通话页面信息
+      callingAvatar.innerText = avatarText;
+      callingName.innerText = name;
+      callingNumber.innerText = dialNumber;
+      
+      // 停止当前可能正在播放的任何通话音频
+      stopAllAudio();
+
+      // 根据姓名播放对应的本地音频
+      if (name === '林晓宇') {
+        // 林晓宇音频已经设为不循环，播放一次后自动触发 ended 事件
+        audioLin.play().catch(e => console.log('播放【林通话.mp3】失败:', e));
+      } else {
+        // 其他通话循环播放
+        audioDefault.play().catch(e => console.log('播放【通话.mp3】失败:', e));
+      }
+
+      // 显示通话页面
+      callingPage.style.display = 'flex';
+    }
+
+    // 挂断电话
+    function hangUpCall() {
+      callingPage.style.display = 'none';
+      // 停止所有音频 (挂断后静音)
+      stopAllAudio();
+    }
+  </script>
+</body>
+</html>

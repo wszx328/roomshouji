@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>淘宝</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* 手机框架（完全保留原尺寸样式） */
+    .phone-mock {
+      width: 375px;
+      height: 700px;
+      background: #fadadd;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 8px #f8c8d0;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 40px;
+      background: #f5f5f5;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 状态栏（原生样式保留） */
+    .status-bar {
+      height: 44px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 16px;
+      font-size: 14px;
+      color: #000;
+      background: #fff;
+      z-index: 10;
+    }
+
+    /* 淘宝顶部导航栏（动态切换） */
+    .tb-header {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      background: #fff;
+      border-bottom: 1px solid #eee;
+      z-index: 9;
+    }
+    /* 首页头部：搜索框+功能按钮 */
+    .header-home {
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tb-search {
+      flex: 1;
+      height: 32px;
+      background: #f4f4f4;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 14px;
+      color: #999;
+    }
+    .tb-search i {
+      margin-right: 6px;
+      font-size: 14px;
+    }
+    .header-icon {
+      font-size: 20px;
+      color: #333;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    /* 通用标题头部 */
+    .header-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #333;
+      margin: 0 auto;
+    }
+
+    /* 淘宝主内容区 */
+    .tb-content {
+      flex: 1;
+      overflow-y: auto;
+      background: #f5f5f5;
+      display: none;
+    }
+    .tb-content.active {
+      display: block;
+    }
+
+    /* ========== 淘宝底部Tab栏 ========== */
+    .tb-tabbar {
+      height: 50px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      background: #fff;
+      border-top: 1px solid #eee;
+      padding-bottom: 2px;
+      z-index: 10;
+    }
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      width: 25%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .tab-icon {
+      font-size: 22px;
+      color: #666;
+    }
+    .tab-text {
+      font-size: 10px;
+      color: #666;
+    }
+    /* 淘宝主色：橘红色 #FF4400 */
+    .tab-item.active .tab-icon,
+    .tab-item.active .tab-text {
+      color: #FF4400;
+    }
+
+    /* ========== 1. 淘宝首页 ========== */
+    /* 轮播图 */
+    .banner {
+      height: 140px;
+      background: #fff;
+      padding: 8px;
+    }
+    .banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+    /* 分类导航 */
+    .category {
+      background: #fff;
+      padding: 12px 0;
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .category-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .category-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ffebec;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FF4400;
+      font-size: 18px;
+    }
+    .category-name {
+      font-size: 12px;
+      color: #333;
+    }
+    /* 商品推荐 */
+    .goods-section {
+      margin-top: 8px;
+      background: #fff;
+      padding: 8px;
+    }
+    .section-title {
+      font-size: 16px;
+      font-weight: 600;
+      padding: 8px;
+      color: #333;
+    }
+    .goods-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .goods-item {
+      background: #fafafa;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .goods-img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+    }
+    .goods-info {
+      padding: 6px;
+    }
+    .goods-name {
+      font-size: 12px;
+      color: #333;
+      height: 32px;
+      overflow: hidden;
+      line-height: 16px;
+    }
+    .goods-price {
+      font-size: 14px;
+      color: #FF4400;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .goods-sales {
+      font-size: 10px;
+      color: #999;
+      margin-top: 2px;
+    }
+
+    /* ========== 2. 消息页面 ========== */
+    .msg-list {
+      background: #fff;
+      margin-top: 8px;
+    }
+    .msg-item {
+      display: flex;
+      align-items: center;
+      padding: 12px;
+      border-bottom: 1px solid #f5f5f5;
+      cursor: pointer;
+    }
+    .msg-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ffebec;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FF4400;
+      margin-right: 12px;
+    }
+    .msg-info {
+      flex: 1;
+    }
+    .msg-name {
+      font-size: 15px;
+      color: #333;
+    }
+    .msg-desc {
+      font-size: 12px;
+      color: #999;
+      margin-top: 4px;
+    }
+    .msg-time {
+      font-size: 10px;
+      color: #999;
+    }
+
+    /* ========== 3. 购物车页面 ========== */
+    .cart-list {
+      background: #fff;
+      margin-top: 8px;
+      min-height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #999;
+      font-size: 14px;
+    }
+    .cart-check {
+      width: 20px;
+      height: 20px;
+      border: 1px solid #ccc;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+    .cart-check.active {
+      background: #FF4400;
+      border-color: #FF4400;
+    }
+    .cart-img {
+      width: 60px;
+      height: 60px;
+      border-radius: 4px;
+      object-fit: cover;
+      margin-right: 8px;
+    }
+    .cart-info {
+      flex: 1;
+    }
+    .cart-name {
+      font-size: 14px;
+      color: #333;
+    }
+    .cart-spec {
+      font-size: 12px;
+      color: #999;
+      margin-top: 4px;
+    }
+    .cart-price {
+      font-size: 14px;
+      color: #FF4400;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .cart-num {
+      font-size: 12px;
+      color: #666;
+    }
+    /* 购物车结算栏 */
+    .cart-footer {
+      height: 50px;
+      background: #fff;
+      border-top: 1px solid #eee;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 12px;
+      position: sticky;
+      bottom: 0;
+    }
+    .cart-total {
+      font-size: 14px;
+      color: #FF4400;
+      font-weight: 600;
+    }
+    .cart-btn {
+      width: 100px;
+      height: 32px;
+      background: #FF4400;
+      color: #fff;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    /* ========== 4. 我的淘宝 ========== */
+    /* 用户信息 */
+    .user-info {
+      background: #FF4400;
+      padding: 20px 16px;
+      display: flex;
+      align-items: center;
+      color: #fff;
+    }
+    .user-avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      overflow: hidden;
+      margin-right: 12px;
+    }
+    .user-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .user-detail {
+      flex: 1;
+    }
+    .user-name {
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .user-level {
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    /* 我的订单 */
+    .order-section {
+      background: #fff;
+      margin-top: 8px;
+      padding: 12px;
+    }
+    .order-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f5f5f5;
+    }
+    .order-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+    }
+    .order-all {
+      font-size: 12px;
+      color: #999;
+    }
+    .order-nav {
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0;
+    }
+    .order-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .order-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #fff2f2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FF4400;
+      font-size: 16px;
+    }
+    .order-text {
+      font-size: 11px;
+      color: #333;
+    }
+    /* 功能区 */
+    .func-section {
+      background: #fff;
+      margin-top: 8px;
+      padding: 12px 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .func-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .func-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #f8f8f8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      font-size: 16px;
+    }
+    .func-text {
+      font-size: 11px;
+      color: #333;
+    }
+
+    /* 手机系统底部导航栏（完全保留原样式） */
+    .system-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      background: #fff;
+      padding: 0 40px;
+      border-top: 1px solid #e5e5e5;
+      z-index: 10;
+    }
+    .system-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #666;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .system-nav-btn:hover {
+      background: #f5f5f5;
+    }
+    .system-nav-btn:active {
+      background: #e5e5e5;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-mock">
+    <div class="screen">
+      <!-- 1. 状态栏 -->
+      <div class="status-bar">
+        <span>9:41</span>
+        <span><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i> <i class="fas fa-battery-full"></i></span>
+      </div>
+
+      <!-- 2. 淘宝顶部导航栏（动态切换） -->
+      <!-- 首页头部 -->
+      <div class="tb-header header-home" id="header-home">
+        <div class="tb-search">
+          <i class="fas fa-search"></i>
+          <span>运动鞋 春季新款</span>
+        </div>
+        <div class="header-icon"><i class="fas fa-qrcode"></i></div>
+        <div class="header-icon"><i class="fas fa-bell"></i></div>
+      </div>
+      <!-- 消息头部 -->
+      <div class="tb-header" id="header-msg" style="display: none;">
+        <div class="header-title">消息</div>
+      </div>
+      <!-- 购物车头部 -->
+      <div class="tb-header" id="header-cart" style="display: none;">
+        <div class="header-title">购物车</div>
+      </div>
+      <!-- 我的淘宝头部 -->
+      <div class="tb-header" id="header-mine" style="display: none;">
+        <div class="header-title">我的淘宝</div>
+      </div>
+
+      <!-- 3. 淘宝主内容区 -->
+      <!-- 3.1 首页（商品点击无反应+匹配标题图片） -->
+      <div class="tb-content active" id="content-home">
+        <div class="banner">
+          <img src="https://picsum.photos/360/140?random=1" alt="淘宝轮播图">
+        </div>
+        <div class="category">
+          <div class="category-item">
+            <div class="category-icon"><i class="fas fa-shopping-bag"></i></div>
+            <div class="category-name">天猫</div>
+          </div>
+          <div class="category-item">
+            <div class="category-icon"><i class="fas fa-mobile-alt"></i></div>
+            <div class="category-name">充值</div>
+          </div>
+          <div class="category-item">
+            <div class="category-icon"><i class="fas fa-gift"></i></div>
+            <div class="category-name">超市</div>
+          </div>
+          <div class="category-item">
+            <div class="category-icon"><i class="fas fa-tshirt"></i></div>
+            <div class="category-name">服饰</div>
+          </div>
+          <div class="category-item">
+            <div class="category-icon"><i class="fas fa-utensils"></i></div>
+            <div class="category-name">美食</div>
+          </div>
+        </div>
+        <div class="goods-section">
+          <div class="section-title">为你推荐</div>
+          <div class="goods-list">
+            <!-- 运动鞋 → 匹配鞋子图片 -->
+            <div class="goods-item">
+              <img src="https://picsum.photos/200/200?shoes" class="goods-img" alt="运动鞋">
+              <div class="goods-info">
+                <div class="goods-name">春季新款运动鞋透气轻便跑步鞋</div>
+                <div class="goods-price">¥199</div>
+                <div class="goods-sales">已售2万+</div>
+              </div>
+            </div>
+            <!-- T恤 → 匹配服装图片 -->
+            <div class="goods-item">
+              <img src="https://picsum.photos/200/200?tshirt" class="goods-img" alt="T恤">
+              <div class="goods-info">
+                <div class="goods-name">纯棉短袖T恤男女同款宽松百搭</div>
+                <div class="goods-price">¥59</div>
+                <div class="goods-sales">已售5万+</div>
+              </div>
+            </div>
+            <!-- 蓝牙耳机 → 匹配数码图片 -->
+            <div class="goods-item">
+              <img src="https://picsum.photos/200/200?earphone" class="goods-img" alt="蓝牙耳机">
+              <div class="goods-info">
+                <div class="goods-name">无线蓝牙耳机高音质长续航</div>
+                <div class="goods-price">¥129</div>
+                <div class="goods-sales">已售10万+</div>
+              </div>
+            </div>
+            <!-- 养生壶 → 匹配家居电器图片 -->
+            <div class="goods-item">
+              <img src="https://picsum.photos/200/200?kettle" class="goods-img" alt="养生壶">
+              <div class="goods-info">
+                <div class="goods-name">家用多功能养生壶全自动煮茶器</div>
+                <div class="goods-price">¥89</div>
+                <div class="goods-sales">已售3万+</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.2 消息页面 -->
+      <div class="tb-content" id="content-msg">
+        <div class="msg-list">
+          <div class="msg-item">
+            <div class="msg-avatar"><i class="fas fa-shipping-fast"></i></div>
+            <div class="msg-info">
+              <div class="msg-name">物流通知</div>
+              <div class="msg-desc">您的包裹已发货，点击查看物流</div>
+            </div>
+            <div class="msg-time">10:30</div>
+          </div>
+          <div class="msg-item">
+            <div class="msg-avatar"><i class="fas fa-cog"></i></div>
+            <div class="msg-info">
+              <div class="msg-name">系统消息</div>
+              <div class="msg-desc">您的淘宝账号安全登录提醒</div>
+            </div>
+            <div class="msg-time">昨天</div>
+          </div>
+          <div class="msg-item">
+            <div class="msg-avatar"><i class="fas fa-headset"></i></div>
+            <div class="msg-info">
+              <div class="msg-name">官方客服</div>
+              <div class="msg-desc">您好，有什么可以帮您的？</div>
+            </div>
+            <div class="msg-time">3天前</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3.3 购物车页面（清空所有商品，保留结构） -->
+      <div class="tb-content" id="content-cart">
+        <div class="cart-list">
+          购物车还是空的，快去逛逛吧~
+        </div>
+        <div class="cart-footer">
+          <div class="cart-total">合计：¥0</div>
+          <div class="cart-btn">结算(0)</div>
+        </div>
+      </div>
+
+      <!-- 3.4 我的淘宝（完整订单模块） -->
+      <div class="tb-content" id="content-mine">
+        <div class="user-info">
+          <div class="user-avatar">
+            <img src="https://picsum.photos/100/100?random=0" alt="用户头像">
+          </div>
+          <div class="user-detail">
+            <div class="user-name">淘宝用户</div>
+            <div class="user-level">普通会员 | 淘气值888</div>
+          </div>
+        </div>
+
+        <div class="order-section">
+          <div class="order-header">
+            <div class="order-title">我的订单</div>
+            <div class="order-all">全部订单 ></div>
+          </div>
+          <div class="order-nav">
+            <div class="order-item">
+              <div class="order-icon"><i class="fas fa-money-bill-wave"></i></div>
+              <div class="order-text">待付款</div>
+            </div>
+            <div class="order-item">
+              <div class="order-icon"><i class="fas fa-box"></i></div>
+              <div class="order-text">待发货</div>
+            </div>
+            <div class="order-item">
+              <div class="order-icon"><i class="fas fa-truck"></i></div>
+              <div class="order-text">待收货</div>
+            </div>
+            <div class="order-item">
+              <div class="order-icon"><i class="fas fa-star"></i></div>
+              <div class="order-text">待评价</div>
+            </div>
+            <div class="order-item">
+              <div class="order-icon"><i class="fas fa-undo"></i></div>
+              <div class="order-text">退款/售后</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="func-section">
+          <div class="func-item">
+            <div class="func-icon"><i class="fas fa-heart"></i></div>
+            <div class="func-text">收藏</div>
+          </div>
+          <div class="func-item">
+            <div class="func-icon"><i class="fas fa-history"></i></div>
+            <div class="func-text">足迹</div>
+          </div>
+          <div class="func-item">
+            <div class="func-icon"><i class="fas fa-gem"></i></div>
+            <div class="func-text">会员</div>
+          </div>
+          <div class="func-item">
+            <div class="func-icon"><i class="fas fa-cog"></i></div>
+            <div class="func-text">设置</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 淘宝底部Tab栏 -->
+      <div class="tb-tabbar">
+        <div class="tab-item active" data-tab="home">
+          <div class="tab-icon"><i class="fas fa-home"></i></div>
+          <div class="tab-text">首页</div>
+        </div>
+        <div class="tab-item" data-tab="msg">
+          <div class="tab-icon"><i class="fas fa-comment"></i></div>
+          <div class="tab-text">消息</div>
+        </div>
+        <div class="tab-item" data-tab="cart">
+          <div class="tab-icon"><i class="fas fa-shopping-cart"></i></div>
+          <div class="tab-text">购物车</div>
+        </div>
+        <div class="tab-item" data-tab="mine">
+          <div class="tab-icon"><i class="fas fa-user"></i></div>
+          <div class="tab-text">我的淘宝</div>
+        </div>
+      </div>
+
+      <!-- 5. 手机系统底部导航栏（完全保留原功能） -->
+      <div class="system-nav">
+        <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+          <i class="fas fa-arrow-left"></i>
+        </div>
+        <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+          <i class="fas fa-home"></i>
+        </div>
+        <div class="system-nav-btn" onclick="return false">
+          <i class="fas fa-th"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ========== Tab栏切换逻辑 ==========
+    const tabItems = document.querySelectorAll('.tab-item');
+    const contentAreas = document.querySelectorAll('.tb-content');
+    const headers = {
+      home: document.getElementById('header-home'),
+      msg: document.getElementById('header-msg'),
+      cart: document.getElementById('header-cart'),
+      mine: document.getElementById('header-mine')
+    };
+
+    function hideAll() {
+      contentAreas.forEach(area => area.classList.remove('active'));
+      Object.values(headers).forEach(header => header.style.display = 'none');
+    }
+
+    tabItems.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabItems.forEach(t => t.classList.remove('active'));
+        hideAll();
+        tab.classList.add('active');
+        const tabType = tab.getAttribute('data-tab');
+        document.getElementById(`content-${tabType}`).classList.add('active');
+        headers[tabType].style.display = 'flex';
+      });
+    });
+
+    // 实时更新状态栏时间（保留原功能）
+    function updateTime() {
+      const now = new Date();
+      let hours = now.getHours();
+      let minutes = now.getMinutes();
+      hours = hours < 10 ? '0' + hours : hours;
+      minutes = minutes < 10 ? '0' + minutes : minutes;
+      document.querySelector('.status-bar span:first-child').textContent = `${hours}:${minutes}`;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+  </script>
+</body>
+</html>

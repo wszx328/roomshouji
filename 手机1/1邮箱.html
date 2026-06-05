@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>邮箱</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* ========== 手机框架 ========== */
+    .phone-mock {
+      width: 375px;
+      height: 700px;
+      background: #fadadd;
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 8px #f8c8d0;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 40px;
+      background: #ffffff; /* 屏幕底色改为纯白 */
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ========== 状态栏：保留电话配色（不变） ========== */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 24px 6px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      color: #a65e6f;
+      background: #fff5f7;
+      z-index: 10;
+    }
+
+    /* ========== 邮箱页面：全部改为白色无粉色 ========== */
+    .search-bar {
+      padding: 8px 15px;
+      background: #fff;
+      border-bottom: 1px solid #eee;
+    }
+    .search-input {
+      width: 100%;
+      height: 36px;
+      border-radius: 18px;
+      border: none;
+      background: #f5f5f5;
+      padding: 0 15px;
+      font-size: 14px;
+      color: #555;
+      outline: none;
+    }
+
+    .email-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      background: #fff;
+    }
+
+    .email-header {
+      padding: 12px 20px;
+      background: #fff;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      z-index: 5;
+    }
+    .back-btn {
+      font-size: 18px;
+      color: #555;
+      cursor: pointer;
+    }
+    .header-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: #333;
+      flex: 1;
+    }
+    .header-more {
+      font-size: 16px;
+      color: #555;
+      cursor: pointer;
+    }
+
+    /* 邮箱主界面 */
+    .email-main {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: #fff;
+    }
+    .account-card {
+      background: #fff;
+      margin: 10px 15px;
+      padding: 15px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+    .account-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .account-info {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.5;
+    }
+    .email-categories {
+      flex: 1;
+      padding: 0 15px 15px;
+      overflow-y: auto;
+      background: #fff;
+    }
+    .category-item {
+      background: #fff;
+      padding: 12px 15px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .category-item:hover {
+      background: #f5f5f5;
+    }
+    .category-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 6px;
+      background: #f5f5f5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #555;
+      font-size: 14px;
+    }
+    .category-name {
+      flex: 1;
+      font-size: 15px;
+      color: #333;
+    }
+    .category-count {
+      font-size: 12px;
+      color: #555;
+      font-weight: 600;
+      background: #f5f5f5;
+      padding: 2px 6px;
+      border-radius: 10px;
+    }
+
+    /* 悬浮按钮 */
+    .write-btn {
+      position: absolute;
+      bottom: 80px;
+      right: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: #555;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      cursor: pointer;
+      z-index: 8;
+    }
+
+    /* 邮件列表 */
+    .email-list-page {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      background: #fff;
+    }
+    .email-list {
+      flex: 1;
+      overflow-y: auto;
+      background: #fff;
+    }
+    .email-item {
+      padding: 15px 20px;
+      border-bottom: 1px solid #f5f5f5;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .email-item:hover {
+      background: #f5f5f5;
+    }
+    .email-sender {
+      font-size: 15px;
+      font-weight: 500;
+      color: #333;
+      margin-bottom: 4px;
+    }
+    .email-subject {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .email-time {
+      font-size: 12px;
+      color: #999;
+      text-align: right;
+    }
+
+    /* 邮件详情 */
+    .email-detail-page {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      background: #fff;
+    }
+    .email-detail-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: #fff;
+    }
+    .detail-subject {
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 15px;
+      line-height: 1.4;
+    }
+    .detail-info {
+      font-size: 13px;
+      color: #666;
+      line-height: 1.8;
+      padding-bottom: 15px;
+      border-bottom: 1px solid #f5f5f5;
+      margin-bottom: 15px;
+    }
+    .detail-body {
+      font-size: 15px;
+      color: #333;
+      line-height: 1.8;
+      white-space: pre-line;
+    }
+    .detail-actions {
+      display: flex;
+      justify-content: space-around;
+      padding: 10px;
+      background: #fff;
+      border-top: 1px solid #f5f5f5;
+    }
+    .detail-action-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #666;
+      cursor: pointer;
+    }
+    .detail-action-btn i {
+      font-size: 18px;
+      color: #555;
+    }
+
+    /* 写邮件 */
+    .write-email-page {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      background: #fff;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 20;
+    }
+    .write-form {
+      flex: 1;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .write-input {
+      padding: 10px 12px;
+      border: 1px solid #eee;
+      border-radius: 6px;
+      font-size: 15px;
+      outline: none;
+    }
+    .write-textarea {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #eee;
+      border-radius: 6px;
+      font-size: 15px;
+      outline: none;
+      resize: none;
+      font-family: inherit;
+    }
+    .send-btn {
+      background: #555;
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    /* ========== 底部导航栏：完全保留电话样式（不变） ========== */
+    .system-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 48px;
+      background: #fff;
+      padding: 0 40px;
+      border-top: 1px solid #ffd9e2;
+      z-index: 10;
+    }
+    .system-nav-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #a65e6f;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .system-nav-btn:hover {
+      background: #ffeef2;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-mock">
+    <div class="screen">
+      <!-- 状态栏 -->
+      <div class="status-bar">
+        <span class="status-left"><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i></span>
+        <span class="status-time" id="liveTime">9:41</span>
+        <span class="status-right"><i class="fas fa-battery-full"></i></span>
+      </div>
+
+      <!-- 搜索栏 -->
+      <div class="search-bar">
+        <input type="text" class="search-input" placeholder="搜索邮件">
+      </div>
+
+      <!-- 邮箱主体 -->
+      <div class="email-container">
+        <div class="email-main" id="emailMain">
+          <div class="account-card">
+            <div class="account-title">
+              <i class="fas fa-envelope"></i> 我的邮箱
+            </div>
+            <div class="account-info">
+              邮箱地址：sumengqi@163.com<br>
+              最后登录：2025年12月11日 21:37
+            </div>
+          </div>
+
+          <div class="email-categories">
+            <div class="category-item" onclick="showEmailList('inbox','收件箱')">
+              <div class="category-icon"><i class="fas fa-inbox"></i></div>
+              <div class="category-name">收件箱</div>
+              <div class="category-count">8</div>
+            </div>
+            <div class="category-item" onclick="showEmailList('star','星标邮件')">
+              <div class="category-icon"><i class="fas fa-star"></i></div>
+              <div class="category-name">星标邮件</div>
+              <div class="category-count">0</div>
+            </div>
+            <div class="category-item" onclick="showEmailList('draft','草稿箱')">
+              <div class="category-icon"><i class="fas fa-file-alt"></i></div>
+              <div class="category-name">草稿箱</div>
+              <div class="category-count">0</div>
+            </div>
+            <div class="category-item" onclick="showEmailList('outbox','发件箱')">
+              <div class="category-icon"><i class="fas fa-paper-plane"></i></div>
+              <div class="category-name">发件箱</div>
+              <div class="category-count">0</div>
+            </div>
+            <div class="category-item" onclick="showEmailList('sent','已发送')">
+              <div class="category-icon"><i class="fas fa-check"></i></div>
+              <div class="category-name">已发送</div>
+              <div class="category-count">0</div>
+            </div>
+            <div class="category-item" onclick="showEmailList('attachment','附件')">
+              <div class="category-icon"><i class="fas fa-paperclip"></i></div>
+              <div class="category-name">附件</div>
+              <div class="category-count">1</div>
+            </div>
+            <div class="category-item" onclick="showEmailList('cloud','云盘')">
+              <div class="category-icon"><i class="fas fa-cloud"></i></div>
+              <div class="category-name">云盘</div>
+              <div class="category-count">0</div>
+            </div>
+            <div class="category-item" onclick="showEmailList('trash','垃圾箱')">
+              <div class="category-icon"><i class="fas fa-trash"></i></div>
+              <div class="category-name">垃圾箱</div>
+              <div class="category-count">5</div>
+            </div>
+            <div class="category-item" onclick="showEmailList('deleted','已删除')">
+              <div class="category-icon"><i class="fas fa-minus-circle"></i></div>
+              <div class="category-name">已删除</div>
+              <div class="category-count">2</div>
+            </div>
+            <div class="category-item">
+              <div class="category-icon"><i class="fas fa-cog"></i></div>
+              <div class="category-name">设置</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="email-list-page" id="emailListPage">
+          <div class="email-header">
+            <div class="back-btn" onclick="backToMain()"><i class="fas fa-arrow-left"></i></div>
+            <div class="header-title" id="listTitle">收件箱</div>
+            <div class="header-more"><i class="fas fa-ellipsis-v"></i></div>
+          </div>
+          <div class="email-list" id="emailList"></div>
+        </div>
+
+        <div class="email-detail-page" id="emailDetailPage">
+          <div class="email-header">
+            <div class="back-btn" onclick="backToList()"><i class="fas fa-arrow-left"></i></div>
+            <div class="header-title">邮件详情</div>
+            <div class="header-more"><i class="fas fa-ellipsis-v"></i></div>
+          </div>
+          <div class="email-detail-content" id="emailDetail"></div>
+          <div class="detail-actions">
+            <div class="detail-action-btn" onclick="replyEmail()">
+              <i class="fas fa-reply"></i>
+              <span>回复</span>
+            </div>
+            <div class="detail-action-btn">
+              <i class="fas fa-share"></i>
+              <span>转发</span>
+            </div>
+            <div class="detail-action-btn">
+              <i class="fas fa-star"></i>
+              <span>星标</span>
+            </div>
+            <div class="detail-action-btn">
+              <i class="fas fa-trash"></i>
+              <span>删除</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="write-email-page" id="writeEmailPage">
+          <div class="email-header">
+            <div class="back-btn" onclick="closeWriteEmail()"><i class="fas fa-arrow-left"></i></div>
+            <div class="header-title">写邮件</div>
+          </div>
+          <div class="write-form">
+            <input type="text" class="write-input" id="toEmail" placeholder="收件人">
+            <input type="text" class="write-input" id="subjectEmail" placeholder="主题">
+            <textarea class="write-textarea" id="contentEmail" placeholder="输入邮件内容..."></textarea>
+            <button class="send-btn" onclick="sendEmail()">发送邮件</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="write-btn" onclick="openWriteEmail()">
+        <i class="fas fa-plus"></i>
+      </div>
+
+      <!-- 底部导航栏（不变） -->
+      <div class="system-nav">
+        <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+          <i class="fas fa-arrow-left"></i>
+        </div>
+        <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'">
+          <i class="fas fa-home"></i>
+        </div>
+        <div class="system-nav-btn" onclick="return false">
+          <i class="fas fa-th"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 实时时间
+    function updateTime() {
+      const now = new Date();
+      let hours = now.getHours();
+      let minutes = now.getMinutes();
+      hours = hours < 10 ? '0' + hours : hours;
+      minutes = minutes < 10 ? '0' + minutes : minutes;
+      document.getElementById('liveTime').innerText = `${hours}:${minutes}`;
+    }
+    updateTime();
+    setInterval(updateTime, 1000);
+
+    // 邮箱完整数据
+    const emailData = {
+      inbox: [
+        {id:1,sender:'HR部-张芳 <hr_zhangfang@starmedia.com>',time:'2025年12月11日 10:23',subject:'12月绩效考核提醒',content:`苏梦琪女士：\n\n您好！\n12月绩效考核将于12月25日截止，请及时登录公司系统填写本月工作汇报。\n本月重点关注以下数据指标：\n- 所负责艺人的社交媒体互动增长率\n- 新项目签约进度\n- 上季度复盘整改落实情况\n\n如有问题请联系人事部（内线8037）。`},
+        {id:2,sender:'HR部-李敏 <hr_limin@starmedia.com>',time:'2025年12月8日 14:23',subject:'关于林晓宇项目资源调整的会议通知',content:`苏梦琪女士：\n\n下周一（12月15日）召开资源分配会议，届时将重新评估各网红项目的投入产出比。\n\n林晓宇项目自今年6月后一直处于停滞状态，建议你准备好应对方案。\n\n公司不可能无限期为一个失联的网红保留资源位。`},
+        {id:3,sender:'律师王建国 <wangjianguo@lawfirm.com>',time:'2025年11月28日 09:15',subject:'关于林晓宇失踪案的民事诉讼预警',content:`苏梦琪女士：\n\n受林晓宇先生家属委托，现就林晓宇先生失踪一案向您进行正式问询。\n\n请您提供林晓宇先生失踪前三个月（即2024年3月至2024年6月）的所有工作记录、通讯记录及行程安排。上述材料将作为案件补充调查的重要依据，请您予以配合。\n\n如有任何疑问，可随时与本所联系。`},
+        {id:4,sender:'心安心理咨询中心 <booking@xinxin-psy.com>',time:'2025年11月15日 16:30',subject:'您的咨询预约确认-陈医生',content:`苏女士：\n\n您预约的心理咨询已确认：\n- 咨询师：陈默医生\n- 时间：2025年11月22日 15:00\n- 地点：心安心理咨询中心3楼\n\n温馨提示：首次咨询请提前10分钟到达，填写基础问卷。如需取消请提前24小时告知。\n\n期待您的到来。`},
+        {id:5,sender:'魅力美妆品牌-市场部 <marketing@beautybrand.com>',time:'2025年11月5日 10:22',subject:'关于林晓宇代言合作到期的沟通',content:`苏经理：\n\n林晓宇先生的代言合同将于本月底到期。鉴于其失联已久且无后续作品输出，我方决定不再续约。\n\n请确认合同尾款及后续宣传物料的处理事宜。\n \n魅力美妆品牌市场部`},
+        {id:6,sender:'活力健身中心 <service@powergym.com>',time:'2025年10月20日 10:00',subject:'您的会员将于本月底到期',content:`尊敬的会员：\n\n您的年度会员将于2025年10月31日到期。续费可享8折优惠！\n\n点击此处续费：[链接]`},
+        {id:7,sender:'公寓物业 <wuye@mingzhu.com>',time:'2025年10月10日 09:30',subject:'三季度物业费缴纳通知',content:`尊敬的业主您好，三季度物业费4500元，请于10月30日前通过物业APP缴纳，逾期将产生违约金。`},
+        {id:8,sender:'医院体检中心 <tijian@xxxhospital.com>',time:'2025年9月28日 16:30',subject:'您的体检报告已生成，请及时查看',content:`您于2025年9月22日在我方体检中心进行的体检，报告已生成，可点击附件查看。\n\n附件：体检报告.pdf`}
+      ],
+      star:[],draft:[],outbox:[],sent:[],attachment:[{id:1,sender:'医院体检中心',subject:'体检报告.pdf',time:'2025年9月28日'}],cloud:[],
+      trash: [
+        {id:1,sender:'桃子电商 <mall@xxx.com>',time:'2025年12月01日 10:00',subject:'双12大促，全场5折起，限时抢购',content:'亲爱的用户，双12大促来袭，全场商品5折起，满减叠加优惠券，限时抢购，点击链接进入会场，挑选您喜欢的商品，手慢无！'},
+        {id:2,sender:'平安保险 <ad@pingan.com>',time:'2025年11月18日 08:30',subject:'【限时优惠】百万医疗险，每天只需1元！',content:'[广告海报]'},
+        {id:3,sender:'快贷金融 <loan@kuaidai.com>',time:'2025年10月15日 11:11',subject:'急用钱？最高可贷50万！',content:'[广告海报]'},
+        {id:4,sender:'ssgfhssdgzzyjt <thsths@126.com>',time:'2025年9月20日 10:30',subject:'恭喜您中了一等奖，点击领取奖品',content:'尊敬的用户，恭喜您获得我司一等奖，奖品为价值5000元的购物卡，点击下方链接，填写个人信息即可领取，逾期失效。'},
+        {id:5,sender:'service@investment.com',time:'2025年9月01日 10:00',subject:'稳赚不赔！内部消息！',content:'独家内幕！三个月翻倍！\n\n点击领取你的财富密码！'}
+      ],
+      deleted: [
+        {id:1,sender:'匿名邮箱 <unknown@163.com>',time:'2025年10月5日 22:10',subject:'你欠林晓宇的，该还了',content:'你以为你能逃得掉吗？很快，你就会为你的所作所为付出代价。'},
+        {id:2,sender:'system@lingyi-forum.com',time:'2024年1月15日 02:34',subject:'欢迎您注册灵异事件吧！',content:`亲爱的 TALKIN'BOUT：\n\n欢迎您注册灵异事件吧！\n您的账号已成功创建，请点击以下链接激活账号（链接已失效，无法点击）。\n\n账号信息：\n- 用户名：TALKIN'BOUT\n- 注册邮箱：mengqi.su@xinlang.com\n- 注册IP：218.18.18.18（R市）\n\n激活后，您可以：\n- 发布新帖\n- 回复其他用户的帖子\n- 私信交流\n- 收藏感兴趣的内容\n\n如非本人操作，请忽略此邮件。\n\n灵异事件吧管理组`}
+      ]
+    };
+
+    let currentCategory = 'inbox';
+    let currentEmail = null;
+
+    const emailMain = document.getElementById('emailMain');
+    const emailListPage = document.getElementById('emailListPage');
+    const emailDetailPage = document.getElementById('emailDetailPage');
+    const writeEmailPage = document.getElementById('writeEmailPage');
+    const emailList = document.getElementById('emailList');
+    const emailDetail = document.getElementById('emailDetail');
+    const listTitle = document.getElementById('listTitle');
+
+    function showEmailList(category, title) {
+      currentCategory = category;
+      listTitle.innerText = title;
+      emailList.innerHTML = '';
+      
+      if(!emailData[category] || emailData[category].length === 0){
+        emailList.innerHTML = `<div style="padding:30px;text-align:center;color:#999;">暂无邮件</div>`;
+      }else{
+        emailData[category].forEach(email => {
+          const item = document.createElement('div');
+          item.className = 'email-item';
+          item.onclick = () => { currentEmail = email; showEmailDetail(email); };
+          item.innerHTML = `
+            <div class="email-sender">${email.sender.split(' ')[0]}</div>
+            <div class="email-subject">${email.subject}</div>
+            <div class="email-time">${email.time}</div>
+          `;
+          emailList.appendChild(item);
+        });
+      }
+
+      emailMain.style.display = 'none';
+      emailListPage.style.display = 'flex';
+      emailDetailPage.style.display = 'none';
+      writeEmailPage.style.display = 'none';
+    }
+
+    function showEmailDetail(email) {
+      emailDetail.innerHTML = `
+        <div class="detail-subject">${email.subject}</div>
+        <div class="detail-info">
+          发件人：${email.sender}<br>
+          时间：${email.time}
+        </div>
+        <div class="detail-body">${email.content}</div>
+      `;
+      emailListPage.style.display = 'none';
+      emailDetailPage.style.display = 'flex';
+    }
+
+    function backToMain() {
+      emailMain.style.display = 'flex';
+      emailListPage.style.display = 'none';
+      emailDetailPage.style.display = 'none';
+      writeEmailPage.style.display = 'none';
+    }
+
+    function backToList() {
+      emailListPage.style.display = 'flex';
+      emailDetailPage.style.display = 'none';
+      writeEmailPage.style.display = 'none';
+    }
+
+    function openWriteEmail() {
+      document.getElementById('toEmail').value = '';
+      document.getElementById('subjectEmail').value = '';
+      document.getElementById('contentEmail').value = '';
+      writeEmailPage.style.display = 'flex';
+    }
+    function closeWriteEmail() {
+      writeEmailPage.style.display = 'none';
+    }
+    function sendEmail() {
+      const to = document.getElementById('toEmail').value;
+      const subject = document.getElementById('subjectEmail').value;
+      const content = document.getElementById('contentEmail').value;
+      if(!to || !subject || !content){
+        alert('请填写完整邮件信息！');
+        return;
+      }
+      alert(`邮件发送成功！\n收件人：${to}\n主题：${subject}`);
+      emailData.sent.push({id:emailData.sent.length+1,sender:'我',time:new Date().toLocaleString(),subject:subject,content:content});
+      closeWriteEmail();
+    }
+
+    function replyEmail() {
+      openWriteEmail();
+      const senderEmail = currentEmail.sender.match(/<([^>]+)>/)[1];
+      document.getElementById('toEmail').value = senderEmail;
+      document.getElementById('subjectEmail').value = `回复：${currentEmail.subject}`;
+      document.getElementById('contentEmail').value = `\n\n--- 原始邮件 ---\n${currentEmail.content}`;
+    }
+  </script>
+</body>
+</html>

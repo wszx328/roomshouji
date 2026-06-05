@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>灵异事件吧 - 手机版</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <style>
+        :root {
+            --primary-dark: #0d0415;
+            --primary-bg: #130b1f;
+            --header-bg: #1a0f2a;
+            --accent-purple: #c49bff;
+            --accent-dark-purple: #5d3a8a;
+            --text-light: #ece0ff;
+            --text-gray: #bba8dd;
+            --border-color: #4a2a6a;
+            --card-bg: rgba(26, 15, 45, 0.85);
+            --card-shadow: 0 8px 18px rgba(0, 0, 0, 0.7), 0 0 0 1px #5d3a8a inset;
+            --hover-glow: 0 0 12px #b27aff;
+            --warning-bg: #2f1b2b;
+            --warning-border: #c45aa0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #000;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        .phone-mock {
+            width: 375px;
+            height: 700px;
+            background: #fadadd;
+            border-radius: 44px;
+            overflow: hidden;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5), 0 0 0 8px #f8c8d0;
+            position: relative;
+        }
+
+        .screen {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            overflow: hidden;
+            border-radius: 40px;
+            background: #130b1f;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+        }
+
+        /* 状态栏 - 深色主题 */
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 22px 6px 22px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            color: #c49bff;
+            background: #1a0f2a;
+            z-index: 20;
+            flex-shrink: 0;
+        }
+        .status-bar .status-left i {
+            margin-right: 3px;
+            font-size: 11px;
+        }
+        .status-bar .status-right i {
+            font-size: 13px;
+        }
+
+        /* 论坛主容器 - 可滚动 */
+        .forum-scroll-container {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            background: #130b1f;
+            position: relative;
+            z-index: 1;
+        }
+
+        .forum-scroll-container::-webkit-scrollbar {
+            width: 3px;
+        }
+        .forum-scroll-container::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .forum-scroll-container::-webkit-scrollbar-thumb {
+            background: #5d3a8a;
+            border-radius: 10px;
+        }
+
+        /* 论坛Header */
+        .forum-header {
+            background: #1a0f2a;
+            padding: 12px 14px;
+            border-bottom: 2px solid #5d3a8a;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+        .forum-title {
+            font-size: 18px;
+            color: #c49bff;
+            text-shadow: 0 0 10px #d5aaff;
+            letter-spacing: 1.5px;
+            display: flex;
+            align-items: center;
+            white-space: nowrap;
+        }
+        .forum-title::before {
+            content: "👁‍🗨";
+            margin-right: 6px;
+            font-size: 18px;
+            filter: drop-shadow(0 0 4px #c49bff);
+        }
+        .header-actions {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .search-box {
+            background: #23163a;
+            border: 1px solid #6d4a9c;
+            border-radius: 30px;
+            padding: 5px 10px;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: 0.3s;
+            flex: 1;
+            min-width: 120px;
+            max-width: 180px;
+        }
+        .search-box:focus-within {
+            border-color: #c49bff;
+            box-shadow: 0 0 10px #ac7eff;
+        }
+        .search-box input {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 12px;
+            width: 100%;
+            outline: none;
+            min-width: 0;
+        }
+        .search-box input::placeholder {
+            color: #937ac0;
+            font-style: italic;
+            font-size: 11px;
+        }
+        .search-box button {
+            background: none;
+            border: none;
+            color: #c49bff;
+            font-size: 14px;
+            cursor: pointer;
+            line-height: 1;
+            padding: 2px;
+            flex-shrink: 0;
+        }
+        .post-btn {
+            background: #372652;
+            border: 1px solid #c49bff;
+            border-radius: 30px;
+            padding: 6px 12px;
+            color: white;
+            font-weight: 600;
+            font-size: 11px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: 0.3s;
+            flex-shrink: 0;
+        }
+        .post-btn:hover {
+            background: #553b80;
+            box-shadow: 0 0 12px #d7aaff;
+        }
+        .post-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* 导航链接 */
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 3px;
+            padding: 6px 10px;
+            background: #1a0f2a;
+            border-bottom: 1px solid #3a2055;
+            flex-shrink: 0;
+        }
+        .nav-links a {
+            color: #cdb5f0;
+            text-decoration: none;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            transition: all 0.25s;
+            cursor: pointer;
+            background: rgba(42, 25, 65, 0.6);
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: white;
+            background: #4f3380;
+            border-color: #c49bff;
+            box-shadow: 0 0 10px #b27aff;
+        }
+
+        .spooky-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, #c49bff, transparent);
+            flex-shrink: 0;
+        }
+
+        /* 内容区域 */
+        .content-container {
+            padding: 14px 10px 10px;
+            flex-shrink: 0;
+        }
+        .content-section {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+        .content-section.active {
+            display: block;
+            opacity: 1;
+        }
+
+        /* 首页统计 */
+        .welcome-section {
+            text-align: center;
+            padding: 20px 8px;
+        }
+        .welcome-title {
+            font-size: 20px;
+            color: #e5ceff;
+            margin-bottom: 10px;
+        }
+        .welcome-text {
+            font-size: 12px;
+            color: #bba8dd;
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        .stats-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 16px 0;
+            padding: 0 4px;
+        }
+        .stat-box {
+            background: rgba(35, 20, 55, 0.8);
+            border-radius: 20px;
+            padding: 14px 10px;
+            border: 1px solid #7a54b5;
+            box-shadow: 0 4px 10px black;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 26px;
+            color: #c49bff;
+            font-weight: 800;
+        }
+        .stat-label {
+            color: #c7aff0;
+            font-size: 11px;
+            margin-top: 2px;
+        }
+        .warning-note {
+            background: #2f1b2b;
+            border-left: 4px solid #d47ab0;
+            padding: 10px 12px;
+            border-radius: 14px;
+            font-size: 11px;
+            color: #dbb0c8;
+            margin-top: 10px;
+            text-align: left;
+        }
+
+        .section-title {
+            font-size: 15px;
+            color: #dbbdff;
+            margin-bottom: 10px;
+            padding-left: 10px;
+            border-left: 3px solid #c49bff;
+            padding: 4px 0 4px 10px;
+        }
+
+        /* 搜索指示器 */
+        .search-indicator {
+            background: #2e1d47;
+            border-left: 4px solid #c49bff;
+            border-radius: 12px;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .clear-search {
+            background: none;
+            border: 1px solid #ac87e0;
+            color: #f0d0ff;
+            padding: 4px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        /* 帖子网格 */
+        .posts-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin: 8px 0 16px;
+        }
+        .post-card {
+            background: rgba(26, 15, 45, 0.85);
+            border-radius: 16px;
+            padding: 12px 14px;
+            border: 1px solid #5f3f92;
+            transition: 0.2s ease;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 5px 12px #00000077;
+            position: relative;
+        }
+        .post-card:active {
+            transform: scale(0.98);
+            border-color: #c49bff;
+            box-shadow: 0 6px 16px #2e1b4e, 0 0 0 1px #a06eff;
+        }
+        .post-rank {
+            display: inline-block;
+            background: #aa40aa;
+            color: white;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 22px;
+            margin-right: 6px;
+            font-weight: bold;
+            font-size: 11px;
+            box-shadow: 0 0 6px #ff70ff;
+        }
+        .post-tag {
+            background: #543a7a;
+            color: #f0d0ff;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 600;
+            margin-right: 6px;
+        }
+        .post-title {
+            color: #f7ebff;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 8px 0 6px;
+            line-height: 1.3;
+        }
+        .post-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: #c3abec;
+            font-size: 10px;
+            margin-top: 6px;
+        }
+        .post-meta span {
+            white-space: nowrap;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 16px 0 10px;
+            flex-wrap: wrap;
+        }
+        .page-btn {
+            background: #2e2244;
+            border: 1px solid #8d6ac7;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+        .page-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+        .page-info {
+            color: #bba8dd;
+            font-size: 11px;
+        }
+
+        /* 关于板块 */
+        .about-content {
+            background: #1f1533;
+            border-radius: 20px;
+            padding: 16px;
+            border: 1px solid #7655b3;
+            font-size: 12px;
+            line-height: 1.6;
+            color: #d5c5f0;
+        }
+        .about-content h3 {
+            color: #dbbdff;
+            margin: 12px 0 6px;
+            font-size: 14px;
+        }
+        .about-content ul,
+        .about-content ol {
+            padding-left: 18px;
+            margin: 6px 0;
+        }
+        .about-content li {
+            margin: 3px 0;
+            font-size: 11px;
+        }
+
+        /* 二维码 */
+        .qr-section {
+            text-align: center;
+            margin: 20px 10px 10px;
+            padding: 16px;
+            background: #1f1233;
+            border-radius: 28px;
+            border: 1px solid #7a55b8;
+            flex-shrink: 0;
+        }
+        .qr-title {
+            font-size: 14px;
+            color: #dbbdff;
+            margin-bottom: 10px;
+        }
+        .qr-code {
+            max-width: 120px;
+            border-radius: 16px;
+            border: 2px solid #c49bff;
+            background: white;
+            padding: 6px;
+        }
+        .qr-section p {
+            margin-top: 8px;
+            font-size: 10px;
+            color: #bba8dd;
+        }
+
+        /* Footer */
+        .forum-footer {
+            text-align: center;
+            padding: 16px 10px;
+            color: #9b84c0;
+            border-top: 1px solid #4f3b74;
+            font-size: 10px;
+            flex-shrink: 0;
+        }
+        .forum-footer p {
+            margin: 2px 0;
+        }
+
+        /* 详情页 */
+        .detail-page {
+            padding: 14px 10px;
+            color: #ece0ff;
+        }
+        .back-link {
+            display: inline-block;
+            margin-bottom: 14px;
+            color: #c49bff;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 6px 12px;
+            background: rgba(42, 25, 65, 0.6);
+            border-radius: 20px;
+            border: 1px solid #5d3a8a;
+            transition: 0.2s;
+        }
+        .back-link:hover {
+            background: #4f3380;
+            border-color: #c49bff;
+        }
+        .post-detail-title {
+            font-size: 18px;
+            color: #f0dbff;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+        .post-detail-meta {
+            display: flex;
+            gap: 12px;
+            color: #baa0e8;
+            border-bottom: 1px solid #6e4a9f;
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+            font-size: 11px;
+        }
+        .post-content {
+            background: #231a33;
+            border-radius: 16px;
+            padding: 16px;
+            font-size: 13px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            border: 1px solid #7e5bb3;
+            margin-bottom: 20px;
+            color: #ece0ff;
+        }
+        .comment-section h3 {
+            color: #dbbdff;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        .comment-list {
+            margin-bottom: 16px;
+        }
+        .comment-item {
+            background: #1f1533;
+            border-radius: 12px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            border-left: 3px solid #c197ff;
+            font-size: 12px;
+        }
+        .comment-meta {
+            display: flex;
+            gap: 12px;
+            color: #af94dd;
+            font-size: 10px;
+            margin-bottom: 4px;
+            flex-wrap: wrap;
+        }
+        .comment-content {
+            color: #ece0ff;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+        .comment-input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: #251b39;
+            padding: 14px;
+            border-radius: 16px;
+        }
+        .comment-input-area input,
+        .comment-input-area textarea {
+            background: #2e2347;
+            border: 1px solid #7d57bb;
+            border-radius: 20px;
+            padding: 10px 14px;
+            color: white;
+            font-size: 12px;
+            resize: vertical;
+            outline: none;
+            font-family: inherit;
+        }
+        .comment-input-area textarea {
+            min-height: 70px;
+            border-radius: 14px;
+        }
+        .comment-input-area button {
+            align-self: flex-end;
+            background: #6f4eac;
+            border: none;
+            color: white;
+            padding: 9px 22px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+        .comment-input-area button:active {
+            background: #8a6ac7;
+            transform: scale(0.95);
+        }
+
+        /* 模态框 - 相对于screen */
+        .modal {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            border-radius: 40px;
+        }
+        .modal.active {
+            display: flex;
+        }
+        .modal-content {
+            background: #1f1536;
+            border-radius: 24px;
+            padding: 20px;
+            width: 88%;
+            max-width: 330px;
+            border: 2px solid #c49bff;
+            box-shadow: 0 0 30px #ac7eff;
+        }
+        .modal-content h2 {
+            color: #e6cdff;
+            margin-bottom: 16px;
+            font-size: 16px;
+        }
+        .modal-content input,
+        .modal-content textarea {
+            width: 100%;
+            background: #2b1e44;
+            border: 1px solid #9e7ad4;
+            border-radius: 20px;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            color: white;
+            font-size: 13px;
+            outline: none;
+            font-family: inherit;
+        }
+        .modal-content textarea {
+            min-height: 90px;
+            resize: vertical;
+            border-radius: 14px;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        .modal-actions button {
+            padding: 9px 20px;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 12px;
+            transition: 0.2s;
+        }
+        .modal-actions .cancel {
+            background: #3f3158;
+            color: white;
+        }
+        .modal-actions .submit {
+            background: #844fc4;
+            color: white;
+        }
+        .modal-actions button:active {
+            transform: scale(0.95);
+        }
+
+        /* 无限符号 */
+        .infinity-symbol {
+            color: #eac7ff;
+            font-weight: 900;
+            font-size: 1.2em;
+        }
+        .flicker {
+            animation: flicker 4s infinite;
+        }
+        @keyframes flicker {
+            0% {
+                opacity: 1;
+            }
+            15% {
+                opacity: 0.7;
+            }
+            30% {
+                opacity: 1;
+            }
+            55% {
+                opacity: 0.9;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* 系统导航栏 */
+        .system-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 44px;
+            background: #1a0f2a;
+            padding: 0 35px;
+            border-top: 1px solid #3a2055;
+            z-index: 20;
+            flex-shrink: 0;
+        }
+        .system-nav-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #c49bff;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 14px;
+        }
+        .system-nav-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .system-nav-btn:active {
+            background: rgba(255, 255, 255, 0.15);
+            transform: scale(0.9);
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-mock">
+        <div class="screen" id="phoneScreen">
+            <!-- 状态栏 -->
+            <div class="status-bar">
+                <span class="status-left"><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i></span>
+                <span class="status-time" id="liveTime">9:41</span>
+                <span class="status-right"><i class="fas fa-battery-full"></i></span>
+            </div>
+
+            <!-- 论坛可滚动主容器 -->
+            <div class="forum-scroll-container" id="forumScrollContainer">
+                <!-- 动态渲染的论坛内容会放在这里 -->
+            </div>
+
+            <!-- 发帖模态框 -->
+            <div class="modal" id="postModal">
+                <div class="modal-content">
+                    <h2>📢 发布新灵异经历</h2>
+                    <input type="text" id="postTitle" placeholder="标题（例如：半夜听见敲门声）">
+                    <input type="text" id="postAuthor" placeholder="发帖人（留空默认为匿名）">
+                    <textarea id="postContent" placeholder="详细描述你的经历......"></textarea>
+                    <div class="modal-actions">
+                        <button class="cancel" id="cancelPost">取消</button>
+                        <button class="submit" id="submitPost">发帖</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 系统导航栏 -->
+            <div class="system-nav">
+                <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'" title="返回">
+                    <i class="fas fa-arrow-left"></i>
+                </div>
+                <div class="system-nav-btn" onclick="window.location.href='../1号手机.html'" title="主页">
+                    <i class="fas fa-home"></i>
+                </div>
+                <div class="system-nav-btn" onclick="return false" title="多任务">
+                    <i class="fas fa-th"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ========== 实时时间更新 ==========
+            function updateTime() {
+                const now = new Date();
+                let hours = now.getHours();
+                let minutes = now.getMinutes();
+                hours = hours < 10 ? '0' + hours : hours;
+                minutes = minutes < 10 ? '0' + minutes : minutes;
+                const timeStr = `${hours}:${minutes}`;
+                const timeEl = document.getElementById('liveTime');
+                if (timeEl) timeEl.innerText = timeStr;
+            }
+            updateTime();
+            setInterval(updateTime, 1000);
+
+            // ========== 预设帖子数据 ==========
+            const defaultPosts = [
+                { id: 'ext_1', title: "有人听说过R∞M酒店吗？感觉很诡异……", tag: "经历", author: "好奇宝宝",
+                    date: "2025/12/03 22:30", views: 12478, replies: 11,
+                    content: "那天我住进R∞M酒店，走廊尽头总是传来婴儿的笑声...（完整内容略）", comments: [],
+                    link: "论坛/314灵异论坛.html" },
+                { id: 'ext_2', title: "我住过那个\"吃人\"的酒店", tag: "灵异", author: "出差销售员",
+                    date: "2023/07/12 22:30", views: 87542, replies: 6, content: "电梯会停在13楼，但按钮上根本没有13楼...",
+                    comments: [], link: "论坛/902灵异论坛.html" },
+                { id: 'ext_3', title: "说说我朋友圈里那个\"完美\"的网红是怎么一步步变成怪物的", tag: "闲谈",
+                    author: "TALKIN'BOUT", date: "2024-01-15 23:47", views: 127834, replies: 25,
+                    content: "她每天发的自拍，瞳孔位置好像一点点在移动...", comments: [], link: "论坛/灵异论坛帖子1.html" },
+                { id: 'ext_4', title: "湖边溺水那天，我看见了两个他", tag: "经历", author: "Sink or Swim",
+                    date: "2024-11-15 23:47", views: 12847, replies: 21,
+                    content: "我溺水被救生员救起，却看到另一个我还在水里挣扎...", comments: [],
+                    link: "论坛/灵异论坛帖子2.html" },
+                { id: 'ext_5', title: "醒来后，我发现所有人的脸都换了", tag: "精", author: "I AM RIKI",
+                    date: "2024-01-15 03:47", views: 127834, replies: 130,
+                    content: "爸爸妈妈变成了陌生人，但他们都叫我儿子...", comments: [], link: "论坛/灵异论坛帖子3.html" },
+                { id: 'ext_6', title: "我是个练习生，但我体内好像住着另一个\"我\"", tag: "灵异", author: "BYE BYE",
+                    date: "2025-01-15 23:47", views: 15247, replies: 146,
+                    content: "每次凌晨三点，我就会在练习室的地板上发现血字...", comments: [],
+                    link: "论坛/灵异论坛帖子4.html" },
+                { id: 'ext_7', title: "酒店房间里有无数眼睛在看我，我快疯了", tag: "灵异", author: "PARANOID",
+                    date: "2023-07-25 03:47:22", views: 127834, replies: 52,
+                    content: "墙纸上的花纹全都是眼睛，我闭眼就能听见耳语...", comments: [], link: "论坛/灵异论坛帖子5.html" },
+                { id: 'ext_8', title: "深夜收到的宫廷派对邀请函，我看到了不该看的东西", tag: "经历", author: "KINGDOM",
+                    date: "2023-01-15 23:47", views: 12847, replies: 25,
+                    content: "邀请函是羊皮纸，地址在郊外废弃的宫殿...", comments: [], link: "论坛/灵异论坛帖子6.html" },
+                { id: 'ext_9', title: "我前女友每天晚上都会来找我，但她三个月前已经死了", tag: "求助",
+                    author: "SUFFOCATE", date: "2023-10-17 02:34", views: 15847, replies: 28,
+                    content: "她穿着我们第一次约会的白裙子，站在床边看着我...", comments: [],
+                    link: "论坛/灵异论坛帖子7.html" },
+                { id: 'ext_10', title: "那个只在月圆之夜出现的白衣女人", tag: "诡异", author: "HARD TO LOVE",
+                    date: "2023-11-28 23:47", views: 1247, replies: 38,
+                    content: "村里老人都说月圆不要出门，我不信，然后...", comments: [], link: "论坛/灵异论坛帖子8.html" },
+                { id: 'ext_11', title: "演唱会后翻旧手机，我穿越回了9岁那年", tag: "奇幻", author: "PATIENCE",
+                    date: "2023-11-28 23:47", views: 15234, replies: 27,
+                    content: "手机里多了一段1999年的视频，主角是我自己...", comments: [], link: "论坛/灵异论坛帖子9.html" },
+                { id: 'ext_12', title: "那座永远爬不到顶的雪山", tag: "诡异", author: "THE CLIMB",
+                    date: "2025-12-08 23:47", views: 15847, replies: 204,
+                    content: "每次爬到半山腰就会回到起点，GPS完全失灵...", comments: [], link: "论坛/灵异论坛帖子10.html" },
+                { id: 'ext_13', title: "我室友最近的行为让我感到不寒而栗", tag: "闲谈", author: "FOCUS",
+                    date: "2024-03-17 23:47", views: 15847, replies: 48,
+                    content: "他半夜会对着墙角说话，用完全陌生的声音...", comments: [], link: "论坛/灵异论坛帖子11.html" },
+                { id: 'ext_14', title: "我和镜中的自己交换了人生", tag: "奇幻", author: "ANOTHER WORLD",
+                    date: "2023-09-17 03:42:18", views: 127538, replies: 134,
+                    content: "我走进镜子，现在坐在电脑前打字的是镜子里的我...", comments: [],
+                    link: "论坛/灵异论坛帖子12.html" }
+            ];
+
+            // 全局帖子数组
+            let posts = [...defaultPosts];
+
+            // 当前视图状态：'forum' 或 'detail'
+            let currentView = 'forum';
+            let currentDetailPostId = null;
+
+            // 分页与搜索状态
+            let hotCurrentPage = 1,
+                latestCurrentPage = 1;
+            let hotSearchMode = false,
+                latestSearchMode = false;
+            let hotSearchResults = [],
+                latestSearchResults = [];
+            let hotSearchKeyword = '',
+                latestSearchKeyword = '';
+
+            const container = document.getElementById('forumScrollContainer');
+            const modal = document.getElementById('postModal');
+
+            // 工具函数
+            function getPostById(id) { return posts.find(p => p.id === id); }
+
+            function incrementView(postId) {
+                const post = posts.find(p => p.id === postId);
+                if (post) post.views++;
+            }
+
+            function addComment(postId, author, content) {
+                const post = posts.find(p => p.id === postId);
+                if (!post) return;
+                const comment = {
+                    author: author.trim() || '匿名',
+                    content: content.trim(),
+                    date: new Date().toLocaleString('zh-CN')
+                };
+                if (!post.comments) post.comments = [];
+                post.comments.push(comment);
+                post.replies = post.comments.length;
+            }
+
+            function createPost(title, author, content) {
+                if (!title.trim()) { alert('标题不能为空'); return null; }
+                const newPost = {
+                    id: 'int_' + Date.now() + '_' + Math.random().toString(36).substr(2, 8),
+                    title: title.trim(),
+                    tag: '新帖',
+                    author: author.trim() || '匿名',
+                    date: new Date().toLocaleString('zh-CN'),
+                    views: 0,
+                    replies: 0,
+                    content: content.trim() || '（无内容）',
+                    comments: [],
+                    link: null
+                };
+                posts.push(newPost);
+                return newPost.id;
+            }
+
+            const getHotPosts = () => [...posts].sort((a, b) => b.views - a.views);
+            const getLatestPosts = () => [...posts].sort((a, b) => (b.date > a.date ? 1 : -1));
+
+            // ========== 渲染论坛列表 ==========
+            function renderForum() {
+                currentView = 'forum';
+                currentDetailPostId = null;
+
+                const forumHTML = `
+                    <div class="forum-header">
+                        <h1 class="forum-title flicker">灵异事件吧</h1>
+                        <div class="header-actions">
+                            <div class="search-box">
+                                <input type="text" id="searchInput" placeholder="搜帖子...">
+                                <button id="searchBtn">🔍</button>
+                            </div>
+                            <button class="post-btn" id="showPostModalBtn">📝 发帖</button>
+                        </div>
+                    </div>
+                    <div class="nav-links">
+                        <a class="active" data-section="home">首页</a>
+                        <a data-section="hot">热门</a>
+                        <a data-section="latest">最新</a>
+                        <a data-section="about">关于</a>
+                    </div>
+                    <div class="spooky-divider"></div>
+                    <div class="content-container" id="mainContent">
+                        <!-- 首页板块 -->
+                        <div id="home-section" class="content-section active">
+                            <div class="welcome-section">
+                                <h2 class="welcome-title">👁️ 欢迎来到灵异事件吧</h2>
+                                <p class="welcome-text">探索未知，分享奇异。保持开放，不忘理性。<br>今晚，你遇见什么了？</p>
+                                <div class="stats-container">
+                                    <div class="stat-box"><div class="stat-number">142,857</div><div class="stat-label">注册会员</div></div>
+                                    <div class="stat-box"><div class="stat-number">23,451</div><div class="stat-label">主题帖子</div></div>
+                                    <div class="stat-box"><div class="stat-number">891,203</div><div class="stat-label">总回复</div></div>
+                                    <div class="stat-box"><div class="stat-number">314</div><div class="stat-label">在线用户</div></div>
+                                </div>
+                                <div class="warning-note">⚠️ 温馨提示：本吧内容多为个人经历，请理性看待，勿传播恐慌。</div>
+                            </div>
+                        </div>
+                        <!-- 热门板块 -->
+                        <div id="hot-section" class="content-section">
+                            <h3 class="section-title">🔥 热门榜 (按浏览量)</h3>
+                            <div id="hotSearchIndicator" class="search-indicator" style="display: none;">
+                                <span>🔎 搜索：<strong id="hotSearchKeyword"></strong> <span id="hotResultCount"></span></span>
+                                <button class="clear-search" id="hotClearSearch">✕ 清除</button>
+                            </div>
+                            <div id="hotPostsContainer" class="posts-grid"></div>
+                            <div class="pagination" id="hotPagination">
+                                <button class="page-btn" id="hotPrev" disabled>◀ 上一页</button>
+                                <span class="page-info" id="hotPageInfo">第 1 / 1 页</span>
+                                <button class="page-btn" id="hotNext" disabled>下一页 ▶</button>
+                            </div>
+                        </div>
+                        <!-- 最新板块 -->
+                        <div id="latest-section" class="content-section">
+                            <h3 class="section-title">🕒 最新发布</h3>
+                            <div id="latestSearchIndicator" class="search-indicator" style="display: none;">
+                                <span>🔎 搜索：<strong id="latestSearchKeyword"></strong> <span id="latestResultCount"></span></span>
+                                <button class="clear-search" id="latestClearSearch">✕ 清除</button>
+                            </div>
+                            <div id="latestPostsContainer" class="posts-grid"></div>
+                            <div class="pagination" id="latestPagination">
+                                <button class="page-btn" id="latestPrev" disabled>◀ 上一页</button>
+                                <span class="page-info" id="latestPageInfo">第 1 / 1 页</span>
+                                <button class="page-btn" id="latestNext" disabled>下一页 ▶</button>
+                            </div>
+                        </div>
+                        <!-- 关于板块 -->
+                        <div id="about-section" class="content-section">
+                            <h3 class="section-title">👽 关于灵异事件吧</h3>
+                            <div class="about-content">
+                                <p>灵异事件吧成立于2010年，是一个专注于超自然现象和灵异事件讨论的线上社区。我们为对神秘事物感兴趣的人们提供一个分享、讨论和探索的平台。</p>
+                                <h3>社区宗旨</h3><ul><li>提供一个理性讨论超自然现象的平台</li><li>鼓励基于事实和个人经历的分享</li><li>保持开放心态，同时培养批判性思维</li><li>尊重不同观点和文化背景</li><li>反对传播恐慌和虚假信息</li></ul>
+                                <h3>社区规则</h3><ol><li>所有分享请基于真实经历或个人观点，禁止编造虚假故事</li><li>尊重其他成员，不得人身攻击或侮辱</li><li>禁止传播暴力、血腥或令人极度不适的内容</li><li>禁止发布广告或推广商业内容</li><li>保护个人隐私，不得泄露他人信息</li><li>遵守中国法律法规，不讨论政治敏感话题</li></ol>
+                                <div class="warning-note">⚠️ 重要提示：如果您或您认识的人正在经历严重的心理困扰，请及时联系专业心理医生或拨打心理援助热线。</div>
+                            </div>
+                        </div>
+                        <!-- 二维码 -->
+                        <div class="qr-section">
+                            <h4 class="qr-title">📱 扫描关注公众号</h4>
+                            <img src="论坛/灵异论坛二维码.jpg" alt="二维码" class="qr-code" onerror="this.style.display='none';">
+                            <p>获取最新灵异事件分享、社区活动通知和独家内容</p>
+                        </div>
+                    </div>
+                    <div class="forum-footer">
+                        <p>© 2025 灵异事件吧 - 仅供娱乐讨论，请勿轻信未经证实的信息</p>
+                        <p>当前时间：<span id="current-time"></span></p>
+                    </div>
+                `;
+
+                container.innerHTML = forumHTML;
+                container.scrollTop = 0;
+
+                // 重置状态
+                hotCurrentPage = 1;
+                latestCurrentPage = 1;
+                hotSearchMode = false;
+                latestSearchMode = false;
+                hotSearchResults = [];
+                latestSearchResults = [];
+                hotSearchKeyword = '';
+                latestSearchKeyword = '';
+
+                // 绑定事件
+                bindForumEvents();
+                updateFooterTime();
+            }
+
+            function bindForumEvents() {
+                // 导航切换
+                const navLinks = container.querySelectorAll('.nav-links a');
+                navLinks.forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        const target = this.dataset.section + '-section';
+                        const allSections = container.querySelectorAll('.content-section');
+                        allSections.forEach(s => s.classList.remove('active'));
+                        const targetEl = container.querySelector('#' + target);
+                        if (targetEl) targetEl.classList.add('active');
+                        navLinks.forEach(a => a.classList.remove('active'));
+                        this.classList.add('active');
+
+                        if (target === 'hot-section') {
+                            hotSearchMode = false;
+                            hotCurrentPage = 1;
+                            renderHotPosts();
+                        } else if (target === 'latest-section') {
+                            latestSearchMode = false;
+                            latestCurrentPage = 1;
+                            renderLatestPosts();
+                        }
+                    });
+                });
+
+                // 搜索
+                const searchInput = container.querySelector('#searchInput');
+                const searchBtn = container.querySelector('#searchBtn');
+                if (searchBtn && searchInput) {
+                    searchBtn.addEventListener('click', () => executeSearch(searchInput.value));
+                    searchInput.addEventListener('keypress', e => {
+                        if (e.key === 'Enter') executeSearch(searchInput.value);
+                    });
+                }
+
+                // 清除搜索
+                const hotClear = container.querySelector('#hotClearSearch');
+                const latestClear = container.querySelector('#latestClearSearch');
+                if (hotClear) {
+                    hotClear.addEventListener('click', () => {
+                        hotSearchMode = false;
+                        hotCurrentPage = 1;
+                        renderHotPosts();
+                    });
+                }
+                if (latestClear) {
+                    latestClear.addEventListener('click', () => {
+                        latestSearchMode = false;
+                        latestCurrentPage = 1;
+                        renderLatestPosts();
+                    });
+                }
+
+                // 分页按钮
+                const hotPrev = container.querySelector('#hotPrev');
+                const hotNext = container.querySelector('#hotNext');
+                const latestPrev = container.querySelector('#latestPrev');
+                const latestNext = container.querySelector('#latestNext');
+                if (hotPrev) hotPrev.onclick = () => { if (hotCurrentPage > 1) { hotCurrentPage--;
+                        renderHotPosts(); } };
+                if (hotNext) hotNext.onclick = () => {
+                    const total = hotSearchMode ? Math.ceil(hotSearchResults.length / 15) : Math.ceil(
+                        getHotPosts().length / 15);
+                    if (hotCurrentPage < total) { hotCurrentPage++;
+                        renderHotPosts(); }
+                };
+                if (latestPrev) latestPrev.onclick = () => { if (latestCurrentPage > 1) { latestCurrentPage--;
+                        renderLatestPosts(); } };
+                if (latestNext) latestNext.onclick = () => {
+                    const total = latestSearchMode ? Math.ceil(latestSearchResults.length / 15) : Math.ceil(
+                        getLatestPosts().length / 15);
+                    if (latestCurrentPage < total) { latestCurrentPage++;
+                        renderLatestPosts(); }
+                };
+
+                // 发帖模态框
+                const showModalBtn = container.querySelector('#showPostModalBtn');
+                const cancelPost = container.querySelector('#cancelPost');
+                const submitPost = container.querySelector('#submitPost');
+                if (showModalBtn) showModalBtn.onclick = () => modal.classList.add('active');
+                if (cancelPost) cancelPost.onclick = () => modal.classList.remove('active');
+                if (submitPost) submitPost.onclick = () => {
+                    const titleEl = document.getElementById('postTitle');
+                    const authorEl = document.getElementById('postAuthor');
+                    const contentEl = document.getElementById('postContent');
+                    const title = titleEl ? titleEl.value : '';
+                    const author = authorEl ? authorEl.value : '';
+                    const content = contentEl ? contentEl.value : '';
+                    const newId = createPost(title, author, content);
+                    if (newId) {
+                        modal.classList.remove('active');
+                        if (titleEl) titleEl.value = '';
+                        if (authorEl) authorEl.value = '';
+                        if (contentEl) contentEl.value = '';
+                        renderCurrentSection();
+                    }
+                };
+
+                // 初始渲染
+                renderCurrentSection();
+            }
+
+            function executeSearch(keyword) {
+                if (!keyword.trim()) {
+                    const hotSection = container.querySelector('#hot-section');
+                    const latestSection = container.querySelector('#latest-section');
+                    if (hotSection && hotSection.classList.contains('active')) {
+                        hotSearchMode = false;
+                        hotCurrentPage = 1;
+                        renderHotPosts();
+                    } else if (latestSection && latestSection.classList.contains('active')) {
+                        latestSearchMode = false;
+                        latestCurrentPage = 1;
+                        renderLatestPosts();
+                    }
+                    return;
+                }
+                const kw = keyword.toLowerCase().trim();
+                const hotSection = container.querySelector('#hot-section');
+                const latestSection = container.querySelector('#latest-section');
+                if (hotSection && hotSection.classList.contains('active')) {
+                    hotSearchResults = posts.filter(p => p.title.toLowerCase().includes(kw) || p.author
+                        .toLowerCase().includes(kw));
+                    hotSearchMode = true;
+                    hotSearchKeyword = keyword;
+                    hotCurrentPage = 1;
+                    renderHotPosts();
+                } else if (latestSection && latestSection.classList.contains('active')) {
+                    latestSearchResults = posts.filter(p => p.title.toLowerCase().includes(kw) || p.author
+                        .toLowerCase().includes(kw));
+                    latestSearchMode = true;
+                    latestSearchKeyword = keyword;
+                    latestCurrentPage = 1;
+                    renderLatestPosts();
+                }
+            }
+
+            function renderHotPosts() {
+                const postsContainer = container.querySelector('#hotPostsContainer');
+                const indicator = container.querySelector('#hotSearchIndicator');
+                const keywordSpan = container.querySelector('#hotSearchKeyword');
+                const countSpan = container.querySelector('#hotResultCount');
+                if (!postsContainer) return;
+
+                let dataSource = hotSearchMode ? hotSearchResults : getHotPosts();
+                if (hotSearchMode && indicator && keywordSpan && countSpan) {
+                    keywordSpan.innerText = hotSearchKeyword;
+                    countSpan.innerText = '(共 ' + dataSource.length + ' 条)';
+                    indicator.style.display = 'flex';
+                } else if (indicator) {
+                    indicator.style.display = 'none';
+                }
+
+                const totalPages = Math.ceil(dataSource.length / 15) || 1;
+                if (hotCurrentPage > totalPages) hotCurrentPage = totalPages;
+                const start = (hotCurrentPage - 1) * 15;
+                const pageData = dataSource.slice(start, start + 15);
+
+                postsContainer.innerHTML = pageData.map((post, idx) => {
+                    const rank = start + idx + 1;
+                    let cardHtml =
+                        `<div class="post-card" data-id="${post.id}" data-link="${post.link || ''}">`;
+                    cardHtml +=
+                        `<div><span class="post-rank">${rank}</span><span class="post-tag">${post.tag}</span></div>`;
+                    cardHtml +=
+                        `<div class="post-title">${post.title.replace(/R∞M/g, 'R<span class="infinity-symbol">∞</span>M')}</div>`;
+                    cardHtml += `<div class="post-meta">
+                        <span>👤 ${post.author}</span> <span>📅 ${post.date}</span> <span>👁️ ${post.views}</span> <span>💬 ${post.replies}</span>
+                    </div>`;
+                    cardHtml += `</div>`;
+                    return cardHtml;
+                }).join('');
+
+                bindPostCardClicks(postsContainer);
+
+                const hotPrev = container.querySelector('#hotPrev');
+                const hotNext = container.querySelector('#hotNext');
+                const hotPageInfo = container.querySelector('#hotPageInfo');
+                if (hotPrev) hotPrev.disabled = hotCurrentPage <= 1;
+                if (hotNext) hotNext.disabled = hotCurrentPage >= totalPages;
+                if (hotPageInfo) hotPageInfo.innerText = '第 ' + hotCurrentPage + ' / ' + totalPages + ' 页';
+            }
+
+            function renderLatestPosts() {
+                const postsContainer = container.querySelector('#latestPostsContainer');
+                const indicator = container.querySelector('#latestSearchIndicator');
+                const keywordSpan = container.querySelector('#latestSearchKeyword');
+                const countSpan = container.querySelector('#latestResultCount');
+                if (!postsContainer) return;
+
+                let dataSource = latestSearchMode ? latestSearchResults : getLatestPosts();
+                if (latestSearchMode && indicator && keywordSpan && countSpan) {
+                    keywordSpan.innerText = latestSearchKeyword;
+                    countSpan.innerText = '(共 ' + dataSource.length + ' 条)';
+                    indicator.style.display = 'flex';
+                } else if (indicator) {
+                    indicator.style.display = 'none';
+                }
+
+                const totalPages = Math.ceil(dataSource.length / 15) || 1;
+                if (latestCurrentPage > totalPages) latestCurrentPage = totalPages;
+                const start = (latestCurrentPage - 1) * 15;
+                const pageData = dataSource.slice(start, start + 15);
+
+                postsContainer.innerHTML = pageData.map(post => {
+                    let cardHtml =
+                        `<div class="post-card" data-id="${post.id}" data-link="${post.link || ''}">`;
+                    cardHtml += `<div><span class="post-tag">${post.tag}</span></div>`;
+                    cardHtml +=
+                        `<div class="post-title">${post.title.replace(/R∞M/g, 'R<span class="infinity-symbol">∞</span>M')}</div>`;
+                    cardHtml += `<div class="post-meta">
+                        <span>👤 ${post.author}</span> <span>📅 ${post.date}</span> <span>👁️ ${post.views}</span> <span>💬 ${post.replies}</span>
+                    </div>`;
+                    cardHtml += `</div>`;
+                    return cardHtml;
+                }).join('');
+
+                bindPostCardClicks(postsContainer);
+
+                const latestPrev = container.querySelector('#latestPrev');
+                const latestNext = container.querySelector('#latestNext');
+                const latestPageInfo = container.querySelector('#latestPageInfo');
+                if (latestPrev) latestPrev.disabled = latestCurrentPage <= 1;
+                if (latestNext) latestNext.disabled = latestCurrentPage >= totalPages;
+                if (latestPageInfo) latestPageInfo.innerText = '第 ' + latestCurrentPage + ' / ' + totalPages +
+                    ' 页';
+            }
+
+            function bindPostCardClicks(postsContainer) {
+                postsContainer.querySelectorAll('.post-card').forEach(card => {
+                    card.addEventListener('click', function(e) {
+                        const link = this.dataset.link;
+                        const id = this.dataset.id;
+                        if (link) {
+                            window.location.href = link;
+                        } else if (id) {
+                            const post = getPostById(id);
+                            if (post) {
+                                incrementView(id);
+                                renderDetailPage(post);
+                            }
+                        }
+                    });
+                });
+            }
+
+            function renderCurrentSection() {
+                const activeSection = container.querySelector('.content-section.active');
+                if (!activeSection) return;
+                const activeId = activeSection.id;
+                if (activeId === 'hot-section') renderHotPosts();
+                else if (activeId === 'latest-section') renderLatestPosts();
+            }
+
+            function updateFooterTime() {
+                const timeSpan = container.querySelector('#current-time');
+                if (timeSpan) {
+                    timeSpan.innerText = new Date().toLocaleString('zh-CN');
+                }
+            }
+
+            // ========== 渲染帖子详情页（仅用于新发布的帖子） ==========
+            function renderDetailPage(post) {
+                currentView = 'detail';
+                currentDetailPostId = post.id;
+
+                const commentsHtml = (post.comments || []).map(c => {
+                    return `
+                        <div class="comment-item">
+                            <div class="comment-meta"><span>👤 ${c.author}</span> <span>📅 ${c.date}</span></div>
+                            <div class="comment-content">${c.content.replace(/\n/g, '<br>')}</div>
+                        </div>
+                    `;
+                }).join('') || '<p style="color:#a98fcf; font-size:12px;">暂无评论，来说两句吧~</p>';
+
+                const detailHTML = `
+                    <div class="detail-page">
+                        <a class="back-link" id="backToForumLink">← 返回论坛首页</a>
+                        <h2 class="post-detail-title">${post.title.replace(/R∞M/g, 'R<span class="infinity-symbol">∞</span>M')}</h2>
+                        <div class="post-detail-meta">
+                            <span>👤 ${post.author}</span> <span>📅 ${post.date}</span> <span>👁️ ${post.views}</span> <span>💬 ${post.replies}</span>
+                        </div>
+                        <div class="post-content">${(post.content || '').replace(/\n/g, '<br>')}</div>
+                        <div class="comment-section">
+                            <h3>评论 (${post.comments.length})</h3>
+                            <div class="comment-list">${commentsHtml}</div>
+                            <div class="comment-input-area">
+                                <input type="text" id="commentAuthor" placeholder="你的昵称 (留空为匿名)">
+                                <textarea id="commentContent" placeholder="写下你的评论..." rows="3"></textarea>
+                                <button id="submitCommentBtn">发表评论</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+                container.innerHTML = detailHTML;
+                container.scrollTop = 0;
+
+                // 返回按钮
+                const backLink = container.querySelector('#backToForumLink');
+                if (backLink) {
+                    backLink.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        renderForum();
+                    });
+                }
+
+                // 评论提交
+                const submitBtn = container.querySelector('#submitCommentBtn');
+                if (submitBtn) {
+                    submitBtn.onclick = () => {
+                        const authorEl = container.querySelector('#commentAuthor');
+                        const contentEl = container.querySelector('#commentContent');
+                        const author = authorEl ? authorEl.value : '';
+                        const content = contentEl ? contentEl.value : '';
+                        if (!content.trim()) return;
+                        addComment(post.id, author, content);
+                        const updatedPost = getPostById(post.id);
+                        if (updatedPost) {
+                            renderDetailPage(updatedPost);
+                        }
+                    };
+                }
+            }
+
+            // ========== 无限符号处理 ==========
+            function processInfinity() {
+                const allTitles = container.querySelectorAll('.post-title, .post-detail-title');
+                allTitles.forEach(el => {
+                    if (el.innerHTML.includes('R∞M') && !el.innerHTML.includes('infinity-symbol')) {
+                        el.innerHTML = el.innerHTML.replace(/R∞M/g,
+                            'R<span class="infinity-symbol">∞</span>M');
+                    }
+                });
+            }
+            setInterval(processInfinity, 800);
+
+            // ========== 定期更新footer时间 ==========
+            setInterval(() => {
+                if (currentView === 'forum') {
+                    updateFooterTime();
+                }
+            }, 1000);
+
+            // ========== 关闭模态框（点击背景） ==========
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.classList.remove('active');
+                }
+            });
+
+            // ========== 初始化 ==========
+            renderForum();
+        })();
+    </script>
+</body>
+</html>
