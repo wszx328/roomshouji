@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>1号手机</title>
+  <!-- Font Awesome  -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: #000;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'SF Pro Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* 手机模拟器 — 浅粉边框 */
+    .phone-mock {
+      width: 375px;
+      height: 700px;
+      background: #fadadd;  /* 浅粉玫瑰金 */
+      border-radius: 44px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.5), 0 0 0 8px #f8c8d0;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      border-radius: 40px;
+    }
+
+    .panel {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* ===== 锁屏背景：移除浅粉柔光遮罩 ===== */
+    .lockscreen {
+      background: url('手机1/锁屏1.jpg') center/cover no-repeat;
+      color: #fff;
+    }
+
+    /* ===== 桌面背景：移除浅粉白遮罩 ===== */
+    .homescreen {
+      background: url('手机1/桌面1.jpg') center/cover no-repeat;
+      color: #7a4d5a;
+      display: none;
+    }
+
+    /* ----- 状态栏 (浅色) ----- */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 24px 6px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.3px;
+      z-index: 2;
+    }
+    .lockscreen .status-bar {
+      color: rgba(255, 255, 255, 0.95);
+      text-shadow: 0 1px 5px rgba(0,0,0,0.2);
+    }
+    .homescreen .status-bar {
+      color: #a65e6f;
+    }
+
+    /* ----- 锁屏主体 (无提示) ----- */
+    .lock-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .big-time {
+      font-size: 82px;
+      font-weight: 300;
+      line-height: 1;
+      margin-top: 20px;
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+      text-shadow: 0 2px 15px rgba(255, 200, 220, 0.8);
+      color: #fff0f5;
+    }
+    .big-date {
+      font-size: 20px;
+      font-weight: 400;
+      opacity: 0.9;
+      margin-bottom: 35px;
+      letter-spacing: 1px;
+      color: #ffe4ec;
+    }
+
+    /* 图案解锁画布 (浅粉色调) */
+    .pattern-area {
+      text-align: center;
+      width: 100%;
+      margin: 5px 0;
+    }
+    canvas#patternCanvas {
+      width: 280px;
+      height: 280px;
+      display: block;
+      margin: 0 auto;
+      background: rgba(255, 220, 230, 0.2);
+      border-radius: 50px;
+      box-shadow: 0 15px 30px rgba(200, 100, 120, 0.3), 0 0 0 2px #ffd9e2 inset;
+      touch-action: none;
+    }
+
+    /* 错误提示 (柔和) */
+    .pattern-error {
+      background: rgba(210, 80, 100, 0.8);
+      color: white;
+      padding: 6px 22px;
+      border-radius: 40px;
+      font-size: 14px;
+      margin-top: 15px;
+      visibility: hidden;
+      opacity: 0;
+      transition: 0.2s;
+      display: inline-block;
+      backdrop-filter: blur(4px);
+      font-weight: 500;
+    }
+    .pattern-error.show {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    /* 没有底部提示文字，留空即可 */
+
+    /* ----- 桌面布局 (16个主流APP) ----- */
+    .home-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 16px 20px 16px;
+      overflow-y: auto;  /* 允许滚动，确保所有图标可见 */
+    }
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px 8px;
+      margin-top: 15px;
+      margin-bottom: auto;
+    }
+    .app-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #7a4d5a;
+      transition: transform 0.1s;
+      cursor: pointer;
+      position: relative; /* 为角标定位提供父容器 */
+    }
+    .app-icon:active {
+      transform: scale(0.94);
+    }
+    /* 99+角标样式 - 关键：增加z-index确保在最上层 */
+    .app-icon .badge {
+      position: absolute;
+      top: -5px;
+      right: 10px;
+      background: #ff3b30;
+      color: white;
+      font-size: 9px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 10px;
+      min-width: 18px;
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      z-index: 99; /* 远高于图标层级，确保显示在最上层 */
+    }
+    /* 通用图标容器样式 */
+    .app-icon .icon-box {
+      font-size: 30px;
+      width: 55px;
+      height: 55px;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 12px rgba(170, 100, 120, 0.25);
+      color: #b9466a;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 200, 215, 0.8);
+      font-weight: bold;
+      z-index: 1; /* 图标层级低于角标 */
+    }
+    /* 定制各APP图标颜色，更贴近真实样式 */
+    .app-icon.wechat .icon-box { color: #07C160; }
+    .app-icon.mail .icon-box { color: #007AFF; }
+    .app-icon.memo .icon-box { color: #FF9500; }
+    .app-icon.settings .icon-box { color: #8E8E93; }
+    .app-icon.map .icon-box { color: #4AB158; }
+    .app-icon.music .icon-box { color: #FE2C55; }
+    .app-icon.taobao .icon-box { color: #FF4400; font-size: 28px; } /* 淘宝橘色+字号调整 */
+    .app-icon.weibo .icon-box { color: #E6162D; }
+    .app-icon.xiaohongshu .icon-box { color: #FE2C55; font-size: 14px; white-space: nowrap; } /* 小红书字号缩小+强制单行 */
+    .app-icon.douyin .icon-box { color: #000000; }
+    .app-icon.meitu .icon-box { color: #FF2E92; }
+    .app-icon.xingtu .icon-box { color: #FF7C7C; }
+    .app-icon.instagram .icon-box { color: #E1306C; }
+    .app-icon.lingyi .icon-box { color: #6A0572; font-size: 24px; } /* 灵异论坛-紫色+字号调整 */
+    .app-icon.bilibili .icon-box { color: #FB7299; font-size: 16px; white-space: nowrap; } /* 哔哩哔哩粉色+字号调整 */
+    .app-icon.dingding .icon-box { color: #2682FF; }
+    /* Dock栏图标颜色定制 */
+    .dock-icon.tel .icon-box { color: #007AFF; }
+    .dock-icon.sms .icon-box { color: #34C759; }
+    .dock-icon.album .icon-box { color: #FF3B30; }
+    .dock-icon.browser .icon-box { color: #007AFF; }
+    
+    /* Dock栏 */
+    .dock {
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-around;
+      background: rgba(255, 235, 240, 0.7);
+      backdrop-filter: blur(25px);
+      padding: 10px 8px;
+      border-radius: 45px;
+      box-shadow: 0 5px 25px rgba(200, 120, 140, 0.3);
+      border: 1px solid #ffd9e2;
+    }
+    .dock-icon {
+      font-size: 28px;
+      color: #a14360;
+      width: 52px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.8);
+      border-radius: 18px;
+      box-shadow: 0 4px 10px rgba(170, 100, 120, 0.2);
+      transition: 0.1s;
+      cursor: pointer;
+      border: 1px solid #ffc1cf;
+    }
+    .dock-icon .icon-box {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      box-shadow: none;
+      border: none;
+      backdrop-filter: none;
+    }
+    .dock-icon:active {
+      transform: scale(0.92);
+      background: #ffe2ea;
+    }
+
+    /* 锁屏返回按钮 */
+    .lock-screen-btn {
+      text-align: center;
+      margin-top: 12px;
+      color: #b35f78;
+      font-size: 14px;
+      cursor: pointer;
+      background: rgba(255, 220, 230, 0.6);
+      padding: 6px 18px;
+      border-radius: 40px;
+      width: fit-content;
+      margin-left: auto;
+      margin-right: auto;
+      backdrop-filter: blur(5px);
+      font-weight: 500;
+      border: 1px solid #ffb6c7;
+    }
+    .lock-screen-btn i {
+      margin-right: 6px;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone-mock">
+    <div class="screen">
+      <!-- 锁屏界面 (移除浅粉遮罩) -->
+      <div class="panel lockscreen" id="lockscreenPanel">
+        <div class="status-bar">
+          <span class="status-left"><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i></span>
+          <span class="status-time" id="liveTime">9:41</span>
+          <span class="status-right"><i class="fas fa-battery-full"></i></span>
+        </div>
+
+        <div class="lock-content">
+          <div class="big-time" id="bigTime">9:41</div>
+          <div class="big-date" id="bigDate">2025.02.23 周日</div>
+
+          <!-- 图案解锁画布 -->
+          <div class="pattern-area">
+            <canvas id="patternCanvas" width="300" height="300"></canvas>
+          </div>
+
+          <!-- 错误提示 (无任何正确密码提示) -->
+          <div id="errorMessage" class="pattern-error"><i class="fas fa-heart-broken"></i> 密码不对哦</div>
+          <!-- 没有任何解锁提示文字 -->
+        </div>
+      </div>
+
+      <!-- 桌面界面 (移除浅粉遮罩) -->
+      <div class="panel homescreen" id="homescreenPanel">
+        <div class="status-bar">
+          <span class="status-left"><i class="fas fa-signal"></i> <i class="fas fa-wifi"></i></span>
+          <span class="status-time" id="homeTime">9:41</span>
+          <span class="status-right"><i class="fas fa-battery-full"></i></span>
+        </div>
+
+        <div class="home-content">
+          <!-- 4x4 网格，共16个常用APP（符合网红经纪人设） -->
+          <div class="app-grid">
+            <!-- 微信 -->
+            <div class="app-icon wechat" onclick="location.href='手机1/1微信.html'">
+              <div class="badge">21</div>
+              <div class="icon-box"><i class="fab fa-weixin"></i></div><span>微信</span>
+            </div>
+            <!-- 邮箱 -->
+            <div class="app-icon mail" onclick="location.href='手机1/1邮箱.html'">
+              <div class="badge">99+</div>
+              <div class="icon-box"><i class="fas fa-envelope"></i></div><span>邮箱</span>
+            </div>
+            <!-- 备忘录 -->
+            <div class="app-icon memo" onclick="location.href='手机1/1备忘录.html'">
+              <div class="icon-box"><i class="fas fa-sticky-note"></i></div><span>备忘录</span>
+            </div>
+            <!-- 设置 -->
+            <div class="app-icon settings" onclick="location.href='手机1/1待定.html'">
+              <div class="icon-box"><i class="fas fa-cog"></i></div><span>设置</span>
+            </div>
+            <!-- 地图 -->
+            <div class="app-icon map" onclick="location.href='手机1/1地图.html'">
+              <div class="icon-box"><i class="fas fa-map-marker-alt"></i></div><span>地图</span>
+            </div>
+            <!-- 音乐 -->
+            <div class="app-icon music" onclick="location.href='手机1/1音乐.html'">
+              <div class="icon-box"><i class="fas fa-music"></i></div><span>音乐</span>
+            </div>
+            <!-- 淘宝 (橘色淘字) -->
+            <div class="app-icon taobao" onclick="location.href='手机1/1淘宝.html'">
+              <div class="icon-box">淘</div><span>淘宝</span>
+            </div>
+            <!-- 微博 -->
+            <div class="app-icon weibo" onclick="location.href='手机1/1微博.html'">
+              <div class="badge">99+</div>
+              <div class="icon-box"><i class="fab fa-weibo"></i></div><span>微博</span>
+            </div>
+            <!-- 小红书 (小红书三个字 - 缩小字号) -->
+            <div class="app-icon xiaohongshu" onclick="location.href='手机1/1待定.html'">
+              <div class="badge">99+</div>
+              <div class="icon-box">小红书</div><span>小红书</span>
+            </div>
+            <!-- 抖音 -->
+            <div class="app-icon douyin" onclick="location.href='手机1/1待定.html'">
+              <div class="badge">99+</div>
+              <div class="icon-box"><i class="fab fa-tiktok"></i></div><span>抖音</span>
+            </div>
+            <!-- 美图秀秀 -->
+            <div class="app-icon meitu" onclick="location.href='手机1/1待定.html'">
+              <div class="icon-box"><i class="fas fa-camera"></i></div><span>美图秀秀</span>
+            </div>
+            <!-- 醒图 -->
+            <div class="app-icon xingtu" onclick="location.href='手机1/1待定.html'">
+              <div class="icon-box"><i class="fas fa-edit"></i></div><span>醒图</span>
+            </div>
+            <!-- Instagram -->
+            <div class="app-icon instagram" onclick="location.href='手机1/1待定.html'">
+              <div class="badge">99+</div>
+              <div class="icon-box"><i class="fab fa-instagram"></i></div><span>Instagram</span>
+            </div>
+            <!-- 灵异论坛 (鬼怪图标) -->
+            <div class="app-icon lingyi" onclick="location.href='手机1/1论坛.html'">
+              <div class="icon-box"><i class="fas fa-ghost"></i></div><span>灵异论坛</span>
+            </div>
+            <!-- 哔哩哔哩 (bilibili文字) -->
+            <div class="app-icon bilibili" onclick="location.href='手机1/1待定.html'">
+              <div class="icon-box">bilibili</div><span>哔哩哔哩</span>
+            </div>
+            <!-- 钉钉 -->
+            <div class="app-icon dingding" onclick="location.href='手机1/1待定.html'">
+              <div class="badge">99+</div>
+              <div class="icon-box"><i class="fas fa-bell"></i></div><span>钉钉</span>
+            </div>
+          </div>
+
+          <!-- Dock栏：电话、短信、相册、浏览器 -->
+          <div class="dock">
+            <div class="dock-icon tel" onclick="location.href='手机1/1电话.html'">
+              <div class="icon-box"><i class="fas fa-phone-alt"></i></div>
+            </div>
+            <div class="dock-icon sms" onclick="location.href='手机1/1短信.html'">
+              <div class="icon-box"><i class="fas fa-comment-dots"></i></div>
+            </div>
+            <div class="dock-icon album" onclick="location.href='手机1/1相册.html'">
+              <div class="icon-box"><i class="fas fa-images"></i></div>
+            </div>
+            <div class="dock-icon browser" onclick="location.href='手机1/1浏览器.html'">
+              <div class="icon-box"><i class="fas fa-globe"></i></div>
+            </div>
+          </div>
+
+          <!-- 锁屏按钮 -->
+          <div class="lock-screen-btn" id="lockScreenBtnFromHome">
+            <i class="fas fa-lock"></i> 锁屏
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      // 实时时间更新
+      function updateTime() {
+        const now = new Date();
+        let hours = now.getHours();
+        let minutes = now.getMinutes();
+        hours = hours < 10 ? '0' + hours : hours;
+        minutes = minutes < 10 ? '0' + minutes : minutes;
+        const timeStr = `${hours}:${minutes}`;
+        document.getElementById('liveTime').innerText = timeStr;
+        document.getElementById('bigTime').innerText = timeStr;
+        document.getElementById('homeTime').innerText = timeStr;
+
+        const year = now.getFullYear();
+        const month = now.getMonth() + 1;
+        const day = now.getDate();
+        const weekdays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+        const weekday = weekdays[now.getDay()];
+        document.getElementById('bigDate').innerText = `${year}.${month < 10 ? '0' + month : month}.${day < 10 ? '0' + day : day} ${weekday}`;
+      }
+      updateTime();
+      setInterval(updateTime, 1000);
+
+      // ---------- 图案解锁 (新密码: 2-1-0-3-4-5-8-7-6) ----------
+      const canvas = document.getElementById('patternCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // 正确图案索引顺序: 2 (右上),1 (中上),0 (左上),3 (左中),4 (中中),5 (右中),8 (右下),7 (中下),6 (左下)
+      const correctPattern = [2, 1, 0, 3, 4, 5, 8, 7, 6];
+
+      // 九宫格坐标
+      const points = [];
+      const margin = 50;
+      const step = (300 - margin * 2) / 2; // 100
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 3; col++) {
+          points.push({
+            x: margin + col * step,
+            y: margin + row * step,
+            index: row * 3 + col
+          });
+        }
+      }
+
+      let selected = [];
+      let isDragging = false;
+      let currentMouse = { x: 0, y: 0 };
+      let lastPoint = null;
+      const errorMsgDiv = document.getElementById('errorMessage');
+
+      function resetPattern(keepMessage = false) {
+        selected = [];
+        lastPoint = null;
+        currentMouse = { x: 0, y: 0 };
+        isDragging = false;
+        drawPattern();
+        if (!keepMessage) {
+          errorMsgDiv.classList.remove('show');
+        }
+      }
+
+      function drawPattern() {
+        ctx.clearRect(0, 0, 300, 300);
+        ctx.fillStyle = 'rgba(255, 210, 225, 0.2)';
+        ctx.fillRect(0, 0, 300, 300);
+
+        points.forEach(p => {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 20, 0, 2 * Math.PI);
+          if (selected.includes(p.index)) {
+            ctx.fillStyle = '#ff99b4'; // 亮粉
+            ctx.shadowColor = '#ffb3c6';
+            ctx.shadowBlur = 20;
+          } else {
+            ctx.fillStyle = '#fcc9d5'; // 浅粉
+            ctx.shadowColor = '#ffb7c5';
+            ctx.shadowBlur = 12;
+          }
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 10, 0, 2 * Math.PI);
+          ctx.fillStyle = selected.includes(p.index) ? '#ffffff' : '#ffeef2';
+          ctx.fill();
+        });
+
+        // 连线
+        if (selected.length > 1) {
+          ctx.beginPath();
+          ctx.strokeStyle = '#ff6f91';
+          ctx.lineWidth = 8;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.shadowColor = '#ffa5b9';
+          ctx.shadowBlur = 15;
+          ctx.moveTo(points[selected[0]].x, points[selected[0]].y);
+          for (let i = 1; i < selected.length; i++) {
+            ctx.lineTo(points[selected[i]].x, points[selected[i]].y);
+          }
+          ctx.stroke();
+        }
+
+        // 拖拽跟随线
+        if (isDragging && selected.length > 0) {
+          const last = points[selected[selected.length - 1]];
+          ctx.beginPath();
+          ctx.strokeStyle = '#ffb0c3';
+          ctx.lineWidth = 8;
+          ctx.lineCap = 'round';
+          ctx.shadowBlur = 15;
+          ctx.shadowColor = '#ff91af';
+          ctx.moveTo(last.x, last.y);
+          ctx.lineTo(currentMouse.x, currentMouse.y);
+          ctx.stroke();
+        }
+        ctx.shadowBlur = 0;
+      }
+
+      function getCanvasCoords(e) {
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const scaleY = canvas.height / rect.height;
+        let clientX, clientY;
+        if (e.touches) {
+          clientX = e.touches[0].clientX;
+          clientY = e.touches[0].clientY;
+        } else {
+          clientX = e.clientX;
+          clientY = e.clientY;
+        }
+        let x = (clientX - rect.left) * scaleX;
+        let y = (clientY - rect.top) * scaleY;
+        x = Math.min(300, Math.max(0, x));
+        y = Math.min(300, Math.max(0, y));
+        return { x, y };
+      }
+
+      function findNearPoint(coord) {
+        let minDist = 30;
+        let nearIndex = -1;
+        points.forEach(p => {
+          const d = Math.hypot(coord.x - p.x, coord.y - p.y);
+          if (d < minDist) {
+            minDist = d;
+            nearIndex = p.index;
+          }
+        });
+        return nearIndex;
+      }
+
+      function handleStart(e) {
+        e.preventDefault();
+        const coord = getCanvasCoords(e);
+        const pointIndex = findNearPoint(coord);
+        if (pointIndex !== -1) {
+          isDragging = true;
+          selected = [pointIndex];
+          lastPoint = pointIndex;
+          currentMouse = coord;
+          drawPattern();
+        } else {
+          isDragging = false;
+        }
+      }
+
+      function handleMove(e) {
+        if (!isDragging) return;
+        e.preventDefault();
+        const coord = getCanvasCoords(e);
+        currentMouse = coord;
+        const nearPoint = findNearPoint(coord);
+        if (nearPoint !== -1 && nearPoint !== lastPoint && !selected.includes(nearPoint)) {
+          selected.push(nearPoint);
+          lastPoint = nearPoint;
+        }
+        drawPattern();
+      }
+
+      function handleEnd(e) {
+        e.preventDefault();
+        if (!isDragging) return;
+        isDragging = false;
+
+        errorMsgDiv.classList.remove('show');
+
+        // 验证新密码
+        if (selected.length === correctPattern.length && selected.every((val, idx) => val === correctPattern[idx])) {
+          // 解锁成功：保存状态并显示桌面
+          sessionStorage.setItem('unlocked', 'true');
+          document.getElementById('lockscreenPanel').style.display = 'none';
+          document.getElementById('homescreenPanel').style.display = 'flex';
+          resetPattern(true);
+        } else {
+          if (selected.length > 0) {
+            errorMsgDiv.classList.add('show');
+            setTimeout(() => errorMsgDiv.classList.remove('show'), 1200);
+          }
+          resetPattern();
+        }
+        drawPattern();
+      }
+
+      function handleCancel(e) {
+        if (isDragging) handleEnd(e);
+      }
+
+      canvas.addEventListener('mousedown', handleStart);
+      canvas.addEventListener('mousemove', handleMove);
+      canvas.addEventListener('mouseup', handleEnd);
+      canvas.addEventListener('mouseleave', handleCancel);
+      canvas.addEventListener('touchstart', handleStart, { passive: false });
+      canvas.addEventListener('touchmove', handleMove, { passive: false });
+      canvas.addEventListener('touchend', handleEnd);
+      canvas.addEventListener('touchcancel', handleCancel);
+      document.addEventListener('mouseup', (e) => { if (isDragging) handleEnd(e); });
+
+      // 根据存储状态更新显示
+      function updateDisplayBasedOnStorage() {
+        const isUnlocked = sessionStorage.getItem('unlocked') === 'true';
+        if (isUnlocked) {
+          document.getElementById('lockscreenPanel').style.display = 'none';
+          document.getElementById('homescreenPanel').style.display = 'flex';
+        } else {
+          document.getElementById('lockscreenPanel').style.display = 'flex';
+          document.getElementById('homescreenPanel').style.display = 'none';
+          // 如果显示锁屏，重置图案
+          resetPattern();
+        }
+      }
+
+      // 锁屏功能（从桌面锁屏）
+      function goToLockscreen() {
+        sessionStorage.removeItem('unlocked');  // 清除解锁状态
+        document.getElementById('homescreenPanel').style.display = 'none';
+        document.getElementById('lockscreenPanel').style.display = 'flex';
+        resetPattern();  // 重置图案并隐藏错误
+      }
+      document.getElementById('lockScreenBtnFromHome').addEventListener('click', goToLockscreen);
+
+      // 初始化显示（根据存储状态）
+      updateDisplayBasedOnStorage();
+
+      // 处理从缓存加载的情况（如后退/前进）
+      window.addEventListener('pageshow', function(event) {
+        updateDisplayBasedOnStorage();
+      });
+
+      // 初始重置（但updateDisplayBasedOnStorage中已包含重置）
+      // 确保画布初始绘制
+      if (document.getElementById('lockscreenPanel').style.display === 'flex') {
+        resetPattern();
+      } else {
+        // 如果显示桌面，画布不需要，但可以空
+      }
+    })();
+  </script>
+  <!-- 请确保以下本地页面文件存在 (可自行创建空白html，用于演示跳转)：
+        wechat.html, mail.html, memo.html, settings.html, map.html, music.html, taobao.html, weibo.html,
+        xiaohongshu.html, douyin.html, meitu.html, xingtu.html, instagram.html, lingyi.html, bilibili.html,
+        dingding.html, tel.html, sms.html, album.html, browser.html -->
+</body>
+</html>
